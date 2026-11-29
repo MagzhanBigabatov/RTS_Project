@@ -37,6 +37,7 @@ MonoBehaviour:
       percent: 50
     - armor: 6
       percent: 40
+  fireByAnimation: 1
   startSquadSize: 3
   maxSquadSize: 8
   formationSpacing: 1.6

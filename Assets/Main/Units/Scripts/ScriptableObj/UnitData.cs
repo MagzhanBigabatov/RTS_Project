@@ -18,6 +18,10 @@ public class UnitData : ScriptableObject
     [Min(0.1f)] public float moveSpeed = 3f;
     public Weapon weapon = new();
 
+    [Tooltip("Урон только по событию OnShoot в анимации стрельбы (Animator с параметром IsFiring). " +
+             "Cooldown оружия тогда не используется.")]
+    public bool fireByAnimation = false;
+
     [Header("Отряд")]
     [Min(1)] public int startSquadSize = 1;
     [Min(1)] public int maxSquadSize = 1;

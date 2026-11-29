@@ -106,9 +106,10 @@ public class PlayerController : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null || BattleManager.Instance == null) return;
 
+        // F2 — переключает по кругу: Player1 → Player2 → Player1 ...  F1 — сразу к Player1.
         int id = -1;
         if (kb.f1Key.wasPressedThisFrame) id = 0;
-        if (kb.f2Key.wasPressedThisFrame) id = 1;
+        if (kb.f2Key.wasPressedThisFrame) id = (PlayerId + 1) % BattleManager.Instance.PlayerCount;
 
         if (id >= 0 && id != PlayerId)
         {
@@ -293,24 +294,36 @@ public class PlayerController : MonoBehaviour
 
     private void IssueCommand(Vector2 position)
     {
-        if (selectedSquads.Count == 0 || !TryGetHit(position, out RaycastHit hit)) return;
+        if (selectedSquads.Count == 0) return;
+
+        // ПКМ по врагу (боец или здание) — атака + красное кольцо под целью.
+        // Строители и отряды без оружия просто подойдут к цели.
+        if (TryGetSelectable(position, out Building building, out RTSUnit unit))
+        {
+            Health target = building != null ? building.Health : unit.Health;
+            if (target != null && target.PlayerId != PlayerId)
+            {
+                bool anyShooter = false;
+                foreach (Squad s in selectedSquads)
+                {
+                    s.Attack(target);
+                    anyShooter |= s.Data.weapon.CanShoot;
+                }
+
+                if (anyShooter) OrderMarker.ShowAttack(target);
+                else OrderMarker.ShowMove(target.transform.position);
+                return;
+            }
+        }
+
+        if (!TryGetHit(position, out RaycastHit hit)) return;
 
         CommandPoint commandPoint = hit.collider.GetComponentInParent<CommandPoint>();
-        if (commandPoint != null)
-        {
-            MoveSelected(commandPoint.WorldPosition);
-            return;
-        }
+        Vector3 point = commandPoint != null ? commandPoint.WorldPosition : hit.point;
 
-        // ПКМ по врагу (боец или здание) — атака. Строители просто подойдут.
-        Health target = hit.collider.GetComponentInParent<Health>();
-        if (target != null && target.PlayerId != PlayerId)
-        {
-            foreach (Squad s in selectedSquads) s.Attack(target);
-            return;
-        }
-
-        MoveSelected(hit.point);
+        // ПКМ по земле — движение + зелёное кольцо в точке.
+        MoveSelected(point);
+        OrderMarker.ShowMove(point);
     }
 
     // Несколько отрядов встают в ряд, чтобы не толкаться в одной точке.
