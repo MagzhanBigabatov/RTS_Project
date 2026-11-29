@@ -1,18 +1,11 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+// Один боец отряда: движение, анимация, стрельба.
+// Данные (ХП, скорость, оружие) приходят из UnitData через Squad.
 [RequireComponent(typeof(NavMeshAgent))]
 public class RTSUnit : MonoBehaviour
 {
-    [Header("Unit Settings")]
-    [SerializeField] private int teamId = 0;
-    [SerializeField] private bool isBuilder = false;
-    [SerializeField, Min(0.1f)] private float attackRange = 3f;
-
-    [Header("Turning")]
-    [SerializeField, Min(1f)] private float turnSpeed = 540f;
-    [SerializeField, Min(0.1f)] private float turnTolerance = 1f;
-
     [Header("Selection")]
     [SerializeField] private GameObject selectionIndicator;
 
@@ -20,19 +13,16 @@ public class RTSUnit : MonoBehaviour
     [SerializeField] private Animator animator;
 
     private NavMeshAgent agent;
-    private RTSUnit currentAttackTarget;
+    private float cooldownTimer;
 
-    private bool hasAttackOrder;
-    private bool rotatingBeforeMove;
-    private Vector3 pendingDestination;
-
-    public int TeamId => teamId;
-    public bool IsBuilder => isBuilder;
-    public bool IsSelected { get; private set; }
+    public Squad Squad { get; private set; }
+    public Health Health { get; private set; }
+    public int PlayerId => Squad != null ? Squad.PlayerId : -1;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        agent.updateRotation = true;
 
         if (animator == null)
         {
@@ -41,253 +31,100 @@ public class RTSUnit : MonoBehaviour
 
         if (animator != null)
         {
-            // Movement is controlled by NavMeshAgent.
             animator.applyRootMotion = false;
         }
 
-        // NavMeshAgent controls rotation while the unit is moving.
-        agent.updateRotation = true;
-
-        if (selectionIndicator != null)
-        {
-            selectionIndicator.SetActive(false);
-        }
+        SetSelected(false);
     }
 
-    private void Update()
+    public void Init(Squad squad, UnitData data)
     {
-        HandleRotationBeforeMove();
-        UpdateAttackMovement();
-        UpdateAnimation();
+        Squad = squad;
+        agent.speed = data.moveSpeed;
+        agent.stoppingDistance = 0.1f;
+
+        Health = GetComponent<Health>();
+        if (Health == null)
+        {
+            Health = gameObject.AddComponent<Health>();
+        }
+
+        Health.Init(squad.PlayerId, data.armorType, data.maxHealth, squad, null);
+
+        // Небольшой разброс, чтобы бойцы не стреляли одновременно.
+        cooldownTimer = Random.Range(0f, data.weapon.cooldown);
     }
 
     public void SetSelected(bool selected)
     {
-        IsSelected = selected;
-
         if (selectionIndicator != null)
         {
             selectionIndicator.SetActive(selected);
         }
     }
 
-    // Called when the player right-clicks on the ground.
-    public void CommandMove(Vector3 requestedPosition)
+    public bool MoveTo(Vector3 position)
     {
-        currentAttackTarget = null;
-        hasAttackOrder = false;
-
-        BeginTurnThenMove(requestedPosition, 0.1f);
-    }
-
-    // Approaches an enemy. Damage and attack animations will be added later.
-    public void CommandAttack(RTSUnit target)
-    {
-        if (isBuilder || target == null || target.TeamId == teamId)
+        if (!agent.enabled || !agent.isOnNavMesh ||
+            !NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, agent.areaMask))
         {
-            return;
-        }
-
-        currentAttackTarget = target;
-        hasAttackOrder = true;
-
-        if (!BeginTurnThenMove(target.transform.position, attackRange))
-        {
-            currentAttackTarget = null;
-            hasAttackOrder = false;
-        }
-    }
-
-    private bool BeginTurnThenMove(
-        Vector3 requestedPosition,
-        float stoppingDistance)
-    {
-        if (!agent.enabled || !agent.isOnNavMesh)
-        {
-            Debug.LogWarning(
-                $"{name}: NavMeshAgent is not on a valid NavMesh.",
-                this
-            );
-
-            return false;
-        }
-
-        if (!NavMesh.SamplePosition(
-                requestedPosition,
-                out NavMeshHit hit,
-                3f,
-                agent.areaMask))
-        {
-            Debug.LogWarning(
-                $"{name}: No nearby NavMesh position was found.",
-                this
-            );
-
-            return false;
-        }
-
-        pendingDestination = hit.position;
-
-        // Stop and clear the previous path while turning.
-        rotatingBeforeMove = false;
-        agent.isStopped = true;
-        agent.ResetPath();
-        agent.stoppingDistance = stoppingDistance;
-
-        Vector3 direction = pendingDestination - transform.position;
-        direction.y = 0f;
-
-        // If already facing the destination or very close to it, move directly.
-        if (direction.sqrMagnitude < 0.001f)
-        {
-            return StartMovingToPendingDestination();
-        }
-
-        // We rotate the unit manually before movement begins.
-        agent.updateRotation = false;
-        rotatingBeforeMove = true;
-
-        return true;
-    }
-
-    private void HandleRotationBeforeMove()
-    {
-        if (!rotatingBeforeMove)
-        {
-            return;
-        }
-
-        if (!agent.enabled || !agent.isOnNavMesh)
-        {
-            rotatingBeforeMove = false;
-            agent.updateRotation = true;
-            return;
-        }
-
-        Vector3 direction = pendingDestination - transform.position;
-        direction.y = 0f;
-
-        if (direction.sqrMagnitude < 0.001f)
-        {
-            StartMovingToPendingDestination();
-            return;
-        }
-
-        Quaternion targetRotation =
-            Quaternion.LookRotation(direction.normalized, Vector3.up);
-
-        transform.rotation = Quaternion.RotateTowards(
-            transform.rotation,
-            targetRotation,
-            turnSpeed * Time.deltaTime
-        );
-
-        if (Quaternion.Angle(transform.rotation, targetRotation)
-            <= turnTolerance)
-        {
-            transform.rotation = targetRotation;
-            StartMovingToPendingDestination();
-        }
-    }
-
-    private bool StartMovingToPendingDestination()
-    {
-        rotatingBeforeMove = false;
-
-        if (!agent.enabled || !agent.isOnNavMesh)
-        {
-            agent.updateRotation = true;
-            return false;
-        }
-
-        // Let NavMeshAgent handle turning along the path from this point on.
-        agent.updateRotation = true;
-
-        if (!agent.SetDestination(pendingDestination))
-        {
-            agent.isStopped = true;
-
-            Debug.LogWarning(
-                $"{name}: Could not set the movement destination.",
-                this
-            );
-
             return false;
         }
 
         agent.isStopped = false;
-        return true;
+        return agent.SetDestination(hit.position);
     }
 
-    private void UpdateAttackMovement()
+    public void Stop()
     {
-        // Do not update the attack path while the unit is turning initially.
-        if (!hasAttackOrder || rotatingBeforeMove)
+        if (!agent.enabled || !agent.isOnNavMesh || agent.isStopped)
         {
             return;
         }
 
-        if (currentAttackTarget == null ||
-            !currentAttackTarget.gameObject.activeInHierarchy)
-        {
-            currentAttackTarget = null;
-            hasAttackOrder = false;
-
-            if (agent.enabled && agent.isOnNavMesh)
-            {
-                agent.isStopped = true;
-                agent.ResetPath();
-                agent.stoppingDistance = 0.1f;
-            }
-
-            return;
-        }
-
-        if (!agent.enabled || !agent.isOnNavMesh)
-        {
-            return;
-        }
-
-        Vector3 myPosition = transform.position;
-        Vector3 targetPosition = currentAttackTarget.transform.position;
-
-        myPosition.y = 0f;
-        targetPosition.y = 0f;
-
-        float distance = Vector3.Distance(myPosition, targetPosition);
-
-        if (distance <= attackRange)
-        {
-            agent.isStopped = true;
-        }
-        else
-        {
-            agent.isStopped = false;
-
-            if (Vector3.Distance(
-                    agent.destination,
-                    currentAttackTarget.transform.position) > 0.75f)
-            {
-                UpdateAttackDestination();
-            }
-        }
+        agent.isStopped = true;
+        agent.ResetPath();
+        agent.velocity = Vector3.zero;
     }
 
-    private void UpdateAttackDestination()
+    private void Update()
     {
-        if (currentAttackTarget == null || !agent.isOnNavMesh)
+        UpdateShooting();
+        UpdateAnimation();
+    }
+
+    private void UpdateShooting()
+    {
+        if (Squad == null || !Squad.Data.weapon.CanShoot)
         {
             return;
         }
 
-        if (NavMesh.SamplePosition(
-                currentAttackTarget.transform.position,
-                out NavMeshHit hit,
-                3f,
-                agent.areaMask))
+        cooldownTimer -= Time.deltaTime;
+        if (cooldownTimer > 0f)
         {
-            agent.SetDestination(hit.position);
+            return;
         }
+
+        Health target = Squad.GetTargetFor(this);
+        if (target == null)
+        {
+            return;
+        }
+
+        Weapon weapon = Squad.Data.weapon;
+        cooldownTimer = weapon.cooldown;
+
+        Vector3 look = target.transform.position - transform.position;
+        look.y = 0f;
+        if (look.sqrMagnitude > 0.01f && (agent.isStopped || !agent.hasPath))
+        {
+            transform.rotation = Quaternion.LookRotation(look);
+        }
+
+        // Пока без анимации и снарядов: линия выстрела видна в Scene (Gizmos).
+        Debug.DrawLine(transform.position + Vector3.up, target.ClosestPoint(transform.position), Color.green, 0.15f);
+        target.TakeDamage(weapon.DamageAgainst(target.Armor));
     }
 
     private void UpdateAnimation()
@@ -297,22 +134,17 @@ public class RTSUnit : MonoBehaviour
             return;
         }
 
-        float normalizedSpeed = 0f;
+        float speed = 0f;
 
-        // If the unit is stopped or still turning, use exactly zero.
-        if (!agent.isStopped && !rotatingBeforeMove)
+        if (!agent.isStopped && (agent.hasPath || agent.pathPending))
         {
-            normalizedSpeed =
-                agent.velocity.magnitude / Mathf.Max(agent.speed, 0.01f);
+            float v = agent.pathPending
+                ? agent.speed
+                : Mathf.Max(agent.velocity.magnitude, agent.desiredVelocity.magnitude);
+
+            speed = Mathf.Clamp01(v / Mathf.Max(agent.speed, 0.01f));
         }
 
-        // Remove tiny values caused by residual movement.
-        if (normalizedSpeed < 0.05f)
-        {
-            normalizedSpeed = 0f;
-        }
-
-        // Set the value directly, without parameter damping.
-        animator.SetFloat("Speed", normalizedSpeed);
+        animator.SetFloat("Speed", speed);
     }
 }

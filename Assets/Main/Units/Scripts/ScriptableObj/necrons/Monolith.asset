@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d0c0de5c0a4e1b9f00000000000002, type: 3}
+  m_Name: Monolith
+  m_EditorClassIdentifier: 
+  buildingName: Monolith
+  buildingType: 2
+  prefab: {fileID: 8847514702543525529, guid: 24703bc983c094b4cb9faa782cbc24a5, type: 3}
+  maxHealth: 10000
+  armorType: 6
+  weapon:
+    damage: 0
+    range: 15
+    cooldown: 1.5
+    penetration: []
+  cost: 0
+  buildTime: 1
+  footprint: {x: 12, y: 12}
+  energyIncome: 10
+  maxQueue: 6
+  skills: []

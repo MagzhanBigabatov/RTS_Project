@@ -24,6 +24,12 @@ public class RTSCameraController : MonoBehaviour
     [SerializeField] private float minPitch = 25f;
     [SerializeField] private float maxPitch = 75f;
 
+    [Header("Edge Scrolling")]
+    [Tooltip("Камера едет, когда курсор у края экрана (как в DoW / Total War).")]
+    [SerializeField] private bool edgeScrolling = true;
+    [Tooltip("Ширина зоны у края экрана в пикселях.")]
+    [SerializeField, Min(1f)] private float edgeSize = 15f;
+
     [Header("Zoom Settings")]
     [SerializeField] private float zoomSpeed = 2f;
     [SerializeField] private float minCameraHeight = 4f;
@@ -108,7 +114,7 @@ public class RTSCameraController : MonoBehaviour
             return;
         }
 
-        Vector2 input = moveAction.action.ReadValue<Vector2>();
+        Vector2 input = moveAction.action.ReadValue<Vector2>() + GetEdgeScrollInput();
 
         Vector3 direction = new Vector3(input.x, 0f, input.y);
 
@@ -121,6 +127,41 @@ public class RTSCameraController : MonoBehaviour
             Quaternion.Euler(0f, yaw, 0f) * direction;
 
         targetPosition += worldDirection * moveSpeed * Time.deltaTime;
+    }
+
+    // Курсор у края экрана → направление движения камеры.
+    private Vector2 GetEdgeScrollInput()
+    {
+        Mouse mouse = Mouse.current;
+
+        if (!edgeScrolling || mouse == null || !Application.isFocused)
+        {
+            return Vector2.zero;
+        }
+
+        // Пока вращаем камеру средней кнопкой, от края не двигаемся.
+        if (rotateAction != null && rotateAction.action != null && rotateAction.action.IsPressed())
+        {
+            return Vector2.zero;
+        }
+
+        Vector2 p = mouse.position.ReadValue();
+
+        // Курсор за пределами окна игры (например, в другом окне редактора) — не двигаемся.
+        if (p.x < 0f || p.y < 0f || p.x > Screen.width || p.y > Screen.height)
+        {
+            return Vector2.zero;
+        }
+
+        Vector2 dir = Vector2.zero;
+
+        if (p.x <= edgeSize) dir.x = -1f;
+        else if (p.x >= Screen.width - edgeSize) dir.x = 1f;
+
+        if (p.y <= edgeSize) dir.y = -1f;
+        else if (p.y >= Screen.height - edgeSize) dir.y = 1f;
+
+        return dir;
     }
 
     private void HandleRotation()
@@ -184,6 +225,22 @@ public class RTSCameraController : MonoBehaviour
             minCameraHeight,
             maxCameraHeight
         );
+    }
+
+    // Мгновенно ставит камеру так, чтобы она смотрела на точку (высота камеры сохраняется).
+    public void FocusOn(Vector3 point)
+    {
+        Vector3 forward = transform.forward;
+        float height = transform.position.y - point.y;
+
+        if (forward.y > -0.05f || height <= 0f)
+        {
+            return;
+        }
+
+        targetPosition = point - forward * (height / -forward.y);
+        transform.position = targetPosition;
+        smoothVelocity = Vector3.zero;
     }
 
     private void LateUpdate()
