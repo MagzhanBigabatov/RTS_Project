@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Всё про здание: модель, ХП, тип, цена, время стройки, доход энергии, оружие.
+// Всё про здание: модель, ХП, тип, цена, время стройки, доход энергии, оружие, иконка для HUD.
 [CreateAssetMenu(menuName = "RTS/Building", fileName = "NewBuilding")]
 public class BuildingData : ScriptableObject
 {
@@ -9,6 +9,10 @@ public class BuildingData : ScriptableObject
     public string buildingName = "Building";
     public BuildingType buildingType = BuildingType.Production;
     public GameObject prefab;
+
+    [Header("UI")]
+    public Sprite icon;
+    [TextArea(1, 3)] public string description;
 
     [Header("Характеристики")]
     [Min(1)] public float maxHealth = 1000f;
@@ -28,6 +32,7 @@ public class BuildingData : ScriptableObject
 
     [Header("Производство")]
     [Min(1)] public int maxQueue = 5;
+    public List<UnitData> producibleUnits = new();
 
     [Header("Скиллы")]
     public List<SkillData> skills = new();

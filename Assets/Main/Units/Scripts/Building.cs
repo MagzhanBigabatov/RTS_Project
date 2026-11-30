@@ -8,7 +8,7 @@ public class Building : MonoBehaviour
 {
     public static readonly List<Building> All = new();
 
-    private readonly Queue<UnitData> queue = new();
+    private readonly List<UnitData> queue = new();
     private float timer;
     private int spawnIndex;
     private float weaponCooldown;
@@ -19,8 +19,9 @@ public class Building : MonoBehaviour
     public Health Health { get; private set; }
 
     public int QueueCount => queue.Count;
-    public UnitData Current => queue.Count > 0 ? queue.Peek() : null;
+    public UnitData Current => queue.Count > 0 ? queue[0] : null;
     public float RemainingTime => Current != null ? Mathf.Max(0f, Current.buildTime - timer) : 0f;
+    public float ProductionProgress => Current != null && Current.buildTime > 0f ? Mathf.Clamp01(timer / Current.buildTime) : 0f;
 
     // ---------- создание ----------
 
@@ -62,7 +63,10 @@ public class Building : MonoBehaviour
             NavMeshObstacle obstacle = go.AddComponent<NavMeshObstacle>();
             obstacle.shape = NavMeshObstacleShape.Box;
             obstacle.center = go.transform.InverseTransformPoint(b.center);
-            obstacle.size = new Vector3(b.size.x / scale.x, b.size.y / scale.y, b.size.z / scale.z);
+            obstacle.size = new Vector3(
+                b.size.x / Mathf.Max(Mathf.Abs(scale.x), 0.001f),
+                b.size.y / Mathf.Max(Mathf.Abs(scale.y), 0.001f),
+                b.size.z / Mathf.Max(Mathf.Abs(scale.z), 0.001f));
             obstacle.carving = true;
         }
     }
@@ -132,7 +136,33 @@ public class Building : MonoBehaviour
 
         BattleManager.Instance.TrySpend(PlayerId, unit.cost);
         if (queue.Count == 0) timer = 0f;
-        queue.Enqueue(unit);
+        queue.Add(unit);
+        return true;
+    }
+
+    // Отмена последнего заказа в очереди с возвратом энергии.
+    public bool CancelLastOrder()
+    {
+        if (queue.Count == 0)
+        {
+            return false;
+        }
+
+        int lastIdx = queue.Count - 1;
+        UnitData cancelled = queue[lastIdx];
+        queue.RemoveAt(lastIdx);
+
+        if (queue.Count == 0)
+        {
+            timer = 0f;
+        }
+
+        if (BattleManager.Instance != null && cancelled != null && cancelled.cost > 0)
+        {
+            BattleManager.Instance.Refund(PlayerId, cancelled.cost);
+        }
+
+        Debug.Log($"Отменён заказ: {cancelled?.unitName}.");
         return true;
     }
 
@@ -150,13 +180,15 @@ public class Building : MonoBehaviour
         }
 
         timer += Time.deltaTime;
-        if (timer < queue.Peek().buildTime)
+        if (timer < queue[0].buildTime)
         {
             return;
         }
 
         timer = 0f;
-        SpawnSquadNearby(queue.Dequeue());
+        UnitData ready = queue[0];
+        queue.RemoveAt(0);
+        SpawnSquadNearby(ready);
     }
 
     // Отряд появляется по кругу вокруг здания, за его краем.
@@ -169,6 +201,7 @@ public class Building : MonoBehaviour
         spawnIndex++;
 
         Vector3 pos = new Vector3(bounds.center.x, transform.position.y, bounds.center.z) + dir * radius;
+        RTSAudioManager.PlaySpawnTeleport(pos);
         return Squad.Spawn(unit, PlayerId, pos, Quaternion.LookRotation(dir));
     }
 
@@ -194,7 +227,10 @@ public class Building : MonoBehaviour
         }
 
         weaponCooldown = Data.weapon.cooldown;
-        Debug.DrawLine(transform.position + Vector3.up * 3f, target.transform.position, Color.cyan, 0.15f);
+        Vector3 origin = transform.position + Vector3.up * 3f;
+        Vector3 hitPoint = target.ClosestPoint(origin) + Vector3.up * 0.6f;
+        GaussProjectileFX.SpawnShot(origin, hitPoint, new Color(0.25f, 1f, 0.65f, 1f), 60f, 2.4f, 0.55f);
+        RTSAudioManager.PlayGaussShot(origin, true);
         target.TakeDamage(Data.weapon.DamageAgainst(target.Armor));
     }
 }

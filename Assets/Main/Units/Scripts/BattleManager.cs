@@ -136,5 +136,13 @@ public class BattleManager : MonoBehaviour
         return true;
     }
 
+    public void Refund(int id, int amount)
+    {
+        if (IsValid(id) && amount > 0)
+        {
+            players[id].energy += amount;
+        }
+    }
+
     private bool IsValid(int id) => id >= 0 && id < players.Length;
 }

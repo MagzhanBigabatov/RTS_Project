@@ -32,7 +32,7 @@
                 {
                     "name": "up",
                     "id": "4d20fa9f-a16e-4f12-b15a-3991c87c6dbc",
-                    "path": "<Keyboard>/w",
+                    "path": "<Keyboard>/upArrow",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -43,7 +43,7 @@
                 {
                     "name": "down",
                     "id": "623494ef-e30c-4e29-9c8f-cbfc1321ad1c",
-                    "path": "<Keyboard>/s",
+                    "path": "<Keyboard>/rightArrowownArrow",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -54,7 +54,7 @@
                 {
                     "name": "left",
                     "id": "3b73d827-f72b-4786-af38-0bd0c1ad389d",
-                    "path": "<Keyboard>/a",
+                    "path": "<Keyboard>/leftArrow",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

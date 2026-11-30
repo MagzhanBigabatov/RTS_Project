@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Отряд: группа бойцов одного UnitData. Приказы, бой и пополнение — здесь.
+// Отряд: группа бойцов одного UnitData. Приказы, бой, фокус цели (кнопка A) и пополнение — здесь.
 public class Squad : MonoBehaviour
 {
     public static readonly List<Squad> All = new();
@@ -12,6 +12,9 @@ public class Squad : MonoBehaviour
     // Явная цель атаки (отряд или здание). Если нет — бьём ближайшего врага в радиусе.
     private Squad targetSquad;
     private Building targetBuilding;
+
+    // Жёсткий фокус конкретной цели (кнопка A): отряд не отвлекается на других врагов, пока цель жива.
+    private Health focusTarget;
     private float repathTimer;
 
     private int reinforceQueue;
@@ -23,8 +26,14 @@ public class Squad : MonoBehaviour
     public int Count => members.Count;
     public SquadBuilder Builder { get; private set; }
 
+    public Health FocusTarget => (focusTarget != null && !focusTarget.IsDead) ? focusTarget : null;
+    public bool HasFocusTarget => FocusTarget != null;
+
     public int ReinforceQueue => reinforceQueue;
     public float ReinforceRemaining => reinforceQueue > 0 ? Mathf.Max(0f, Data.reinforceTime - reinforceTimer) : 0f;
+    public float ReinforceProgress => reinforceQueue > 0 && Data.reinforceTime > 0f
+        ? Mathf.Clamp01(reinforceTimer / Data.reinforceTime)
+        : 0f;
 
     public Vector3 Center
     {
@@ -73,7 +82,7 @@ public class Squad : MonoBehaviour
 
     private void AddMember(Vector3 position, Quaternion rotation)
     {
-        if (NavMesh.SamplePosition(position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+        if (NavMesh.SamplePosition(position, out NavMeshHit hit, 8f, NavMesh.AllAreas))
         {
             position = hit.position;
         }
@@ -115,6 +124,7 @@ public class Squad : MonoBehaviour
 
     public void Move(Vector3 point)
     {
+        focusTarget = null;
         targetSquad = null;
         targetBuilding = null;
 
@@ -128,9 +138,21 @@ public class Squad : MonoBehaviour
         }
     }
 
+    public void Stop()
+    {
+        focusTarget = null;
+        targetSquad = null;
+        targetBuilding = null;
+
+        foreach (RTSUnit m in members)
+        {
+            if (m != null) m.Stop();
+        }
+    }
+
     public void Attack(Health target)
     {
-        if (target == null || target.PlayerId == PlayerId)
+        if (target == null || target.IsDead || target.PlayerId == PlayerId)
         {
             return;
         }
@@ -142,16 +164,54 @@ public class Squad : MonoBehaviour
             return;
         }
 
+        focusTarget = null;
         targetSquad = target.Squad;
         targetBuilding = target.Building;
         repathTimer = 0f;
     }
 
-    // Цель для конкретного бойца: сначала приказанная, иначе ближайший враг в радиусе.
+    // Приказ «Выбор цели» (кнопка A): все бойцы фокусируются строго на одной цели
+    // и не отвлекаются на других врагов, пока выбранная цель не будет уничтожена.
+    public void FocusAttack(Health target)
+    {
+        if (target == null || target.IsDead || target.PlayerId == PlayerId)
+        {
+            return;
+        }
+
+        if (!Data.weapon.CanShoot)
+        {
+            Move(target.transform.position);
+            return;
+        }
+
+        focusTarget = target;
+        targetSquad = target.Squad;
+        targetBuilding = target.Building;
+        repathTimer = 0f;
+    }
+
+    // Цель для конкретного бойца:
+    // 1) При активном фокусе (кнопка A) — стреляем ТОЛЬКО по focusTarget (не отвлекаемся!).
+    // 2) Иначе — приказанная цель, либо ближайший враг в радиусе.
     public Health GetTargetFor(RTSUnit member)
     {
         float range = Data.weapon.range;
         Vector3 from = member.transform.position;
+
+        if (focusTarget != null)
+        {
+            if (focusTarget.IsDead)
+            {
+                focusTarget = null;
+            }
+            else
+            {
+                return Vector3.Distance(from, focusTarget.ClosestPoint(from)) <= range
+                    ? focusTarget
+                    : null;
+            }
+        }
 
         Health ordered = NearestOrderedTarget(from);
         if (ordered != null && Vector3.Distance(from, ordered.ClosestPoint(from)) <= range)
@@ -164,6 +224,11 @@ public class Squad : MonoBehaviour
 
     private Health NearestOrderedTarget(Vector3 from)
     {
+        if (focusTarget != null && !focusTarget.IsDead)
+        {
+            return focusTarget;
+        }
+
         if (targetBuilding != null)
         {
             return targetBuilding.Health;
@@ -197,15 +262,21 @@ public class Squad : MonoBehaviour
         UpdateReinforce();
     }
 
-    // Подводим бойцов к приказанной цели на дистанцию выстрела.
+    // Подводим бойцов к приказанной (или сфокусированной) цели на дистанцию выстрела.
     private void UpdateAttackMovement()
     {
-        if (targetSquad == null && targetBuilding == null)
+        if (focusTarget != null && focusTarget.IsDead)
+        {
+            focusTarget = null;
+        }
+
+        if (focusTarget == null && targetSquad == null && targetBuilding == null)
         {
             return;
         }
 
-        if ((targetSquad != null && targetSquad.Count == 0) || (targetSquad == null && targetBuilding == null))
+        if (focusTarget == null &&
+            ((targetSquad != null && targetSquad.Count == 0) || (targetSquad == null && targetBuilding == null)))
         {
             targetSquad = null;
             targetBuilding = null;
@@ -214,7 +285,7 @@ public class Squad : MonoBehaviour
 
         repathTimer -= Time.deltaTime;
         bool repath = repathTimer <= 0f;
-        if (repath) repathTimer = 0.5f;
+        if (repath) repathTimer = 0.45f;
 
         float range = Data.weapon.range * 0.9f;
 

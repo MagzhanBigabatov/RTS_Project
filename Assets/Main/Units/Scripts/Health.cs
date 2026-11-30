@@ -44,6 +44,9 @@ public class Health : MonoBehaviour
 
         if (IsDead)
         {
+            if (Building != null) RTSAudioManager.PlayBuildingExplode(transform.position);
+            else RTSAudioManager.PlayUnitDie(transform.position);
+
             Died?.Invoke(this);
             Destroy(gameObject);
         }

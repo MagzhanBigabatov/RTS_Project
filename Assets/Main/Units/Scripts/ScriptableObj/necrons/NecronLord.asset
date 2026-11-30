@@ -15,6 +15,8 @@ MonoBehaviour:
   unitName: Necron Lord
   unitType: 2
   armorType: 5
+  icon: {fileID: 21300000, guid: a1ec0001000040008000000000000003, type: 3}
+  description: "\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440 \u041D\u0435\u043A\u0440\u043E\u043D\u043E\u0432."
   memberPrefab: {fileID: 2126391719230775829, guid: e00c955f07f95224b8ae8f2bc6a99062, type: 3}
   maxHealth: 1800
   moveSpeed: 3

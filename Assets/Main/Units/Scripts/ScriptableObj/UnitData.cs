@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Всё про отряд: модель бойца, ХП, скорость, оружие, броня, размер отряда, цены.
+// Всё про отряд: модель бойца, ХП, скорость, оружие, броня, размер отряда, цены, иконка для HUD.
 [CreateAssetMenu(menuName = "RTS/Unit", fileName = "NewUnit")]
 public class UnitData : ScriptableObject
 {
@@ -9,6 +9,10 @@ public class UnitData : ScriptableObject
     public string unitName = "Unit";
     public UnitType unitType = UnitType.Infantry;
     public ArmorType armorType = ArmorType.Light;
+
+    [Header("UI")]
+    public Sprite icon;
+    [TextArea(1, 3)] public string description;
 
     [Tooltip("Префаб ОДНОГО бойца (с RTSUnit и NavMeshAgent).")]
     public GameObject memberPrefab;
@@ -34,6 +38,9 @@ public class UnitData : ScriptableObject
     [Header("Пополнение (Reinforce)")]
     [Min(0)] public int reinforceCost = 0;
     [Min(0.1f)] public float reinforceTime = 5f;
+
+    [Header("Строительство (для строителей)")]
+    public List<BuildingData> buildableBuildings = new();
 
     [Header("Скиллы")]
     public List<SkillData> skills = new();

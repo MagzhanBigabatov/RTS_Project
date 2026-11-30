@@ -109,6 +109,7 @@ public class SquadBuilder : MonoBehaviour
             current = null;
 
             Building.Spawn(site.data, squad.PlayerId, site.position, Quaternion.identity);
+            RTSAudioManager.PlayBuildComplete(site.position);
             Debug.Log($"{site.data.buildingName} построен! Доход +{site.data.energyIncome}/мин.");
         }
     }
@@ -186,8 +187,6 @@ public class SquadBuilder : MonoBehaviour
                 return false;
             }
         }
-
-        // 4) TODO: запретные зоны (триггеры) — добавим, когда появятся.
 
         reason = "";
         return true;

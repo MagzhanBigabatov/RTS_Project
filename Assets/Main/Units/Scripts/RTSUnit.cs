@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Один боец отряда: движение, анимация, стрельба.
+// Один боец отряда: движение, анимация, стрельба и FX выстрела.
 // Данные (ХП, скорость, оружие) приходят из UnitData через Squad.
 [RequireComponent(typeof(NavMeshAgent))]
 public class RTSUnit : MonoBehaviour
@@ -11,6 +11,12 @@ public class RTSUnit : MonoBehaviour
 
     [Header("Animation")]
     [SerializeField] private Animator animator;
+
+    [Header("Shooting FX")]
+    [Tooltip("Точка вылета снаряда (если пусто — вычисляется автоматически от ствола).")]
+    [SerializeField] private Transform muzzlePoint;
+    [SerializeField] private Color shotColor = new Color(0.22f, 1f, 0.45f, 1f);
+    [SerializeField, Min(5f)] private float projectileSpeed = 55f;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int IsFiringHash = Animator.StringToHash("IsFiring");
@@ -58,7 +64,26 @@ public class RTSUnit : MonoBehaviour
             }
         }
 
+        if (muzzlePoint == null)
+        {
+            muzzlePoint = FindMuzzleTransform(transform);
+        }
+
         SetSelected(false);
+    }
+
+    private static Transform FindMuzzleTransform(Transform root)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+        {
+            string n = t.name.ToLowerInvariant();
+            if (n.Contains("muzzle") || n.Contains("firepoint") || n.Contains("barrel"))
+            {
+                return t;
+            }
+        }
+
+        return null;
     }
 
     public void Init(Squad squad, UnitData data)
@@ -90,7 +115,7 @@ public class RTSUnit : MonoBehaviour
     public bool MoveTo(Vector3 position)
     {
         if (!agent.enabled || !agent.isOnNavMesh ||
-            !NavMesh.SamplePosition(position, out NavMeshHit hit, 3f, agent.areaMask))
+            !NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, agent.areaMask))
         {
             return false;
         }
@@ -154,8 +179,7 @@ public class RTSUnit : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(look);
         }
 
-        // Пока без анимации и снарядов: линия выстрела видна в Scene (Gizmos).
-        Debug.DrawLine(transform.position + Vector3.up, target.ClosestPoint(transform.position), Color.green, 0.15f);
+        SpawnShotFX(target);
         target.TakeDamage(weapon.DamageAgainst(target.Armor));
     }
 
@@ -203,8 +227,42 @@ public class RTSUnit : MonoBehaviour
         }
 
         lastShotTime = Time.time;
-        Debug.DrawLine(from + Vector3.up, fireTarget.ClosestPoint(from), Color.green, 0.15f);
+        SpawnShotFX(fireTarget);
         fireTarget.TakeDamage(weapon.DamageAgainst(fireTarget.Armor));
+    }
+
+    private void SpawnShotFX(Health target)
+    {
+        Vector3 hitPoint = target.ClosestPoint(transform.position);
+        // Приподнимаем точку попадания до центра корпуса цели
+        Collider col = target.GetComponentInChildren<Collider>();
+        if (col != null)
+        {
+            hitPoint.y = Mathf.Clamp(col.bounds.center.y, target.transform.position.y + 0.5f, col.bounds.max.y - 0.1f);
+        }
+        else
+        {
+            hitPoint += Vector3.up * 0.9f;
+        }
+
+        Vector3 origin = GetMuzzlePosition(hitPoint);
+        GaussProjectileFX.SpawnShot(origin, hitPoint, shotColor, projectileSpeed);
+        bool heavy = Squad != null && Squad.Data != null && Squad.Data.unitType == UnitType.HeavyInfantry;
+        RTSAudioManager.PlayGaussShot(origin, heavy);
+    }
+
+    private Vector3 GetMuzzlePosition(Vector3 targetPoint)
+    {
+        if (muzzlePoint != null)
+        {
+            return muzzlePoint.position;
+        }
+
+        Vector3 dir = targetPoint - transform.position;
+        dir.y = 0f;
+        Vector3 forward = dir.sqrMagnitude > 0.01f ? dir.normalized : transform.forward;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        return transform.position + Vector3.up * 1.15f + forward * 0.72f + right * 0.14f;
     }
 
     private void UpdateAnimation()
