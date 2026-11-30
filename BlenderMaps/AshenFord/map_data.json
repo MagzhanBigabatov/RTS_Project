@@ -1,0 +1,330 @@
+{
+ "forests": [
+  {
+   "id": 1,
+   "center": [
+    26.8,
+    160.2
+   ],
+   "axes": [
+    24,
+    10
+   ],
+   "area_m2": 754.0,
+   "trees": 40,
+   "trigger": true
+  },
+  {
+   "id": 2,
+   "center": [
+    226.2,
+    92.8
+   ],
+   "axes": [
+    24,
+    10
+   ],
+   "area_m2": 754.0,
+   "trees": 44,
+   "trigger": true
+  },
+  {
+   "id": 3,
+   "center": [
+    22.3,
+    206.0
+   ],
+   "axes": [
+    22,
+    14
+   ],
+   "area_m2": 967.6,
+   "trees": 51,
+   "trigger": true
+  },
+  {
+   "id": 4,
+   "center": [
+    230.7,
+    47.0
+   ],
+   "axes": [
+    22,
+    14
+   ],
+   "area_m2": 967.6,
+   "trees": 55,
+   "trigger": true
+  },
+  {
+   "id": 5,
+   "center": [
+    82.6,
+    126.5
+   ],
+   "axes": [
+    19,
+    11
+   ],
+   "area_m2": 656.6,
+   "trees": 39,
+   "trigger": true
+  },
+  {
+   "id": 6,
+   "center": [
+    170.4,
+    126.5
+   ],
+   "axes": [
+    19,
+    11
+   ],
+   "area_m2": 656.6,
+   "trees": 33,
+   "trigger": true
+  },
+  {
+   "id": 7,
+   "center": [
+    20.4,
+    107.6
+   ],
+   "axes": [
+    16,
+    11
+   ],
+   "area_m2": 552.9,
+   "trees": 32,
+   "trigger": false
+  },
+  {
+   "id": 8,
+   "center": [
+    232.6,
+    145.4
+   ],
+   "axes": [
+    16,
+    11
+   ],
+   "area_m2": 552.9,
+   "trees": 29,
+   "trigger": false
+  },
+  {
+   "id": 9,
+   "center": [
+    83.3,
+    60.2
+   ],
+   "axes": [
+    12,
+    8
+   ],
+   "area_m2": 301.6,
+   "trees": 17,
+   "trigger": false
+  },
+  {
+   "id": 10,
+   "center": [
+    169.7,
+    192.8
+   ],
+   "axes": [
+    12,
+    8
+   ],
+   "area_m2": 301.6,
+   "trees": 18,
+   "trigger": false
+  },
+  {
+   "id": 11,
+   "center": [
+    84.3,
+    16.7
+   ],
+   "axes": [
+    9,
+    7
+   ],
+   "area_m2": 197.9,
+   "trees": 13,
+   "trigger": false
+  },
+  {
+   "id": 12,
+   "center": [
+    168.7,
+    236.3
+   ],
+   "axes": [
+    9,
+    7
+   ],
+   "area_m2": 197.9,
+   "trees": 13,
+   "trigger": false
+  }
+ ],
+ "pits": [
+  {
+   "id": 1,
+   "center": [
+    131.4,
+    55.1
+   ],
+   "diameter_m": 32,
+   "depth_m": 0.95,
+   "trigger": true
+  },
+  {
+   "id": 2,
+   "center": [
+    121.6,
+    197.9
+   ],
+   "diameter_m": 32,
+   "depth_m": 0.95,
+   "trigger": true
+  },
+  {
+   "id": 3,
+   "center": [
+    113.4,
+    90.4
+   ],
+   "diameter_m": 30,
+   "depth_m": 0.3,
+   "trigger": false
+  },
+  {
+   "id": 4,
+   "center": [
+    139.6,
+    162.6
+   ],
+   "diameter_m": 30,
+   "depth_m": 0.3,
+   "trigger": false
+  },
+  {
+   "id": 5,
+   "center": [
+    111.8,
+    16.3
+   ],
+   "diameter_m": 28,
+   "depth_m": 0.8,
+   "trigger": true
+  },
+  {
+   "id": 6,
+   "center": [
+    141.2,
+    236.7
+   ],
+   "diameter_m": 28,
+   "depth_m": 0.8,
+   "trigger": true
+  },
+  {
+   "id": 7,
+   "center": [
+    148.5,
+    15.7
+   ],
+   "diameter_m": 26,
+   "depth_m": 1.6,
+   "trigger": false
+  },
+  {
+   "id": 8,
+   "center": [
+    104.5,
+    237.3
+   ],
+   "diameter_m": 26,
+   "depth_m": 1.6,
+   "trigger": false
+  },
+  {
+   "id": 9,
+   "center": [
+    69.4,
+    161.7
+   ],
+   "diameter_m": 24,
+   "depth_m": 0.6,
+   "trigger": true
+  },
+  {
+   "id": 10,
+   "center": [
+    183.6,
+    91.3
+   ],
+   "diameter_m": 24,
+   "depth_m": 0.6,
+   "trigger": true
+  },
+  {
+   "id": 11,
+   "center": [
+    69.6,
+    83.8
+   ],
+   "diameter_m": 14,
+   "depth_m": 0.9,
+   "trigger": false
+  },
+  {
+   "id": 12,
+   "center": [
+    183.4,
+    169.2
+   ],
+   "diameter_m": 14,
+   "depth_m": 0.9,
+   "trigger": false
+  }
+ ],
+ "size_m": 253.0,
+ "heightmap_res": 257,
+ "height_min": -2.3381977438935713,
+ "height_max": 4.984676115490741,
+ "water_level": -0.6,
+ "player_starts": [
+  [
+   38.0,
+   38.0,
+   2.5
+  ],
+  [
+   215.0,
+   215.0,
+   2.5
+  ]
+ ],
+ "capture_points": [
+  [
+   94.76,
+   35.52
+  ],
+  [
+   47.12,
+   114.25
+  ],
+  [
+   158.24,
+   217.48
+  ],
+  [
+   205.88,
+   138.75
+  ]
+ ],
+ "river_trigger_segments": 36
+}

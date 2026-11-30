@@ -1,9 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
+// Ввод игрока: выделение отрядов и зданий, приказы, выбор места для стройки.
+// Управляет игроком BattleManager.LocalPlayerId. F1 / F2 — переключение Player1 / Player2.
 public class PlayerController : MonoBehaviour
 {
+    public static PlayerController Instance { get; private set; }
+
     [Header("Input Actions")]
     [SerializeField] private InputActionReference selectAction;
     [SerializeField] private InputActionReference commandAction;
@@ -12,26 +17,31 @@ public class PlayerController : MonoBehaviour
     [Header("Scene")]
     [SerializeField] private Camera worldCamera;
     [SerializeField] private LayerMask raycastMask = ~0;
-    [SerializeField] private int playerTeamId = 0;
 
     [Header("Selection")]
     [SerializeField, Min(1f)] private float dragThreshold = 10f;
 
-    private readonly List<RTSUnit> selectedUnits = new();
+    private readonly List<Squad> selectedSquads = new();
+    private Building selectedBuilding;
 
     private bool isSelecting;
     private bool isDragging;
-
     private Vector2 dragStartPosition;
     private Vector2 pointerPosition;
 
-    public IReadOnlyList<RTSUnit> SelectedUnits => selectedUnits;
+    // Режим выбора места для здания (после нажатия кнопки постройки).
+    private SquadBuilder placingBuilder;
+    private BuildingData placingBuilding;
 
-    public RTSUnit PrimarySelectedUnit =>
-        selectedUnits.Count > 0 ? selectedUnits[0] : null;
+    public int PlayerId => BattleManager.Instance != null ? BattleManager.Instance.LocalPlayerId : 0;
+    public IReadOnlyList<Squad> SelectedSquads => selectedSquads;
+    public Squad PrimarySquad => selectedSquads.Count > 0 ? selectedSquads[0] : null;
+    public Building SelectedBuilding => selectedBuilding;
 
     private void Awake()
     {
+        Instance = this;
+
         if (worldCamera == null)
         {
             worldCamera = Camera.main;
@@ -52,27 +62,17 @@ public class PlayerController : MonoBehaviour
         SetActionEnabled(pointerPositionAction, false);
     }
 
-    private void SetActionEnabled(
-        InputActionReference reference,
-        bool enabled)
+    private static void SetActionEnabled(InputActionReference reference, bool enabled)
     {
-        if (reference == null || reference.action == null)
-        {
-            return;
-        }
-
-        if (enabled)
-        {
-            reference.action.Enable();
-        }
-        else
-        {
-            reference.action.Disable();
-        }
+        if (reference == null || reference.action == null) return;
+        if (enabled) reference.action.Enable();
+        else reference.action.Disable();
     }
 
     private void Update()
     {
+        HandlePlayerSwitch();
+
         if (worldCamera == null ||
             selectAction?.action == null ||
             commandAction?.action == null ||
@@ -81,240 +81,290 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        pointerPosition =
-            pointerPositionAction.action.ReadValue<Vector2>();
+        pointerPosition = pointerPositionAction.action.ReadValue<Vector2>();
+        CleanupSelection();
+
+        // Пока выбираем место для здания, обычное выделение не работает.
+        if (placingBuilder != null)
+        {
+            HandlePlacementInput();
+            return;
+        }
 
         HandleSelectionInput();
 
-        if (commandAction.action.WasPressedThisFrame())
+        if (commandAction.action.WasPressedThisFrame() && !IsPointerOverUI())
         {
             IssueCommand(pointerPosition);
         }
     }
 
+    // ---------- F1 / F2 ----------
+
+    private void HandlePlayerSwitch()
+    {
+        Keyboard kb = Keyboard.current;
+        if (kb == null || BattleManager.Instance == null) return;
+
+        // F2 — переключает по кругу: Player1 → Player2 → Player1 ...  F1 — сразу к Player1.
+        int id = -1;
+        if (kb.f1Key.wasPressedThisFrame) id = 0;
+        if (kb.f2Key.wasPressedThisFrame) id = (PlayerId + 1) % BattleManager.Instance.PlayerCount;
+
+        if (id >= 0 && id != PlayerId)
+        {
+            ClearSelection();
+            placingBuilder = null;
+            BattleManager.Instance.SetLocalPlayer(id);
+        }
+    }
+
+    // ---------- стройка ----------
+
+    public void BeginBuildPlacement(SquadBuilder builder, BuildingData building)
+    {
+        if (builder == null || building == null) return;
+
+        placingBuilder = builder;
+        placingBuilding = building;
+        isSelecting = false;
+        isDragging = false;
+
+        Debug.Log($"Выберите место для {building.buildingName}: ЛКМ — построить, ПКМ — отмена.");
+    }
+
+    private void HandlePlacementInput()
+    {
+        if (IsPointerOverUI()) return;
+
+        if (commandAction.action.WasPressedThisFrame())
+        {
+            placingBuilder = null;
+            Debug.Log("Строительство отменено.");
+            return;
+        }
+
+        if (!selectAction.action.WasPressedThisFrame() || !TryGetHit(pointerPosition, out RaycastHit hit))
+        {
+            return;
+        }
+
+        // Если место не подошло, остаёмся в режиме выбора — можно кликнуть ещё раз.
+        if (placingBuilder.TryStartBuild(placingBuilding, hit.point))
+        {
+            placingBuilder = null;
+        }
+    }
+
+    // ---------- выделение ----------
+
     private void HandleSelectionInput()
     {
-        if (selectAction.action.WasPressedThisFrame())
+        // Клик по кнопкам HUD не должен сбрасывать выделение.
+        if (selectAction.action.WasPressedThisFrame() && !IsPointerOverUI())
         {
             isSelecting = true;
             isDragging = false;
             dragStartPosition = pointerPosition;
         }
 
-        if (isSelecting &&
-            Vector2.Distance(dragStartPosition, pointerPosition)
-                >= dragThreshold)
+        if (isSelecting && Vector2.Distance(dragStartPosition, pointerPosition) >= dragThreshold)
         {
             isDragging = true;
         }
 
         if (selectAction.action.WasReleasedThisFrame() && isSelecting)
         {
-            if (isDragging)
-            {
-                SelectUnitsInRectangle();
-            }
-            else
-            {
-                SelectUnitAtPointer(pointerPosition);
-            }
+            if (isDragging) SelectInRectangle();
+            else SelectAtPointer();
 
             isSelecting = false;
             isDragging = false;
         }
     }
 
-    private void SelectUnitAtPointer(Vector2 position)
+    // Клик: по бойцу — выделяется весь его отряд, по своему зданию — здание.
+    private void SelectAtPointer()
     {
         ClearSelection();
 
-        if (!TryGetHit(position, out RaycastHit hit))
+        // Берём первый отряд или здание на луче, даже если перед ним стена.
+        if (!TryGetSelectable(pointerPosition, out Building building, out RTSUnit unit)) return;
+
+        int owner = building != null ? building.PlayerId : unit.PlayerId;
+        if (owner != PlayerId)
         {
+            string who = building != null ? building.name : unit.Squad != null ? unit.Squad.name : unit.name;
+            Debug.Log($"{who} принадлежит {BattleManager.Instance?.GetPlayerName(owner)}. " +
+                      $"Сейчас вы управляете {BattleManager.Instance?.GetPlayerName(PlayerId)} (F1 — Player1, F2 — Player2).");
             return;
         }
 
-        RTSUnit unit = hit.collider.GetComponentInParent<RTSUnit>();
-
-        if (unit != null && unit.TeamId == playerTeamId)
+        if (building != null)
         {
-            AddSelectedUnit(unit);
+            selectedBuilding = building;
+        }
+        else if (unit.Squad != null)
+        {
+            AddSquad(unit.Squad);
         }
     }
 
-    private void SelectUnitsInRectangle()
+    private bool TryGetSelectable(Vector2 position, out Building building, out RTSUnit unit)
+    {
+        building = null;
+        unit = null;
+
+        RaycastHit[] hits = Physics.RaycastAll(worldCamera.ScreenPointToRay(position), 5000f, raycastMask);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit h in hits)
+        {
+            building = h.collider.GetComponentInParent<Building>();
+            if (building != null) return true;
+
+            unit = h.collider.GetComponentInParent<RTSUnit>();
+            if (unit != null) return true;
+        }
+
+        return false;
+    }
+
+    // Рамка: все свои отряды, у которых хоть один боец внутри. Главный — ближайший к началу рамки.
+    private void SelectInRectangle()
     {
         ClearSelection();
 
-        Rect rect = GetScreenRect(
-            dragStartPosition,
-            pointerPosition
-        );
+        Rect rect = GetScreenRect(dragStartPosition, pointerPosition);
+        var found = new List<(Squad squad, float dist)>();
 
-        RTSUnit[] allUnits =
-            FindObjectsByType<RTSUnit>(FindObjectsSortMode.None);
-
-        foreach (RTSUnit unit in allUnits)
+        foreach (Squad squad in Squad.All)
         {
-            if (unit == null || unit.TeamId != playerTeamId)
+            if (squad.PlayerId != PlayerId) continue;
+
+            float best = float.MaxValue;
+            foreach (RTSUnit m in squad.Members)
             {
-                continue;
+                Vector3 sp = worldCamera.WorldToScreenPoint(m.transform.position);
+                if (sp.z > 0f && rect.Contains(new Vector2(sp.x, sp.y)))
+                {
+                    best = Mathf.Min(best, Vector2.Distance(dragStartPosition, sp));
+                }
             }
 
-            Vector3 screenPos =
-                worldCamera.WorldToScreenPoint(unit.transform.position);
-
-            if (screenPos.z <= 0f)
-            {
-                continue;
-            }
-
-            if (rect.Contains(new Vector2(screenPos.x, screenPos.y)))
-            {
-                selectedUnits.Add(unit);
-            }
+            if (best < float.MaxValue) found.Add((squad, best));
         }
 
-        // The unit nearest to the start of the rectangle is primary.
-        selectedUnits.Sort((a, b) =>
-            Vector2.Distance(dragStartPosition, GetScreenPosition(a))
-                .CompareTo(
-                    Vector2.Distance(
-                        dragStartPosition,
-                        GetScreenPosition(b)
-                    )
-                )
-        );
-
-        foreach (RTSUnit unit in selectedUnits)
-        {
-            unit.SetSelected(true);
-        }
+        found.Sort((a, b) => a.dist.CompareTo(b.dist));
+        foreach (var f in found) AddSquad(f.squad);
     }
 
-    private Vector2 GetScreenPosition(RTSUnit unit)
+    private void AddSquad(Squad squad)
     {
-        Vector3 pos =
-            worldCamera.WorldToScreenPoint(unit.transform.position);
+        if (squad == null || selectedSquads.Contains(squad)) return;
 
-        return new Vector2(pos.x, pos.y);
-    }
-
-    private void AddSelectedUnit(RTSUnit unit)
-    {
-        if (unit == null || selectedUnits.Contains(unit))
-        {
-            return;
-        }
-
-        selectedUnits.Add(unit);
-        unit.SetSelected(true);
+        selectedSquads.Add(squad);
+        squad.SetSelected(true);
     }
 
     private void ClearSelection()
     {
-        foreach (RTSUnit unit in selectedUnits)
+        foreach (Squad s in selectedSquads)
         {
-            if (unit != null)
-            {
-                unit.SetSelected(false);
-            }
+            if (s != null) s.SetSelected(false);
         }
 
-        selectedUnits.Clear();
+        selectedSquads.Clear();
+        selectedBuilding = null;
     }
+
+    // Уничтоженные отряды и здания убираем из выделения.
+    private void CleanupSelection()
+    {
+        selectedSquads.RemoveAll(s => s == null);
+        if (selectedBuilding == null) selectedBuilding = null;
+
+        if (placingBuilder == null && placingBuilding != null)
+        {
+            placingBuilding = null;
+        }
+    }
+
+    // ---------- приказы (ПКМ) ----------
 
     private void IssueCommand(Vector2 position)
     {
-        if (selectedUnits.Count == 0 ||
-            !TryGetHit(position, out RaycastHit hit))
+        if (selectedSquads.Count == 0) return;
+
+        // ПКМ по врагу (боец или здание) — атака + красное кольцо под целью.
+        // Строители и отряды без оружия просто подойдут к цели.
+        if (TryGetSelectable(position, out Building building, out RTSUnit unit))
         {
-            return;
-        }
-
-        CommandPoint commandPoint =
-            hit.collider.GetComponentInParent<CommandPoint>();
-
-        if (commandPoint != null)
-        {
-            MoveSelectedUnits(commandPoint.WorldPosition);
-            return;
-        }
-
-        RTSUnit target =
-            hit.collider.GetComponentInParent<RTSUnit>();
-
-        if (target != null && target.TeamId != playerTeamId)
-        {
-            foreach (RTSUnit unit in selectedUnits)
+            Health target = building != null ? building.Health : unit.Health;
+            if (target != null && target.PlayerId != PlayerId)
             {
-                if (unit == null)
+                bool anyShooter = false;
+                foreach (Squad s in selectedSquads)
                 {
-                    continue;
+                    s.Attack(target);
+                    anyShooter |= s.Data.weapon.CanShoot;
                 }
 
-                if (unit.IsBuilder)
-                {
-                    unit.CommandMove(target.transform.position);
-                }
-                else
-                {
-                    unit.CommandAttack(target);
-                }
+                if (anyShooter) OrderMarker.ShowAttack(target);
+                else OrderMarker.ShowMove(target.transform.position);
+                return;
             }
-
-            return;
         }
 
-        MoveSelectedUnits(hit.point);
+        if (!TryGetHit(position, out RaycastHit hit)) return;
+
+        CommandPoint commandPoint = hit.collider.GetComponentInParent<CommandPoint>();
+        Vector3 point = commandPoint != null ? commandPoint.WorldPosition : hit.point;
+
+        // ПКМ по земле — движение + зелёное кольцо в точке.
+        MoveSelected(point);
+        OrderMarker.ShowMove(point);
     }
 
-    private void MoveSelectedUnits(Vector3 position)
+    // Несколько отрядов встают в ряд, чтобы не толкаться в одной точке.
+    private void MoveSelected(Vector3 point)
     {
-        foreach (RTSUnit unit in selectedUnits)
+        int n = selectedSquads.Count;
+        Vector3 forward = point - selectedSquads[0].Center;
+        forward.y = 0f;
+        Vector3 right = forward.sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, forward.normalized) : Vector3.right;
+
+        for (int i = 0; i < n; i++)
         {
-            if (unit != null)
-            {
-                unit.CommandMove(position);
-            }
+            Squad s = selectedSquads[i];
+            float width = Mathf.Ceil(Mathf.Sqrt(Mathf.Max(1, s.Count))) * s.Data.formationSpacing + 2f;
+            s.Move(point + right * ((i - (n - 1) * 0.5f) * width));
         }
+    }
+
+    // ---------- помощники ----------
+
+    private static bool IsPointerOverUI()
+    {
+        return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
     }
 
     private bool TryGetHit(Vector2 position, out RaycastHit hit)
     {
-        Ray ray = worldCamera.ScreenPointToRay(position);
-
-        return Physics.Raycast(
-            ray,
-            out hit,
-            5000f,
-            raycastMask
-        );
+        return Physics.Raycast(worldCamera.ScreenPointToRay(position), out hit, 5000f, raycastMask);
     }
 
     private static Rect GetScreenRect(Vector2 a, Vector2 b)
     {
-        return Rect.MinMaxRect(
-            Mathf.Min(a.x, b.x),
-            Mathf.Min(a.y, b.y),
-            Mathf.Max(a.x, b.x),
-            Mathf.Max(a.y, b.y)
-        );
+        return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
     }
 
     private void OnGUI()
     {
-        if (!isSelecting || !isDragging)
-        {
-            return;
-        }
+        if (!isSelecting || !isDragging) return;
 
-        Rect rect = GetScreenRect(
-            dragStartPosition,
-            pointerPosition
-        );
-
+        Rect rect = GetScreenRect(dragStartPosition, pointerPosition);
         rect.y = Screen.height - rect.y - rect.height;
-
         GUI.Box(rect, GUIContent.none);
     }
 }
