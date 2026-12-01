@@ -1,10 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Центральный менеджер звука для RTS-GAME:
-// - 5 независимых каналов громкости (Общая, Музыка, Бой/SFX, Атмосфера/Ветер, Интерфейс) с сохранением в PlayerPrefs.
-// - Фоновая музыка в меню (music_menu) и в бою (music_battle) с плавным перетеканием + шум ветра пустыни (ambient_desert).
-// - Полноценный 3D-звук выстрелов, взрывов и телепортации с затуханием от расстояния до камеры и учётом тумана войны.
 public class RTSAudioManager : MonoBehaviour
 {
     private const string KeyMaster = "RTS_Audio_Master";
@@ -21,7 +17,6 @@ public class RTSAudioManager : MonoBehaviour
     public static float AmbientVolume { get; private set; } = 0.45f;
     public static float UiVolume { get; private set; } = 0.75f;
 
-    // 3D дистанция затухания звуков боя относительно камеры
     private const float SfxMinDist = 18f;
     private const float SfxMaxDist = 88f;
     private const int PoolSize = 24;
@@ -53,7 +48,6 @@ public class RTSAudioManager : MonoBehaviour
     private float musicFade = 1f;
     private float ambientFade = 0f;
 
-    // Анти-спам: чтобы залп из 15 бойцов в один кадр не перегружал звук
     private float lastGaussTime = -10f;
     private float lastLordTime = -10f;
     private float lastDieTime = -10f;
@@ -155,7 +149,6 @@ public class RTSAudioManager : MonoBehaviour
         uiSource.spatialBlend = 0f;
         uiSource.priority = 32;
 
-        // Пул 3D-источников для выстрелов и взрывов (со стерео-панорамой и затуханием от дистанции камеры)
         sfxPool = new AudioSource[PoolSize];
         for (int i = 0; i < PoolSize; i++)
         {
@@ -196,7 +189,6 @@ public class RTSAudioManager : MonoBehaviour
     {
         float dt = Time.unscaledDeltaTime;
 
-        // Плавная смена музыкальной темы между MainMenu и BattleScene
         if (musicSource != null)
         {
             if (musicSource.clip != targetMusic)
@@ -221,7 +213,6 @@ public class RTSAudioManager : MonoBehaviour
             musicSource.volume = MasterVolume * MusicVolume * musicFade * 0.65f;
         }
 
-        // Плавное появление / затухание ветра пустыни в бою
         if (ambientSource != null)
         {
             ambientFade = Mathf.MoveTowards(ambientFade, targetAmbientWeight, dt * 0.8f);
@@ -232,8 +223,6 @@ public class RTSAudioManager : MonoBehaviour
             }
         }
     }
-
-    // ---------- управление громкостью (вызывается из Настроек в меню и в бою) ----------
 
     public static void SetMasterVolume(float v)
     {
@@ -270,21 +259,17 @@ public class RTSAudioManager : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    // ---------- 3D звуки боя (приглушаются, когда камера далеко, и скрываются в тумане войны) ----------
-
     private void Play3D(AudioClip clip, Vector3 worldPos, float volumeScale, float pitchMin, float pitchMax, bool ignoreFog = false)
     {
         if (clip == null || sfxPool == null) return;
         float baseVol = MasterVolume * SfxVolume * volumeScale;
         if (baseVol <= 0.005f) return;
 
-        // Вражеские звуки глубоко в тумане войны не гремят
         if (!ignoreFog && FogOfWarManager.Instance != null && !FogOfWarManager.Instance.IsPositionVisible(worldPos))
         {
             return;
         }
 
-        // Вычисляем расстояние до камеры: далеко — звук заметно приглушается или не проигрывается
         float distanceFactor = 1f;
         Camera cam = Camera.main;
         if (cam != null)
@@ -318,8 +303,6 @@ public class RTSAudioManager : MonoBehaviour
         uiSource.pitch = pitch;
         uiSource.PlayOneShot(clip, vol);
     }
-
-    // ---------- публичные вызовы из геймплейных скриптов ----------
 
     public static void PlayGaussShot(Vector3 worldPos, bool heavy = false)
     {

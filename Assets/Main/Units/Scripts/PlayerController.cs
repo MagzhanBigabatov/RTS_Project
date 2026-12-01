@@ -3,9 +3,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// Ввод игрока: выделение отрядов и зданий, приказы (ПКМ и горячие клавиши M/S/A/R/B/Q/W/E),
-// режим выбора цели стрельбы (кнопка A) и выбор места для стройки.
-// Управляет игроком BattleManager.LocalPlayerId. F1 / F2 — переключение Player1 / Player2.
 public class PlayerController : MonoBehaviour
 {
     public enum CommandMode
@@ -32,7 +29,6 @@ public class PlayerController : MonoBehaviour
     private readonly List<Squad> selectedSquads = new();
     private Building selectedBuilding;
 
-    // Просмотр чужого отряда/здания по ЛКМ (только информация в HUD, без права отдавать приказы).
     private Squad inspectedEnemySquad;
     private Building inspectedEnemyBuilding;
 
@@ -41,11 +37,9 @@ public class PlayerController : MonoBehaviour
     private Vector2 dragStartPosition;
     private Vector2 pointerPosition;
 
-    // Режим выбора места для здания (после нажатия кнопки постройки).
     private SquadBuilder placingBuilder;
     private BuildingData placingBuilding;
 
-    // Режим приказа с кнопки HUD или горячей клавиши (A — фокус цели, M — движение).
     private CommandMode commandMode = CommandMode.None;
 
     public int PlayerId => BattleManager.Instance != null ? BattleManager.Instance.LocalPlayerId : 0;
@@ -113,14 +107,12 @@ public class PlayerController : MonoBehaviour
         CleanupSelection();
         HandleCommandHotkeys();
 
-        // Пока выбираем место для здания, обычное выделение не работает.
         if (placingBuilder != null)
         {
             HandlePlacementInput();
             return;
         }
 
-        // Режимы приказов с правой панели HUD (A — выбор цели стрельбы, M — движение).
         if (commandMode != CommandMode.None)
         {
             HandleCommandModeInput();
@@ -135,14 +127,11 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // ---------- F1 / F2 ----------
-
     private void HandlePlayerSwitch()
     {
         Keyboard kb = Keyboard.current;
         if (kb == null || BattleManager.Instance == null) return;
 
-        // F2 — переключает по кругу: Player1 → Player2 → Player1 ...  F1 — сразу к Player1.
         int id = -1;
         if (kb.f1Key.wasPressedThisFrame) id = 0;
         if (kb.f2Key.wasPressedThisFrame) id = (PlayerId + 1) % BattleManager.Instance.PlayerCount;
@@ -154,8 +143,6 @@ public class PlayerController : MonoBehaviour
             BattleManager.Instance.SetLocalPlayer(id);
         }
     }
-
-    // ---------- горячие клавиши приказов (A, M, S, R, B, Q/W/E, X, Esc) ----------
 
     private void HandleCommandHotkeys()
     {
@@ -221,8 +208,6 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // ---------- режимы приказов с HUD / горячих клавиш ----------
-
     public void BeginFocusAttackMode()
     {
         if (selectedSquads.Count == 0) return;
@@ -280,7 +265,6 @@ public class PlayerController : MonoBehaviour
 
         if (IsPointerOverUI()) return;
 
-        // ПКМ отменяет режим выбора цели / движения.
         if (commandAction.action.WasPressedThisFrame())
         {
             commandMode = CommandMode.None;
@@ -331,7 +315,6 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // Поиск врага под курсором (прямой луч + небольшой радиус захвата вокруг точки клика для удобства).
     private Health FindEnemyAtPointer(Vector2 position)
     {
         if (TryGetSelectable(position, out Building building, out RTSUnit unit))
@@ -356,8 +339,6 @@ public class PlayerController : MonoBehaviour
 
         return null;
     }
-
-    // ---------- стройка ----------
 
     public void BeginBuildPlacement(SquadBuilder builder, BuildingData building)
     {
@@ -389,7 +370,6 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // Если место не подошло, остаёмся в режиме выбора — можно кликнуть ещё раз.
         if (placingBuilder.TryStartBuild(placingBuilding, hit.point))
         {
             placingBuilder = null;
@@ -397,11 +377,8 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // ---------- выделение ----------
-
     private void HandleSelectionInput()
     {
-        // Клик по кнопкам HUD не должен сбрасывать выделение.
         if (selectAction.action.WasPressedThisFrame() && !IsPointerOverUI())
         {
             isSelecting = true;
@@ -424,25 +401,21 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // Клик: по бойцу — выделяется весь его отряд, по своему зданию — здание.
     private void SelectAtPointer()
     {
         ClearSelection();
 
-        // Берём первый отряд или здание на луче, даже если перед ним стена.
         if (!TryGetSelectable(pointerPosition, out Building building, out RTSUnit unit)) return;
 
         int owner = building != null ? building.PlayerId : unit.PlayerId;
         if (owner != PlayerId)
         {
-            // Врага в тумане войны нельзя выделить или посмотреть.
             Vector3 enemyPos = building != null ? building.transform.position : unit.transform.position;
             if (FogOfWarManager.Instance != null && !FogOfWarManager.Instance.IsPositionVisible(enemyPos))
             {
                 return;
             }
 
-            // Показываем врага в HUD (ХП, броня, оружие), но управлять им нельзя.
             if (building != null) inspectedEnemyBuilding = building;
             else if (unit.Squad != null) inspectedEnemySquad = unit.Squad;
             return;
@@ -480,7 +453,6 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    // Рамка: все свои отряды, у которых хоть один боец внутри. Главный — ближайший к началу рамки.
     private void SelectInRectangle()
     {
         ClearSelection();
@@ -530,7 +502,6 @@ public class PlayerController : MonoBehaviour
         inspectedEnemyBuilding = null;
     }
 
-    // Уничтоженные отряды и здания убираем из выделения.
     private void CleanupSelection()
     {
         selectedSquads.RemoveAll(s => s == null);
@@ -558,14 +529,10 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // ---------- приказы (ПКМ) ----------
-
     private void IssueCommand(Vector2 position)
     {
         if (selectedSquads.Count == 0) return;
 
-        // ПКМ по врагу (боец или здание) — атака + красное кольцо под целью.
-        // Строители и отряды без оружия просто подойдут к цели.
         if (TryGetSelectable(position, out Building building, out RTSUnit unit))
         {
             Health target = building != null ? building.Health : unit.Health;
@@ -590,13 +557,11 @@ public class PlayerController : MonoBehaviour
         CommandPoint commandPoint = hit.collider.GetComponentInParent<CommandPoint>();
         Vector3 point = commandPoint != null ? commandPoint.WorldPosition : hit.point;
 
-        // ПКМ по земле — движение + зелёное кольцо в точке.
         MoveSelected(point);
         OrderMarker.ShowMove(point);
         RTSAudioManager.PlayOrderMove();
     }
 
-    // Несколько отрядов встают в ряд, чтобы не толкаться в одной точке.
     private void MoveSelected(Vector3 point)
     {
         int n = selectedSquads.Count;
@@ -611,8 +576,6 @@ public class PlayerController : MonoBehaviour
             s.Move(point + right * ((i - (n - 1) * 0.5f) * width));
         }
     }
-
-    // ---------- помощники ----------
 
     private static bool IsPointerOverUI()
     {

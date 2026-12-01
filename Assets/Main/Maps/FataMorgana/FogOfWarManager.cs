@@ -3,12 +3,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 
-// Туман войны (Fog of War) в стиле Dawn of War: Definitive Edition:
-// - Вся карта изначально видна в полутьме (рельеф и стратегические точки читаются),
-//   а вокруг своих зданий и отрядов туман рассеивается.
-// - Вражеские отряды и здания вне обзора скрываются и в 3D-мире, и на миникарте.
-// - При переключении игрока (F1 / F2) туман мгновенно пересчитывается под активного игрока.
-// - Клавиша F3 — вкл/выкл тумана войны (удобно для демонстрации).
 public class FogOfWarManager : MonoBehaviour
 {
     public static FogOfWarManager Instance { get; private set; }
@@ -45,7 +39,6 @@ public class FogOfWarManager : MonoBehaviour
     private int lastPlayerId = -1;
     private float visionTimer;
 
-    // Кэш рендереров юнитов и зданий, чтобы не вызывать GetComponentsInChildren каждый кадр
     private readonly Dictionary<int, Renderer[]> rendererCache = new();
 
     public Texture2D FogTexture => fogTexture;
@@ -114,7 +107,6 @@ public class FogOfWarManager : MonoBehaviour
         fogTexture.Apply(false);
     }
 
-    // Создаёт лёгкий 3D-слой тумана, повторяющий рельеф Fata Morgana (чуть выше земли), без коллайдера.
     private void BuildTerrainOverlay()
     {
         const int meshRes = 97;
@@ -190,7 +182,7 @@ public class FogOfWarManager : MonoBehaviour
 
         overlayGo = new GameObject("FogOfWar_Overlay");
         overlayGo.transform.SetParent(transform, false);
-        overlayGo.layer = 2; // Ignore Raycast — не мешает кликам и NavMesh
+        overlayGo.layer = 2;
 
         MeshFilter mf = overlayGo.AddComponent<MeshFilter>();
         mf.sharedMesh = overlayMesh;
@@ -215,11 +207,8 @@ public class FogOfWarManager : MonoBehaviour
         return 0f;
     }
 
-    // ---------- обновление каждый кадр ----------
-
     private void Update()
     {
-        // F3 — быстрое вкл/выкл тумана войны для тестирования и презентации
         if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
         {
             SetFogEnabled(!fogEnabled);
@@ -236,7 +225,7 @@ public class FogOfWarManager : MonoBehaviour
         visionTimer -= Time.deltaTime;
         if (switchedPlayer || visionTimer <= 0f)
         {
-            visionTimer = 0.08f; // ~12 раз в секунду — плавно и почти бесплатно для CPU
+            visionTimer = 0.08f;
             RefreshVisionGrid(switchedPlayer);
             ApplyEntityVisibility();
         }
@@ -255,8 +244,6 @@ public class FogOfWarManager : MonoBehaviour
         Debug.Log(fogEnabled ? "Туман войны: ВКЛ (F3 — переключить)." : "Туман войны: ВЫКЛ (F3 — переключить).");
     }
 
-    // ---------- расчёт обзора ----------
-
     private void RefreshVisionGrid(bool instantSnap)
     {
         int localId = BattleManager.Instance != null ? BattleManager.Instance.LocalPlayerId : 0;
@@ -271,7 +258,6 @@ public class FogOfWarManager : MonoBehaviour
 
         bool[] explored = exploredPerPlayer[localId];
 
-        // Обзор от зданий игрока
         for (int i = 0; i < Building.All.Count; i++)
         {
             Building b = Building.All[i];
@@ -280,7 +266,6 @@ public class FogOfWarManager : MonoBehaviour
             RevealCircle(b.transform.position, r, explored);
         }
 
-        // Обзор от бойцов игрока
         for (int i = 0; i < Squad.All.Count; i++)
         {
             Squad s = Squad.All[i];
@@ -376,8 +361,6 @@ public class FogOfWarManager : MonoBehaviour
             fogTexture.Apply(false);
         }
     }
-
-    // ---------- видимость вражеских юнитов и зданий ----------
 
     public bool IsPositionVisible(Vector3 worldPos)
     {

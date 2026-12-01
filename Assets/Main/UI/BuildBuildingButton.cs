@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Кнопка постройки здания выделенными строителями. Перетащите BuildingData в поле.
 [RequireComponent(typeof(Button))]
 public class BuildBuildingButton : MonoBehaviour
 {

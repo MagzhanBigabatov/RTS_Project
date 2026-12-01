@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Кнопка пополнения выделенного отряда. Цена и время — из UnitData отряда.
 [RequireComponent(typeof(Button))]
 public class ReinforceButton : MonoBehaviour
 {

@@ -3,8 +3,6 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-// Утилита редактора: позволяет в один клик создать стандартный редактируемый Unity Terrain
-// из извлечённой карты высот DoW DE (Fata Morgana).
 public static class FataMorganaTerrainImporter
 {
     private const string RawPath = "Assets/Main/Maps/FataMorgana/FataMorgana_Heightmap_257.raw";

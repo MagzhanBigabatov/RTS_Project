@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// ХП бойца или здания. Всё, по чему можно стрелять, имеет Health.
 public class Health : MonoBehaviour
 {
-    // Все живые цели на карте — для поиска ближайшего врага.
     public static readonly List<Health> All = new();
 
     public int PlayerId { get; private set; }
@@ -14,7 +12,6 @@ public class Health : MonoBehaviour
     public float Max { get; private set; }
     public bool IsDead => Current <= 0f;
 
-    // Кому принадлежит: отряду или зданию (одно из двух).
     public Squad Squad { get; private set; }
     public Building Building { get; private set; }
 
@@ -52,14 +49,12 @@ public class Health : MonoBehaviour
         }
     }
 
-    // Точка, до которой меряем дистанцию выстрела (край здания, а не центр).
     public Vector3 ClosestPoint(Vector3 from)
     {
         Collider c = GetComponentInChildren<Collider>();
         return c != null && c.enabled ? c.ClosestPoint(from) : transform.position;
     }
 
-    // Ближайший враг в радиусе от точки.
     public static Health FindNearestEnemy(int playerId, Vector3 from, float range)
     {
         Health best = null;

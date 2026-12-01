@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Один боец отряда: движение, анимация, стрельба и FX выстрела.
-// Данные (ХП, скорость, оружие) приходят из UnitData через Squad.
 [RequireComponent(typeof(NavMeshAgent))]
 public class RTSUnit : MonoBehaviour
 {
@@ -24,7 +22,6 @@ public class RTSUnit : MonoBehaviour
     private NavMeshAgent agent;
     private float cooldownTimer;
 
-    // Стрельба по анимации: текущая цель и защита от двойного выстрела при смене состояния.
     private bool hasFiringParam;
     private Health fireTarget;
     private float lastShotTime = -999f;
@@ -55,7 +52,6 @@ public class RTSUnit : MonoBehaviour
                 }
             }
 
-            // События анимации приходят на объект с Animator — передаём их сюда.
             if (animator.gameObject != gameObject)
             {
                 AnimationEventRelay relay = animator.GetComponent<AnimationEventRelay>();
@@ -100,7 +96,6 @@ public class RTSUnit : MonoBehaviour
 
         Health.Init(squad.PlayerId, data.armorType, data.maxHealth, squad, null);
 
-        // Небольшой разброс, чтобы бойцы не стреляли одновременно.
         cooldownTimer = Random.Range(0f, data.weapon.cooldown);
     }
 
@@ -183,14 +178,11 @@ public class RTSUnit : MonoBehaviour
         target.TakeDamage(weapon.DamageAgainst(target.Armor));
     }
 
-    // Враг в радиусе → IsFiring = true: Animator играет idle_firing (стоим) или move_firing (идём).
-    // Некроны стреляют на ходу без остановки. Урон наносится в OnShoot — в кадре отдачи.
     private void UpdateAnimationFiring()
     {
         fireTarget = Squad.GetTargetFor(this);
         animator.SetBool(IsFiringHash, fireTarget != null);
 
-        // Стоя — поворачиваемся к цели. На ходу корпус смотрит по движению.
         if (fireTarget != null && (agent.isStopped || !agent.hasPath))
         {
             Vector3 look = fireTarget.transform.position - transform.position;
@@ -203,7 +195,6 @@ public class RTSUnit : MonoBehaviour
         }
     }
 
-    // Событие OnShoot из анимации стрельбы.
     public void OnShoot()
     {
         if (!FiresByAnimation || fireTarget == null || fireTarget.IsDead)
@@ -211,8 +202,6 @@ public class RTSUnit : MonoBehaviour
             return;
         }
 
-        // При переходе Idle Firing ↔ Move Firing клип начинается заново и событие
-        // может прийти раньше времени — второй выстрел за один цикл не считаем.
         float clipLength = animator.GetCurrentAnimatorStateInfo(0).length;
         if (Time.time - lastShotTime < clipLength * 0.8f)
         {
@@ -234,7 +223,6 @@ public class RTSUnit : MonoBehaviour
     private void SpawnShotFX(Health target)
     {
         Vector3 hitPoint = target.ClosestPoint(transform.position);
-        // Приподнимаем точку попадания до центра корпуса цели
         Collider col = target.GetComponentInChildren<Collider>();
         if (col != null)
         {

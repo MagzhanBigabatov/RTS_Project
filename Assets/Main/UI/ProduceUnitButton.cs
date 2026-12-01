@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Кнопка заказа отряда в выделенном здании. Перетащите UnitData в поле — и всё.
 [RequireComponent(typeof(Button))]
 public class ProduceUnitButton : MonoBehaviour
 {

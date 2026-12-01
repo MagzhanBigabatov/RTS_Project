@@ -2,8 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Добавляется к отряду строителей (UnitType.Builder): проверка места и стройка здания.
-// Стройка идёт, только пока хоть один строитель рядом с площадкой.
 [RequireComponent(typeof(Squad))]
 public class SquadBuilder : MonoBehaviour
 {
@@ -14,7 +12,6 @@ public class SquadBuilder : MonoBehaviour
         public float progress;
     }
 
-    // Площадки, где сейчас идёт стройка (у всех игроков).
     private static readonly List<Site> pendingSites = new();
 
     private const float BuildRange = 2f;
@@ -137,14 +134,11 @@ public class SquadBuilder : MonoBehaviour
         }
     }
 
-    // ---------- проверка места ----------
-
     public static bool CanPlace(BuildingData data, Vector3 point, out string reason)
     {
         float hx = data.footprint.x * 0.5f;
         float hz = data.footprint.y * 0.5f;
 
-        // 1) Центр и углы — там, где могут ходить юниты (NavMesh).
         Vector3[] checkPoints =
         {
             point,
@@ -164,7 +158,6 @@ public class SquadBuilder : MonoBehaviour
             }
         }
 
-        // 2) Не на другом здании.
         foreach (Collider c in Physics.OverlapBox(point + Vector3.up * 2f, new Vector3(hx, 2f, hz)))
         {
             Building b = c.GetComponentInParent<Building>();
@@ -175,7 +168,6 @@ public class SquadBuilder : MonoBehaviour
             }
         }
 
-        // 3) Не на чужой стройке.
         foreach (Site s in pendingSites)
         {
             float sx = (data.footprint.x + s.data.footprint.x) * 0.5f;

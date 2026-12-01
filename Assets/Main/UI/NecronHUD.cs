@@ -6,10 +6,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Оригинальный гримдарк-HUD для RTS-проекта в духе Dawn of War (кованый тёмный металл,
-// состаренная бронза и сдержанные изумрудные акценты Некронов).
-// Единая нижняя консоль: один общий бэкграунд — внутри динамически меняются портрет,
-// название, характеристики, полоса прогресса и правая сетка команд.
 public class NecronHUD : MonoBehaviour
 {
     [Header("Данные юнитов и зданий (опционально — подхватятся из Monolith/Scarabs)")]
@@ -24,7 +20,6 @@ public class NecronHUD : MonoBehaviour
     [Header("Скрыть старые черновые панели на Canvas")]
     [SerializeField] private bool hideLegacyHudPanels = true;
 
-    // Спрайты кастомной гримдарк-темы и иконки
     private Sprite spPanel;
     private Sprite spSocket;
     private Sprite spSocketActive;
@@ -46,7 +41,6 @@ public class NecronHUD : MonoBehaviour
     private Sprite spCmdBuild;
     private Sprite spCmdCancel;
 
-    // Верхние плашки
     private TMP_Text energyValueText;
     private TMP_Text energyIncomeText;
     private TMP_Text playerTagText;
@@ -56,7 +50,6 @@ public class NecronHUD : MonoBehaviour
     private TMP_Text modeBannerText;
     private GameObject audioSettingsPopup;
 
-    // Центральная панель выделения
     private Image portraitImage;
     private GameObject emptyEmblemGo;
     private TMP_Text portraitBadgeText;
@@ -72,25 +65,21 @@ public class NecronHUD : MonoBehaviour
     private GameObject focusTagRoot;
     private TMP_Text focusTagText;
 
-    // Секция мульти-выделения справа внутри центральной панели
     private readonly List<MultiSquadSlot> multiSlots = new();
     private TMP_Text rightBayStatusText;
 
-    // Правая командная консоль: 2×2 приказы (слева) + 3×2 производство/стройка (справа)
     private readonly CommandSlot[] orderSlots = new CommandSlot[4];
     private readonly CommandSlot[] actionSlots = new CommandSlot[6];
     private GameObject tooltipRoot;
     private TMP_Text tooltipText;
     private string hoveredTooltip;
 
-    // Миникарта слева снизу
     private RectTransform minimapRect;
     private RectTransform minimapMarkersRoot;
     private RawImage minimapFogOverlay;
     private MinimapFrustumGraphic minimapFrustum;
     private readonly List<Image> markerPool = new();
 
-    // Гримдарк-палитра: кованый металл, пергамент, состаренное золото, сдержанный изумруд
     private static readonly Color ColParchment = new Color(0.93f, 0.90f, 0.82f, 1f);
     private static readonly Color ColMuted = new Color(0.66f, 0.68f, 0.63f, 1f);
     private static readonly Color ColGold = new Color(0.84f, 0.70f, 0.36f, 1f);
@@ -179,8 +168,6 @@ public class NecronHUD : MonoBehaviour
         }
     }
 
-    // ---------- сборка UI ----------
-
     private void BuildHUD()
     {
         GameObject canvasGo = new GameObject("NecronHUDCanvas");
@@ -263,7 +250,6 @@ public class NecronHUD : MonoBehaviour
         mapTag.rectTransform.anchoredPosition = new Vector2(18f, -1f);
         mapTag.rectTransform.sizeDelta = new Vector2(150f, 26f);
 
-        // Кнопка настроек звука прямо в бою
         CreateTopPlaqueButton(bar, "ЗВУК", -126f, 92f, () =>
         {
             RTSAudioManager.PlayUiClick();
@@ -273,7 +259,6 @@ public class NecronHUD : MonoBehaviour
             }
         });
 
-        // Кнопка возврата в главное меню
         CreateTopPlaqueButton(bar, "МЕНЮ", -12f, 106f, () =>
         {
             RTSAudioManager.PlayUiClick();
@@ -400,7 +385,6 @@ public class NecronHUD : MonoBehaviour
 
     private void BuildBottomConsole(Transform root)
     {
-        // --- 1) СЛЕВА СНИЗУ: Чистая оправа миникарты (кованый металл, без лишних сфер) ---
         RectTransform mmFrame = CreateSlicedPanel("MinimapPanel", root, spPanel, Color.white);
         mmFrame.anchorMin = new Vector2(0f, 0f);
         mmFrame.anchorMax = new Vector2(0f, 0f);
@@ -427,7 +411,6 @@ public class NecronHUD : MonoBehaviour
         minimapRect = mmImg.rectTransform;
         mmImg.gameObject.AddComponent<RectMask2D>();
 
-        // Слой тумана войны на миникарте (синхронизируется с 3D-картой)
         GameObject fogUiGo = new GameObject("MinimapFog", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
         RectTransform fogRt = fogUiGo.GetComponent<RectTransform>();
         fogRt.SetParent(minimapRect, false);
@@ -442,7 +425,6 @@ public class NecronHUD : MonoBehaviour
         minimapMarkersRoot.SetParent(minimapRect, false);
         StretchFill(minimapMarkersRoot, 0f, 0f);
 
-        // Трапеция области обзора камеры на миникарте (как в DoW / WC3 / SC2)
         GameObject frustumGo = new GameObject("CameraFrustum", typeof(RectTransform), typeof(CanvasRenderer), typeof(MinimapFrustumGraphic));
         RectTransform fRt = frustumGo.GetComponent<RectTransform>();
         fRt.SetParent(minimapRect, false);
@@ -454,7 +436,6 @@ public class NecronHUD : MonoBehaviour
         MinimapClickHandler mmHandler = mmImg.gameObject.AddComponent<MinimapClickHandler>();
         mmHandler.OnMinimapNavigate = NavigateCameraFromMinimap;
 
-        // --- 2) ПО ЦЕНТРУ СНИЗУ: Единая панель выделения (портрет + инфо + мульти-выделение) ---
         RectTransform infoPanel = CreateSlicedPanel("SelectionConsole", root, spPanel, Color.white);
         infoPanel.anchorMin = new Vector2(0.5f, 0f);
         infoPanel.anchorMax = new Vector2(0.5f, 0f);
@@ -462,7 +443,6 @@ public class NecronHUD : MonoBehaviour
         infoPanel.anchoredPosition = new Vector2(-108f, 10f);
         infoPanel.sizeDelta = new Vector2(920f, 212f);
 
-        // Портретный отсек слева
         RectTransform portSocket = CreateSlicedPanel("PortraitSocket", infoPanel, spSocket, Color.white);
         portSocket.anchorMin = new Vector2(0f, 1f);
         portSocket.anchorMax = new Vector2(0f, 1f);
@@ -487,7 +467,6 @@ public class NecronHUD : MonoBehaviour
         portraitBadgeText.rectTransform.anchoredPosition = new Vector2(18f, 16f);
         portraitBadgeText.rectTransform.sizeDelta = new Vector2(142f, 28f);
 
-        // Центральный текстовый блок (название, роль, ХП, характеристики, прогресс)
         const float textLeft = 178f;
         const float textWidth = 532f;
 
@@ -532,7 +511,6 @@ public class NecronHUD : MonoBehaviour
         statsText.rectTransform.anchoredPosition = new Vector2(textLeft, -110f);
         statsText.rectTransform.sizeDelta = new Vector2(textWidth, 44f);
 
-        // Полоса прогресса (производство / пополнение / стройка)
         RectTransform progBg = CreateSolidBox("ProgressBarBg", infoPanel, new Color(0.05f, 0.07f, 0.06f, 0.96f));
         progBg.anchorMin = new Vector2(0f, 0f);
         progBg.anchorMax = new Vector2(0f, 0f);
@@ -551,7 +529,6 @@ public class NecronHUD : MonoBehaviour
         StretchFill(progressText.rectTransform, 6f, 0f);
         progressRoot.SetActive(false);
 
-        // Плашка активного фокуса цели [A]
         RectTransform focusBg = CreateSolidBox("FocusBanner", infoPanel, new Color(0.32f, 0.08f, 0.07f, 0.96f));
         focusBg.anchorMin = new Vector2(0f, 0f);
         focusBg.anchorMax = new Vector2(0f, 0f);
@@ -564,7 +541,6 @@ public class NecronHUD : MonoBehaviour
         StretchFill(focusTagText.rectTransform, 6f, 0f);
         focusTagRoot.SetActive(false);
 
-        // Вертикальный разделитель перед отсеком отрядов
         RectTransform vDiv = CreateSolidBox("CenterDiv", infoPanel, ColDivider);
         vDiv.anchorMin = new Vector2(1f, 0.5f);
         vDiv.anchorMax = new Vector2(1f, 0.5f);
@@ -572,7 +548,6 @@ public class NecronHUD : MonoBehaviour
         vDiv.anchoredPosition = new Vector2(-194f, 0f);
         vDiv.sizeDelta = new Vector2(2f, 168f);
 
-        // Правый внутренний отсек: мульти-выделение (2×3) или статус
         RectTransform rightBay = CreateSolidBox("RightBay", infoPanel, new Color(0f, 0f, 0f, 0f));
         rightBay.anchorMin = new Vector2(1f, 0.5f);
         rightBay.anchorMax = new Vector2(1f, 0.5f);
@@ -620,7 +595,6 @@ public class NecronHUD : MonoBehaviour
             multiSlots.Add(slot);
         }
 
-        // --- 3) СПРАВА СНИЗУ: Командная консоль (2×2 приказы | 3×2 производство и стройка) ---
         RectTransform cmdPanel = CreateSlicedPanel("CommandConsole", root, spPanel, Color.white);
         cmdPanel.anchorMin = new Vector2(1f, 0f);
         cmdPanel.anchorMax = new Vector2(1f, 0f);
@@ -628,7 +602,6 @@ public class NecronHUD : MonoBehaviour
         cmdPanel.anchoredPosition = new Vector2(-14f, 10f);
         cmdPanel.sizeDelta = new Vector2(510f, 212f);
 
-        // Всплывающая подсказка прямо над командной панелью
         RectTransform tipBg = CreateSlicedPanel("TooltipBox", cmdPanel, spPanel, new Color(0.95f, 0.95f, 0.95f, 0.97f));
         tipBg.anchorMin = new Vector2(0f, 1f);
         tipBg.anchorMax = new Vector2(1f, 1f);
@@ -644,7 +617,6 @@ public class NecronHUD : MonoBehaviour
         const float gap = 8f;
         const float topPad = 18f;
 
-        // Левая часть (2×2): Тактические приказы (M, S, A, R)
         for (int i = 0; i < 4; i++)
         {
             int c = i % 2;
@@ -652,7 +624,6 @@ public class NecronHUD : MonoBehaviour
             orderSlots[i] = BuildSocketSlot($"Order_{i}", cmdPanel, 18f + c * (slotSize + gap), topPad + r * (slotSize + gap), slotSize);
         }
 
-        // Бронзовый разделитель между приказами и производством/стройкой
         RectTransform cmdDiv = CreateSolidBox("CmdDiv", cmdPanel, ColDivider);
         cmdDiv.anchorMin = new Vector2(0f, 0.5f);
         cmdDiv.anchorMax = new Vector2(0f, 0.5f);
@@ -660,7 +631,6 @@ public class NecronHUD : MonoBehaviour
         cmdDiv.anchoredPosition = new Vector2(207f, 0f);
         cmdDiv.sizeDelta = new Vector2(2f, 168f);
 
-        // Правая часть (3×2): Производство Монолита / Стройка Скарабеев / Отмена
         for (int i = 0; i < 6; i++)
         {
             int c = i % 3;
@@ -669,9 +639,6 @@ public class NecronHUD : MonoBehaviour
         }
     }
 
-    // Каждый слот имеет постоянное аккуратное каменное углубление (gothic_socket) —
-    // когда команды нет, весь внутренний контент (иконка, хоткей, цена) полностью скрыт,
-    // поэтому в пустых слотах нет никаких чёрных квадратиков!
     private CommandSlot BuildSocketSlot(string name, Transform parent, float x, float yTop, float size)
     {
         RectTransform socketRt = CreateSlicedPanel(name, parent, spSocket, Color.white);
@@ -681,7 +648,6 @@ public class NecronHUD : MonoBehaviour
         socketRt.anchoredPosition = new Vector2(x, -yTop);
         socketRt.sizeDelta = new Vector2(size, size);
 
-        // Внутренний контейнер кнопки — включается ТОЛЬКО когда слот занят командой
         GameObject contentGo = new GameObject("Content", typeof(RectTransform), typeof(Button));
         RectTransform cRt = contentGo.GetComponent<RectTransform>();
         cRt.SetParent(socketRt, false);
@@ -700,14 +666,12 @@ public class NecronHUD : MonoBehaviour
         cb.disabledColor = new Color(0.42f, 0.42f, 0.42f, 0.78f);
         btn.colors = cb;
 
-        // Красная тактическая рамка подсветки (когда активен режим [A] Выбор цели)
         Image activeOutline = CreateImage("ActiveOutline", cRt, spSocketActive, Color.white);
         activeOutline.type = Image.Type.Sliced;
         StretchFill(activeOutline.rectTransform, -4f, -4f);
         activeOutline.raycastTarget = false;
         activeOutline.gameObject.SetActive(false);
 
-        // Бейдж хоткея (виден ТОЛЬКО у активных кнопок)
         RectTransform hkBg = CreateSolidBox("HotkeyBg", cRt, new Color(0.05f, 0.06f, 0.05f, 0.84f));
         hkBg.anchorMin = new Vector2(0f, 1f);
         hkBg.anchorMax = new Vector2(0f, 1f);
@@ -720,7 +684,6 @@ public class NecronHUD : MonoBehaviour
         StretchFill(hkTxt.rectTransform, 0f, 0f);
         hkTxt.raycastTarget = false;
 
-        // Бейдж цены (виден ТОЛЬКО если цена > 0)
         RectTransform costBg = CreateSolidBox("CostBg", cRt, new Color(0.05f, 0.06f, 0.05f, 0.84f));
         costBg.anchorMin = new Vector2(1f, 0f);
         costBg.anchorMax = new Vector2(1f, 0f);
@@ -761,8 +724,6 @@ public class NecronHUD : MonoBehaviour
         contentGo.SetActive(false);
         return slot;
     }
-
-    // ---------- обновление каждый кадр ----------
 
     private void Update()
     {
@@ -842,7 +803,6 @@ public class NecronHUD : MonoBehaviour
             return;
         }
 
-        // Просмотр вражеского здания или отряда по ЛКМ (только информация, без кнопок приказов)
         Building enemyBuilding = pc != null ? pc.InspectedEnemyBuilding : null;
         if (enemyBuilding != null && enemyBuilding.Data != null)
         {
@@ -929,7 +889,6 @@ public class NecronHUD : MonoBehaviour
             rightBayStatusText.text = d.buildingType == BuildingType.Production ? "Производство\nготово" : $"Энергия\n+{d.energyIncome}/мин";
         }
 
-        // Правая сетка 3×2: заказ юнитов в Монолите
         List<UnitData> units = GetProducibleUnits(d);
         string[] keys = { "Q", "W", "E", "R", "T" };
 
@@ -1032,7 +991,6 @@ public class NecronHUD : MonoBehaviour
             focusTagRoot.SetActive(false);
         }
 
-        // Отсек мульти-выделения справа внутри центральной консоли
         if (allSelected != null && allSelected.Count > 1)
         {
             rightBayStatusText.text = "";
@@ -1055,7 +1013,6 @@ public class NecronHUD : MonoBehaviour
                 : $"Бойцов\n{squad.Count} / {d.maxSquadSize}";
         }
 
-        // --- ЛЕВАЯ ЧАСТЬ КОМАНДНОЙ ПАНЕЛИ (2×2): Приказы M, S, A, R ---
         PlayerController pc = PlayerController.Instance;
 
         SetSlot(
@@ -1109,7 +1066,6 @@ public class NecronHUD : MonoBehaviour
             SetSlot(orderSlots[3], spCmdReinforce, "R", costTxt, canReinf, false, tip, () => squad.RequestReinforce());
         }
 
-        // --- ПРАВАЯ ЧАСТЬ КОМАНДНОЙ ПАНЕЛИ (3×2): Строительство для Скарабеев ---
         if (squad.Builder != null)
         {
             List<BuildingData> buildings = GetBuildableBuildings(d);
@@ -1193,8 +1149,6 @@ public class NecronHUD : MonoBehaviour
         if (show) tooltipText.text = hoveredTooltip;
     }
 
-    // ---------- миникарта ----------
-
     private void NavigateCameraFromMinimap(Vector2 normalizedUv)
     {
         RTSCameraController cam = FindFirstObjectByType<RTSCameraController>();
@@ -1218,7 +1172,6 @@ public class NecronHUD : MonoBehaviour
     {
         if (minimapMarkersRoot == null) return;
 
-        // Синхронизируем текстуру тумана войны на миникарте
         FogOfWarManager fow = FogOfWarManager.Instance;
         if (minimapFogOverlay != null)
         {
@@ -1267,7 +1220,6 @@ public class NecronHUD : MonoBehaviour
         }
     }
 
-    // Проецирует 4 угла экрана камеры на плоскость земли и рисует трапецию обзора на миникарте.
     private void UpdateMinimapCameraFrustum()
     {
         if (minimapFrustum == null) return;
@@ -1277,7 +1229,6 @@ public class NecronHUD : MonoBehaviour
         Vector2 min = FataMorganaTerrain.Instance != null ? FataMorganaTerrain.Instance.BoundsMin : new Vector2(-128f, -128f);
         Vector2 max = FataMorganaTerrain.Instance != null ? FataMorganaTerrain.Instance.BoundsMax : new Vector2(128f, 128f);
 
-        // Высота плоскости земли в центре взгляда камеры
         float planeY = 4f;
         Ray centerRay = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (Physics.Raycast(centerRay, out RaycastHit hit, 300f))
@@ -1336,8 +1287,6 @@ public class NecronHUD : MonoBehaviour
         rt.anchoredPosition = Vector2.zero;
         rt.sizeDelta = new Vector2(size, size);
     }
-
-    // ---------- резолверы иконок и списков ----------
 
     private List<UnitData> GetProducibleUnits(BuildingData d)
     {
@@ -1416,8 +1365,6 @@ public class NecronHUD : MonoBehaviour
             _ => "Здание Некронов",
         };
     }
-
-    // ---------- UI-фабрики ----------
 
     private RectTransform CreateSlicedPanel(string name, Transform parent, Sprite sprite, Color color)
     {
@@ -1504,7 +1451,6 @@ public class NecronHUD : MonoBehaviour
         }
     }
 
-    // Лёгкий UI-компонент, рисующий контур трапеции обзора камеры прямо поверх миникарты.
     private class MinimapFrustumGraphic : MaskableGraphic
     {
         private readonly Vector2[] uvCorners = new Vector2[4];

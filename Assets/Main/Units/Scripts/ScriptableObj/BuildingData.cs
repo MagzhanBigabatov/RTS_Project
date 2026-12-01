@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Всё про здание: модель, ХП, тип, цена, время стройки, доход энергии, оружие, иконка для HUD.
 [CreateAssetMenu(menuName = "RTS/Building", fileName = "NewBuilding")]
 public class BuildingData : ScriptableObject
 {

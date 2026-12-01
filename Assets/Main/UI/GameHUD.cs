@@ -1,8 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-// HUD: UI собран в редакторе на Canvas, скрипт только показывает/прячет панели и пишет текст.
-// Кнопки сами знают свой SO (ProduceUnitButton, BuildBuildingButton, ReinforceButton).
 public class GameHUD : MonoBehaviour
 {
     [Header("Энергия (слева сверху)")]

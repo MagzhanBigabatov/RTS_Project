@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Маркер приказа как в DoW: кольцо на земле.
-// Движение — зелёное кольцо сжимается и гаснет. Атака — красное кольцо под целью мигает и гаснет.
 public class OrderMarker : MonoBehaviour
 {
     private static readonly Color MoveColor = new Color(0.3f, 1f, 0.4f, 1f);
@@ -18,14 +16,11 @@ public class OrderMarker : MonoBehaviour
     private bool attack;
     private Color color;
 
-    // ---------- создание ----------
-
     public static void ShowMove(Vector3 point)
     {
         Create(point, null, 1.2f, 0.7f, false);
     }
 
-    // Под вражеским отрядом — кольцо под каждым бойцом, под зданием — одно большое.
     public static void ShowAttack(Health target)
     {
         if (target == null) return;
@@ -80,7 +75,6 @@ public class OrderMarker : MonoBehaviour
         return sharedMaterial;
     }
 
-    // Чуть выше земли, чтобы кольцо не пряталось в рельефе.
     private static Vector3 GroundPoint(Vector3 p)
     {
         if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 20f) &&
@@ -91,8 +85,6 @@ public class OrderMarker : MonoBehaviour
 
         return p + Vector3.up * 0.08f;
     }
-
-    // ---------- анимация ----------
 
     private void Update()
     {
@@ -122,13 +114,11 @@ public class OrderMarker : MonoBehaviour
 
         if (attack)
         {
-            // Мигает 3 раза и гаснет.
             r = radius;
             alpha = (0.55f + 0.45f * Mathf.Cos(t * Mathf.PI * 6f)) * (1f - t * t);
         }
         else
         {
-            // Сжимается от полного размера к трети и гаснет.
             r = Mathf.Lerp(radius, radius * 0.3f, t);
             alpha = 1f - t;
         }

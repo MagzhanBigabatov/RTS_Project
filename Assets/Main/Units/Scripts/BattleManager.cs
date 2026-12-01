@@ -1,7 +1,5 @@
 using UnityEngine;
 
-// Менеджер боя: игроки, их расы, базы и энергия.
-// Сюда же потом будет записывать выбор рас сетевое лобби (Netcode).
 public class BattleManager : MonoBehaviour
 {
     [System.Serializable]
@@ -13,7 +11,6 @@ public class BattleManager : MonoBehaviour
         public Transform baseSpawnPoint;
         [Min(0)] public int startEnergy = 300;
 
-        // Состояние во время боя (в инспекторе не показывается).
         [System.NonSerialized] public float energy;
         [System.NonSerialized] public int income;
         [System.NonSerialized] public Building mainBuilding;
@@ -54,7 +51,6 @@ public class BattleManager : MonoBehaviour
         FocusCameraOnLocalBase();
     }
 
-    // Камера смотрит на базу того игрока, за которого сейчас играем.
     private void FocusCameraOnLocalBase()
     {
         Building b = players[localPlayerId].mainBuilding;
@@ -89,14 +85,11 @@ public class BattleManager : MonoBehaviour
 
     private void Update()
     {
-        // Доход в минуту: +10 = +1 энергия каждые 6 секунд.
         foreach (PlayerSlot p in players)
         {
             p.energy += p.income / 60f * Time.deltaTime;
         }
     }
-
-    // ---------- игроки ----------
 
     public void SetLocalPlayer(int id)
     {
@@ -111,8 +104,6 @@ public class BattleManager : MonoBehaviour
     }
 
     public string GetPlayerName(int id) => IsValid(id) ? players[id].playerName : "?";
-
-    // ---------- энергия ----------
 
     public int GetEnergy(int id) => IsValid(id) ? Mathf.FloorToInt(players[id].energy) : 0;
 

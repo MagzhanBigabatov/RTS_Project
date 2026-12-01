@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Заготовка скилла: данные есть, эффекты сделаем позже.
 [CreateAssetMenu(menuName = "RTS/Skill", fileName = "NewSkill")]
 public class SkillData : ScriptableObject
 {

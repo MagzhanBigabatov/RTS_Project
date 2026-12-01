@@ -5,11 +5,6 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
 
-// Загружает карту Fata Morgana (Dawn of War: Definitive Edition) в полном масштабе 512×512 м
-// (игровая арена 256×256 м в центре + 128 м каньонных скал по краям, чтобы не было пустоты за картой).
-// Строит 3D-рельеф, расставляет все 345 аутентичных объектов окружения из .sgb (скалы, шпили,
-// укрепления центрального моста, руины, трубы, баррикады, пустынную растительность, стратегические
-// точки и реликты) в объединённые статические батчи и запекает NavMesh до спавна баз.
 [ExecuteAlways]
 [DefaultExecutionOrder(-100)]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
@@ -131,8 +126,6 @@ public class FataMorganaTerrain : MonoBehaviour
         else DestroyImmediate(m);
         m = null;
     }
-
-    // ---------- 1. ПОСТРОЕНИЕ 3D-РЕЛЬЕФА 512×512 м ----------
 
     [ContextMenu("Rebuild Fata Morgana Terrain")]
     public void BuildTerrainMesh()
@@ -269,8 +262,6 @@ public class FataMorganaTerrain : MonoBehaviour
         return mat;
     }
 
-    // ---------- 2. ПУСТЫННАЯ АТМОСФЕРА И ДЫМКА КАНЬОНА ----------
-
     private void ApplyDesertAtmosphere()
     {
         Color haze = new Color(0.56f, 0.49f, 0.39f, 1f);
@@ -300,8 +291,6 @@ public class FataMorganaTerrain : MonoBehaviour
         }
     }
 
-    // ---------- 3. 3D-ОБЪЕКТЫ ОКРУЖЕНИЯ ИЗ FATA MORGANA (СКАЛЫ, МОСТ, РУИНЫ, КУСТЫ) ----------
-
     private void BuildEnvironmentProps()
     {
         if (Data == null || transform.Find("EnvironmentProps") != null)
@@ -317,10 +306,8 @@ public class FataMorganaTerrain : MonoBehaviour
         var metal = new MeshBatch();
         var foliage = new MeshBatch();
 
-        // 3a) Центральный каменный мост (парапеты и контрфорсы между двумя кратерами, как в DoW)
         BuildCentralBridgeBattlements(stone, root.transform);
 
-        // 3b) Все 345 аутентичных объектов из 2p_fata_morgana.sgb
         if (Data.props != null)
         {
             for (int i = 0; i < Data.props.Length; i++)
@@ -380,7 +367,6 @@ public class FataMorganaTerrain : MonoBehaviour
             }
         }
 
-        // Создаём 4 объединённых статических меша (всего 4 Draw Call на всю карту!)
         Material rockMat = MakeTexturedLitMat("PropRocks_Mat", "FataMorgana/prop_rock", new Color(0.86f, 0.74f, 0.60f, 1f), 0.08f, 0f);
         Material stoneMat = MakeTexturedLitMat("PropStone_Mat", "FataMorgana/prop_stone", new Color(0.84f, 0.80f, 0.72f, 1f), 0.12f, 0f);
         Material metalMat = MakeLitColorMat("PropMetal_Mat", new Color(0.28f, 0.25f, 0.22f, 1f), 0.35f, 0.55f);
@@ -394,25 +380,21 @@ public class FataMorganaTerrain : MonoBehaviour
 
     private void BuildCentralBridgeBattlements(MeshBatch stone, Transform obstacleParent)
     {
-        // Два каменных парапета с контрфорсами по бокам центрального моста (x = ±12.8, z от -30 до +30)
         float[] sides = { -12.8f, 12.8f };
         for (int sIdx = 0; sIdx < sides.Length; sIdx++)
         {
             float sx = sides[sIdx];
             float yMid = SampleSurfaceY(sx, 0f);
 
-            // Основная стена парапета
             AddBox(stone, new Vector3(sx, yMid + 0.85f, 0f), new Vector3(1.5f, 2.2f, 52f), Quaternion.identity);
             AddStaticObstacle(obstacleParent, new Vector3(sx, yMid + 1f, 0f), new Vector3(1.8f, 3f, 52f), 0f);
 
-            // Контрфорсы-опоры вдоль моста (как на оригинальной Fata Morgana)
             for (int i = -3; i <= 3; i++)
             {
                 float pz = i * 7.6f;
                 float py = SampleSurfaceY(sx, pz);
                 float outDir = sx > 0f ? 1f : -1f;
                 AddBox(stone, new Vector3(sx + outDir * 1.15f, py + 0.55f, pz), new Vector3(2.2f, 2.4f, 1.5f), Quaternion.identity);
-                // Зубец сверху парапета
                 AddBox(stone, new Vector3(sx, py + 2.15f, pz), new Vector3(1.7f, 0.65f, 1.9f), Quaternion.identity);
             }
         }
@@ -460,8 +442,6 @@ public class FataMorganaTerrain : MonoBehaviour
         obs.carving = true;
     }
 
-    // ---------- 4. СТРАТЕГИЧЕСКИЕ ТОЧКИ И РЕЛИКТЫ (3D-ОБЕЛИСКИ + ЗАХВАТНЫЕ КОЛЬЦА) ----------
-
     private void EnsurePointMarkers()
     {
         if (Data == null || transform.Find("MapPoints") != null)
@@ -496,24 +476,19 @@ public class FataMorganaTerrain : MonoBehaviour
             go.transform.position = pos;
             go.AddComponent<CommandPoint>();
 
-            // Каменный постамент
             CreateCleanPrimitive(PrimitiveType.Cylinder, "Plinth", go.transform,
                 new Vector3(0f, 0.18f, 0f), new Vector3(radius * 1.45f, 0.22f, radius * 1.45f), plinthMat);
 
-            // Светящееся кольцо захвата на постаменте
             CreateCleanPrimitive(PrimitiveType.Cylinder, "EnergyRing", go.transform,
                 new Vector3(0f, 0.36f, 0f), new Vector3(radius * 1.15f, 0.05f, radius * 1.15f), glowMat);
 
-            // Центральный пилон / флагшток
             CreateCleanPrimitive(PrimitiveType.Cube, "PylonCore", go.transform,
                 new Vector3(0f, height * 0.5f + 0.2f, 0f), new Vector3(0.45f, height, 0.45f), plinthMat);
 
-            // Кристалл-маяк на вершине
             GameObject crystal = CreateCleanPrimitive(PrimitiveType.Cube, "BeaconCrystal", go.transform,
                 new Vector3(0f, height + 0.55f, 0f), new Vector3(0.55f, 0.85f, 0.55f), glowMat);
             crystal.transform.localRotation = Quaternion.Euler(45f, 45f, 0f);
 
-            // Боковые стелы для Реликтов и Критических точек
             if (withPillars)
             {
                 for (int k = 0; k < 4; k++)
@@ -540,8 +515,6 @@ public class FataMorganaTerrain : MonoBehaviour
         return go;
     }
 
-    // ---------- 5. ЗАПЕКАНИЕ NAVMESH ПО ИГРОВОЙ АРЕНЕ ----------
-
     private void RebuildNavMesh()
     {
         NavMeshSurface surface = FindFirstObjectByType<NavMeshSurface>();
@@ -550,15 +523,12 @@ public class FataMorganaTerrain : MonoBehaviour
             surface = gameObject.AddComponent<NavMeshSurface>();
         }
 
-        // Запекаем NavMesh строго в пределах игровой арены 256×256 м, чтобы юниты не уходили за карту.
         surface.collectObjects = CollectObjects.Volume;
         surface.center = new Vector3(0f, 12f, 0f);
         surface.size = new Vector3(260f, 40f, 260f);
         surface.BuildNavMesh();
         Debug.Log("FataMorganaTerrain: рельеф 512×512 м, 3D-пропсы и игровой NavMesh 256×256 м готовы.");
     }
-
-    // ---------- ПРОЦЕДУРНЫЕ ГЕНЕРАТОРЫ 3D-ГЕОМЕТРИИ ПРОПСОВ ----------
 
     private static void AddBoulderCluster(MeshBatch b, Vector3 pos, float yaw, float s, int seed)
     {
@@ -583,7 +553,6 @@ public class FataMorganaTerrain : MonoBehaviour
         AddSculptedRock(b, pos + new Vector3(0f, 0.15f * s, 0f), new Vector3(2.2f, 0.55f, 1.85f) * s, yaw, seed);
     }
 
-    // Гранёная скала (деформированный октаэдр с подразбиением — выглядит естественно с тенями)
     private static void AddSculptedRock(MeshBatch b, Vector3 center, Vector3 radii, float yawDeg, int seed)
     {
         Quaternion rot = Quaternion.Euler(0f, yawDeg, 0f);
@@ -602,7 +571,6 @@ public class FataMorganaTerrain : MonoBehaviour
             {
                 float ang = (k / (float)segs) * Mathf.PI * 2f;
                 float n = 0.78f + 0.44f * Hash01(seed + r * 31 + k * 17);
-                // Слегка сплющиваем основание, чтобы скала прочно сидела в песке
                 float yFactor = sinP < 0f ? sinP * 0.65f : sinP;
                 Vector3 local = new Vector3(Mathf.Cos(ang) * cosP * radii.x * n, yFactor * radii.y * n, Mathf.Sin(ang) * cosP * radii.z * n);
                 ringVerts[r, k] = center + rot * local;
@@ -635,7 +603,6 @@ public class FataMorganaTerrain : MonoBehaviour
         AddBox(b, pos + rot * new Vector3(0f, 1.3f * s, 0f), new Vector3(4.6f * s, 2.8f * s, 0.9f * s), rot);
         AddBox(b, pos + rot * new Vector3(-2.1f * s, 1.8f * s, 0f), new Vector3(1.1f * s, 3.8f * s, 1.2f * s), rot);
         AddBox(b, pos + rot * new Vector3(2.1f * s, 1.5f * s, 0f), new Vector3(1.1f * s, 3.2f * s, 1.2f * s), rot);
-        // Обломки у основания
         AddBox(b, pos + rot * new Vector3(0.8f * s, 0.35f * s, 0.9f * s), new Vector3(1.4f * s, 0.7f * s, 1.0f * s), rot * Quaternion.Euler(8f, 25f, -6f));
     }
 
@@ -712,15 +679,10 @@ public class FataMorganaTerrain : MonoBehaviour
 
         Vector2 uv0 = Vector2.zero, uv1 = new Vector2(0f, 1f), uv2 = Vector2.one, uv3 = new Vector2(1f, 0f);
 
-        // +Y (верх)
         b.AddQuad(p010, p011, p111, p110, uv0, uv1, uv2, uv3);
-        // -Z
         b.AddQuad(p000, p010, p110, p100, uv0, uv1, uv2, uv3);
-        // +Z
         b.AddQuad(p101, p111, p011, p001, uv0, uv1, uv2, uv3);
-        // -X
         b.AddQuad(p001, p011, p010, p000, uv0, uv1, uv2, uv3);
-        // +X
         b.AddQuad(p100, p110, p111, p101, uv0, uv1, uv2, uv3);
     }
 
@@ -737,8 +699,6 @@ public class FataMorganaTerrain : MonoBehaviour
             return (n & 0xFFFFu) / 65535f;
         }
     }
-
-    // ---------- МАТЕРИАЛЫ ----------
 
     private static Material MakeTexturedLitMat(string name, string resourcePath, Color tint, float smoothness, float metallic)
     {

@@ -2,18 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Отряд: группа бойцов одного UnitData. Приказы, бой, фокус цели (кнопка A) и пополнение — здесь.
 public class Squad : MonoBehaviour
 {
     public static readonly List<Squad> All = new();
 
     private readonly List<RTSUnit> members = new();
 
-    // Явная цель атаки (отряд или здание). Если нет — бьём ближайшего врага в радиусе.
     private Squad targetSquad;
     private Building targetBuilding;
 
-    // Жёсткий фокус конкретной цели (кнопка A): отряд не отвлекается на других врагов, пока цель жива.
     private Health focusTarget;
     private float repathTimer;
 
@@ -45,8 +42,6 @@ public class Squad : MonoBehaviour
             return sum / members.Count;
         }
     }
-
-    // ---------- создание ----------
 
     public static Squad Spawn(UnitData data, int playerId, Vector3 position, Quaternion rotation)
     {
@@ -113,14 +108,10 @@ public class Squad : MonoBehaviour
         }
     }
 
-    // ---------- выделение ----------
-
     public void SetSelected(bool selected)
     {
         foreach (RTSUnit m in members) m.SetSelected(selected);
     }
-
-    // ---------- приказы ----------
 
     public void Move(Vector3 point)
     {
@@ -157,7 +148,6 @@ public class Squad : MonoBehaviour
             return;
         }
 
-        // Строители и юниты без оружия просто подходят к цели.
         if (!Data.weapon.CanShoot)
         {
             Move(target.transform.position);
@@ -170,8 +160,6 @@ public class Squad : MonoBehaviour
         repathTimer = 0f;
     }
 
-    // Приказ «Выбор цели» (кнопка A): все бойцы фокусируются строго на одной цели
-    // и не отвлекаются на других врагов, пока выбранная цель не будет уничтожена.
     public void FocusAttack(Health target)
     {
         if (target == null || target.IsDead || target.PlayerId == PlayerId)
@@ -191,9 +179,6 @@ public class Squad : MonoBehaviour
         repathTimer = 0f;
     }
 
-    // Цель для конкретного бойца:
-    // 1) При активном фокусе (кнопка A) — стреляем ТОЛЬКО по focusTarget (не отвлекаемся!).
-    // 2) Иначе — приказанная цель, либо ближайший враг в радиусе.
     public Health GetTargetFor(RTSUnit member)
     {
         float range = Data.weapon.range;
@@ -262,7 +247,6 @@ public class Squad : MonoBehaviour
         UpdateReinforce();
     }
 
-    // Подводим бойцов к приказанной (или сфокусированной) цели на дистанцию выстрела.
     private void UpdateAttackMovement()
     {
         if (focusTarget != null && focusTarget.IsDead)
@@ -306,8 +290,6 @@ public class Squad : MonoBehaviour
             }
         }
     }
-
-    // ---------- пополнение ----------
 
     public bool CanReinforce(out string reason)
     {
@@ -357,7 +339,6 @@ public class Squad : MonoBehaviour
         reinforceTimer = 0f;
         reinforceQueue--;
 
-        // Новый боец появляется рядом с отрядом.
         Transform leader = members[0].transform;
         Vector2 r = Random.insideUnitCircle.normalized * Data.formationSpacing * 1.5f;
         AddMember(leader.position + new Vector3(r.x, 0f, r.y), leader.rotation);
@@ -365,9 +346,6 @@ public class Squad : MonoBehaviour
         Debug.Log($"{Data.unitName}: пополнение прибыло ({members.Count}/{Data.maxSquadSize}).");
     }
 
-    // ---------- строй ----------
-
-    // Позиция бойца i в строю из n бойцов вокруг точки, лицом по forward.
     public static Vector3 FormationSlot(Vector3 center, Vector3 forward, int i, int n, float spacing)
     {
         int cols = Mathf.CeilToInt(Mathf.Sqrt(n));

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Всё про отряд: модель бойца, ХП, скорость, оружие, броня, размер отряда, цены, иконка для HUD.
 [CreateAssetMenu(menuName = "RTS/Unit", fileName = "NewUnit")]
 public class UnitData : ScriptableObject
 {

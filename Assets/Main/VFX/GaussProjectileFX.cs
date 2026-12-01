@@ -1,9 +1,5 @@
 using UnityEngine;
 
-// Визуальный эффект выстрела Некронов (Гаусс-заряд):
-// 1) Вспышка на стволе (спрайт muzzle flash)
-// 2) Летящий в сторону цели спрайт заряда + светящийся шлейф (TrailRenderer)
-// 3) Вспышка попадания на цели (спрайт impact burst)
 public class GaussProjectileFX : MonoBehaviour
 {
     private static readonly Color DefaultNecronGreen = new Color(0.22f, 1f, 0.45f, 1f);
@@ -22,8 +18,6 @@ public class GaussProjectileFX : MonoBehaviour
     private float traveled;
     private Color tint;
     private bool impacted;
-
-    // ---------- публичный вход ----------
 
     public static void SpawnShot(
         Vector3 origin,
@@ -44,10 +38,8 @@ public class GaussProjectileFX : MonoBehaviour
 
         Vector3 dir = delta / dist;
 
-        // 1) Вспышка на дуле оружия
         SpawnFlash(origin, c, 0.68f, 0.09f);
 
-        // 2) Летящий спрайт заряда
         GameObject go = new GameObject("GaussProjectile");
         go.transform.position = origin;
         go.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
@@ -66,7 +58,6 @@ public class GaussProjectileFX : MonoBehaviour
         mpb.SetColor("_BaseColor", c);
         mr.SetPropertyBlock(mpb);
 
-        // Светящийся шлейф позади снаряда
         TrailRenderer trail = go.AddComponent<TrailRenderer>();
         trail.time = 0.09f;
         trail.startWidth = boltWidth * 0.42f;
@@ -115,11 +106,9 @@ public class GaussProjectileFX : MonoBehaviour
             transform.position = targetPos;
             impacted = true;
 
-            // Прячем меш снаряда, даём шлейфу мягко раствориться
             MeshRenderer mr = GetComponent<MeshRenderer>();
             if (mr != null) mr.enabled = false;
 
-            // 3) Вспышка попадания на цели
             SpawnFlash(targetPos, tint, 1.15f, 0.16f);
             Destroy(gameObject, 0.12f);
             return;
@@ -127,8 +116,6 @@ public class GaussProjectileFX : MonoBehaviour
 
         transform.position = startPos + direction * traveled;
     }
-
-    // ---------- вспышка (muzzle / impact) ----------
 
     private static void SpawnFlash(Vector3 position, Color color, float maxScale, float duration)
     {
@@ -200,8 +187,6 @@ public class GaussProjectileFX : MonoBehaviour
         }
     }
 
-    // ---------- материалы и меши (кэшируются один раз, безопасно для URP) ----------
-
     private static Material GetBoltMaterial()
     {
         if (boltMaterial == null)
@@ -251,8 +236,6 @@ public class GaussProjectileFX : MonoBehaviour
         return mat;
     }
 
-    // Два скрещённых прямоугольника вдоль оси +Z — снаряд отлично виден под любым углом RTS-камеры.
-    // UV: u=0 хвост (-Z), u=1 яркий нос (+Z) — совпадает с gauss_bolt.png.
     private static Mesh GetCrossedBoltMesh()
     {
         if (crossedBoltMesh != null) return crossedBoltMesh;
@@ -260,12 +243,10 @@ public class GaussProjectileFX : MonoBehaviour
         crossedBoltMesh = new Mesh { name = "GaussCrossedBolt" };
         crossedBoltMesh.vertices = new[]
         {
-            // Горизонтальная плоскость (видна сверху)
             new Vector3(-0.5f, 0f, -0.7f),
             new Vector3( 0.5f, 0f, -0.7f),
             new Vector3( 0.5f, 0f,  0.3f),
             new Vector3(-0.5f, 0f,  0.3f),
-            // Вертикальная плоскость (видна сбоку)
             new Vector3(0f, -0.5f, -0.7f),
             new Vector3(0f,  0.5f, -0.7f),
             new Vector3(0f,  0.5f,  0.3f),
@@ -276,7 +257,6 @@ public class GaussProjectileFX : MonoBehaviour
             new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f),
             new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f),
         };
-        // Двусторонние треугольники, чтобы не отсекались Backface Culling
         crossedBoltMesh.triangles = new[]
         {
             0, 1, 2,  0, 2, 3,

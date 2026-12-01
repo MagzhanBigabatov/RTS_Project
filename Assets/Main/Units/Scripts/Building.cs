@@ -2,8 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Здание на карте: ХП, доход энергии, производство отрядов, оборонительная стрельба.
-// Все данные берутся из BuildingData.
 public class Building : MonoBehaviour
 {
     public static readonly List<Building> All = new();
@@ -22,8 +20,6 @@ public class Building : MonoBehaviour
     public UnitData Current => queue.Count > 0 ? queue[0] : null;
     public float RemainingTime => Current != null ? Mathf.Max(0f, Current.buildTime - timer) : 0f;
     public float ProductionProgress => Current != null && Current.buildTime > 0f ? Mathf.Clamp01(timer / Current.buildTime) : 0f;
-
-    // ---------- создание ----------
 
     public static Building Spawn(BuildingData data, int playerId, Vector3 position, Quaternion rotation)
     {
@@ -44,7 +40,6 @@ public class Building : MonoBehaviour
         return b;
     }
 
-    // Коллайдер нужен для клика и выстрелов, NavMeshObstacle — чтобы юниты обходили здание.
     private static void EnsureCollider(GameObject go, BuildingData data)
     {
         Collider col = go.GetComponentInChildren<Collider>();
@@ -100,8 +95,6 @@ public class Building : MonoBehaviour
         }
     }
 
-    // ---------- производство ----------
-
     public bool CanOrder(UnitData unit, out string reason)
     {
         if (unit == null || unit.memberPrefab == null)
@@ -140,7 +133,6 @@ public class Building : MonoBehaviour
         return true;
     }
 
-    // Отмена последнего заказа в очереди с возвратом энергии.
     public bool CancelLastOrder()
     {
         if (queue.Count == 0)
@@ -191,7 +183,6 @@ public class Building : MonoBehaviour
         SpawnSquadNearby(ready);
     }
 
-    // Отряд появляется по кругу вокруг здания, за его краем.
     public Squad SpawnSquadNearby(UnitData unit)
     {
         Bounds bounds = GetComponentInChildren<Collider>().bounds;
@@ -204,8 +195,6 @@ public class Building : MonoBehaviour
         RTSAudioManager.PlaySpawnTeleport(pos);
         return Squad.Spawn(unit, PlayerId, pos, Quaternion.LookRotation(dir));
     }
-
-    // ---------- оборона ----------
 
     private void UpdateWeapon()
     {

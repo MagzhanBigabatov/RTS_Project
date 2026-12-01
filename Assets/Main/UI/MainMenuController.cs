@@ -6,9 +6,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Главное меню проекта RTS-GAME в стиле Некронов (Dawn of War).
-// Запускает BattleScene (карта Fata Morgana 1v1), показывает брифинг карты,
-// памятку управления и базовые настройки графики/звука.
 public class MainMenuController : MonoBehaviour
 {
     [Header("Сцены")]
@@ -98,7 +95,6 @@ public class MainMenuController : MonoBehaviour
 
         canvasGo.AddComponent<GraphicRaycaster>();
 
-        // 1) Полноэкранный фон с Некронами
         Image bgImg = CreateImage("Background", canvasGo.transform, spBg, Color.white);
         bgRect = bgImg.rectTransform;
         bgRect.anchorMin = Vector2.zero;
@@ -107,21 +103,16 @@ public class MainMenuController : MonoBehaviour
         bgRect.offsetMax = new Vector2(40f, 24f);
         bgImg.preserveAspect = false;
 
-        // 2) Плавающие зелёные искры энергии Некронов
         BuildEmbers(canvasGo.transform);
 
-        // 3) Левая колонка: логотип, заголовок и основные кнопки
         BuildLeftColumn(canvasGo.transform);
 
-        // 4) Правые информационные карточки (Карта 1v1, Управление, Настройки)
         panelSkirmish = BuildSkirmishPanel(canvasGo.transform);
         panelControls = BuildControlsPanel(canvasGo.transform);
         panelSettings = BuildSettingsPanel(canvasGo.transform);
 
-        // По умолчанию показываем краткую карточку карты Fata Morgana
         ShowSubPanel(panelSkirmish);
 
-        // 5) Нижняя строка проекта
         TMP_Text footer = CreateText(
             "Footer",
             canvasGo.transform,
@@ -136,7 +127,6 @@ public class MainMenuController : MonoBehaviour
         footer.rectTransform.anchoredPosition = new Vector2(88f, 28f);
         footer.rectTransform.sizeDelta = new Vector2(700f, 28f);
 
-        // 6) Затемнение переходов (fade in / fade out)
         fadeOverlay = CreateImage("FadeOverlay", canvasGo.transform, null, Color.black);
         StretchFill(fadeOverlay.rectTransform, 0f, 0f);
         fadeOverlay.raycastTarget = false;
@@ -194,7 +184,6 @@ public class MainMenuController : MonoBehaviour
         col.anchoredPosition = new Vector2(88f, 15f);
         col.sizeDelta = new Vector2(540f, 760f);
 
-        // Эмблема Некронов + Заголовок
         Image emblem = CreateImage("NecronEmblem", col, spEmblem, Color.white);
         emblem.rectTransform.anchorMin = new Vector2(0f, 1f);
         emblem.rectTransform.anchorMax = new Vector2(0f, 1f);
@@ -216,7 +205,6 @@ public class MainMenuController : MonoBehaviour
         sub.rectTransform.anchoredPosition = new Vector2(126f, -72f);
         sub.rectTransform.sizeDelta = new Vector2(-126f, 30f);
 
-        // Светящаяся разделительная полоса
         RectTransform divider = CreateSolidBox("Divider", col, new Color(0.20f, 0.94f, 0.48f, 0.65f));
         divider.anchorMin = new Vector2(0f, 1f);
         divider.anchorMax = new Vector2(0f, 1f);
@@ -224,7 +212,6 @@ public class MainMenuController : MonoBehaviour
         divider.anchoredPosition = new Vector2(0f, -124f);
         divider.sizeDelta = new Vector2(450f, 3f);
 
-        // Кнопки главного меню
         float startY = -172f;
         float stepY = 92f;
 
@@ -277,8 +264,6 @@ public class MainMenuController : MonoBehaviour
         fx.Init(rt, bg, mainTxt, primary ? spBtnHover : spBtnNormal, spBtnHover, primary);
     }
 
-    // ---------- правые информационные карточки ----------
-
     private GameObject BuildSkirmishPanel(Transform root)
     {
         RectTransform p = CreateRightCard("SkirmishCard", root, 440f, 540f);
@@ -290,7 +275,6 @@ public class MainMenuController : MonoBehaviour
         hdr.rectTransform.anchoredPosition = new Vector2(24f, -20f);
         hdr.rectTransform.sizeDelta = new Vector2(-48f, 32f);
 
-        // Превью миникарты Fata Morgana
         RectTransform mmBox = CreatePanel("MapPreviewFrame", p, spPanelBg, Color.white);
         mmBox.anchorMin = new Vector2(0.5f, 1f);
         mmBox.anchorMax = new Vector2(0.5f, 1f);
@@ -325,7 +309,6 @@ public class MainMenuController : MonoBehaviour
         desc.rectTransform.anchoredPosition = new Vector2(0f, -352f);
         desc.rectTransform.sizeDelta = new Vector2(-36f, 96f);
 
-        // Кнопка быстрого старта прямо с карточки
         GameObject go = new GameObject("BtnQuickStart", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.SetParent(p, false);
@@ -395,7 +378,6 @@ public class MainMenuController : MonoBehaviour
         hdr.rectTransform.anchoredPosition = new Vector2(24f, -18f);
         hdr.rectTransform.sizeDelta = new Vector2(-48f, 30f);
 
-        // 5 независимых каналов звука (сохраняются автоматически)
         float y = -64f;
         const float step = 72f;
         CreateAudioChannelRow(p, y - step * 0f, "Общая громкость", () => RTSAudioManager.MasterVolume, RTSAudioManager.SetMasterVolume);
@@ -404,7 +386,6 @@ public class MainMenuController : MonoBehaviour
         CreateAudioChannelRow(p, y - step * 3f, "Атмосфера (ветер)", () => RTSAudioManager.AmbientVolume, RTSAudioManager.SetAmbientVolume);
         CreateAudioChannelRow(p, y - step * 4f, "Интерфейс (UI)", () => RTSAudioManager.UiVolume, RTSAudioManager.SetUiVolume);
 
-        // Разделитель перед графикой
         RectTransform div = CreateSolidBox("SetDiv", p, new Color(0.28f, 0.44f, 0.34f, 0.55f));
         div.anchorMin = new Vector2(0f, 1f);
         div.anchorMax = new Vector2(1f, 1f);
@@ -412,7 +393,6 @@ public class MainMenuController : MonoBehaviour
         div.anchoredPosition = new Vector2(0f, -430f);
         div.sizeDelta = new Vector2(-48f, 2f);
 
-        // Полный экран и качество графики
         fullscreenLabel = CreateText("FsLbl", p, $"Экран: {(Screen.fullScreen ? "Полный" : "Оконный")}", 16, FontStyles.Bold, ColTextMain, TextAlignmentOptions.Left);
         fullscreenLabel.rectTransform.anchorMin = new Vector2(0f, 1f);
         fullscreenLabel.rectTransform.anchorMax = new Vector2(0f, 1f);
@@ -443,7 +423,6 @@ public class MainMenuController : MonoBehaviour
         lbl.rectTransform.anchoredPosition = new Vector2(24f, yPos);
         lbl.rectTransform.sizeDelta = new Vector2(-48f, 24f);
 
-        // Полоса уровня громкости
         RectTransform barBg = CreateSolidBox($"BarBg_{title}", parent, new Color(0.05f, 0.08f, 0.06f, 0.95f));
         barBg.anchorMin = new Vector2(0f, 1f);
         barBg.anchorMax = new Vector2(0f, 1f);
@@ -531,8 +510,6 @@ public class MainMenuController : MonoBehaviour
         if (panelSettings != null) panelSettings.SetActive(target == panelSettings);
     }
 
-    // ---------- действия кнопок ----------
-
     private void OnPlayClicked()
     {
         if (isLoading) return;
@@ -581,13 +558,10 @@ public class MainMenuController : MonoBehaviour
         }
     }
 
-    // ---------- анимация фона и переходов ----------
-
     private void Update()
     {
         float t = Time.unscaledTime;
 
-        // Плавное "дыхание" фона (эффект живого арта)
         if (bgRect != null)
         {
             float scale = 1.02f + Mathf.Sin(t * 0.22f) * 0.02f;
@@ -595,7 +569,6 @@ public class MainMenuController : MonoBehaviour
             bgRect.anchoredPosition = new Vector2(Mathf.Sin(t * 0.16f) * 14f, Mathf.Cos(t * 0.13f) * 8f);
         }
 
-        // Движение зелёных искр вверх
         for (int i = 0; i < embers.Count; i++)
         {
             EmberParticle e = embers[i];
@@ -660,8 +633,6 @@ public class MainMenuController : MonoBehaviour
         }
     }
 
-    // ---------- UI-фабрики ----------
-
     private RectTransform CreatePanel(string name, Transform parent, Sprite sprite, Color color)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -716,7 +687,6 @@ public class MainMenuController : MonoBehaviour
         rt.offsetMax = new Vector2(-padX, -padY);
     }
 
-    // Плавный сдвиг и подсветка кнопок главного меню при наведении мыши
     private class MenuButtonVisual : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private RectTransform rt;

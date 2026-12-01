@@ -2,9 +2,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// RTS-камера с жёсткой привязкой к точке фокуса на земле, ограничениями по высоте и границам карты.
-// Управление: WASD / стрелки, СКМ (зажать и тянуть) — перетаскивание карты как в Dota 2 / SC2,
-// Alt + СКМ — поворот и наклон камеры, колесо мыши — зум.
 public class RTSCameraController : MonoBehaviour
 {
     [Header("Movement Input")]
@@ -45,7 +42,6 @@ public class RTSCameraController : MonoBehaviour
     [SerializeField] private Vector2 mapBoundsMin = new Vector2(-102f, -102f);
     [SerializeField] private Vector2 mapBoundsMax = new Vector2(102f, 102f);
 
-    // Точка на земле, на которую смотрит камера, и текущая высота зума над землёй.
     private Vector3 focusPoint;
     private float targetZoomHeight = 19f;
     private float currentZoomHeight = 19f;
@@ -119,8 +115,6 @@ public class RTSCameraController : MonoBehaviour
         HandleZoom();
     }
 
-    // СКМ — перетаскивание карты (Camera Grip как в Dota 2 / SC2).
-    // Alt + СКМ — вращение и наклон камеры.
     private void HandleMiddleMouse()
     {
         if (rotateAction == null || rotateAction.action == null ||
@@ -157,7 +151,6 @@ public class RTSCameraController : MonoBehaviour
 
         if (altHeld)
         {
-            // Alt + СКМ → поворот и наклон камеры вокруг точки фокуса
             yaw += mouseDelta.x * rotationSensitivity;
             pitch -= mouseDelta.y * rotationSensitivity;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
@@ -165,7 +158,6 @@ public class RTSCameraController : MonoBehaviour
         }
         else
         {
-            // СКМ → захват и перетаскивание карты (как в Dota 2 / SC2)
             float zoomScale = Mathf.Max(0.5f, currentZoomHeight / 19f);
             Vector3 dragLocal = new Vector3(-mouseDelta.x, 0f, -mouseDelta.y);
             Vector3 dragWorld = Quaternion.Euler(0f, yaw, 0f) * dragLocal;
@@ -299,7 +291,6 @@ public class RTSCameraController : MonoBehaviour
         return found ? bestY : 0f;
     }
 
-    // Мгновенно переводит камеру на указанную точку карты (с соблюдением границ и высоты).
     public void FocusOn(Vector3 point)
     {
         focusPoint = point;
