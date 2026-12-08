@@ -82,7 +82,7 @@ public class GameHUD : MonoBehaviour
             if (squad.Builder != null && squad.Builder.IsBuilding)
             {
                 text += $"\nСтроит: {squad.Builder.CurrentBuilding.buildingName} " +
-                        $"{squad.Builder.Progress:0}/{squad.Builder.CurrentBuilding.buildTime:0} с";
+                        $"{squad.Builder.Progress:0}/{squad.Builder.Duration:0} с";
             }
 
             squadInfo.text = text;

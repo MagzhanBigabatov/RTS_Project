@@ -19,7 +19,7 @@ MonoBehaviour:
   description: "\u041A\u043E\u043C\u0430\u043D\u0434\u0438\u0440 \u041D\u0435\u043A\u0440\u043E\u043D\u043E\u0432."
   memberPrefab: {fileID: 2126391719230775829, guid: e00c955f07f95224b8ae8f2bc6a99062, type: 3}
   maxHealth: 1800
-  moveSpeed: 3
+  moveSpeed: 5
   weapon:
     damage: 40
     range: 12
@@ -39,6 +39,27 @@ MonoBehaviour:
       percent: 70
     - armor: 6
       percent: 70
+  melee:
+    damage: 10000
+    range: 2.5
+    cooldown: 1.5
+    penetration:
+    - armor: 0
+      percent: 200
+    - armor: 1
+      percent: 200
+    - armor: 2
+      percent: 200
+    - armor: 3
+      percent: 200
+    - armor: 4
+      percent: 200
+    - armor: 5
+      percent: 200
+    - armor: 6
+      percent: 200
+  fireByAnimation: 1
+  defaultCombatMode: 1
   startSquadSize: 1
   maxSquadSize: 1
   formationSpacing: 1.6
@@ -46,4 +67,5 @@ MonoBehaviour:
   buildTime: 20
   reinforceCost: 0
   reinforceTime: 1
+  buildableBuildings: []
   skills: []

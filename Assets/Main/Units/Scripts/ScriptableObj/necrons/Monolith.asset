@@ -16,7 +16,9 @@ MonoBehaviour:
   buildingType: 2
   prefab: {fileID: 8847514702543525529, guid: 24703bc983c094b4cb9faa782cbc24a5, type: 3}
   icon: {fileID: 21300000, guid: a1ec0001000040008000000000000004, type: 3}
-  description: "\u0413\u043B\u0430\u0432\u043D\u043E\u0435 \u0437\u0434\u0430\u043D\u0438\u0435 \u041D\u0435\u043A\u0440\u043E\u043D\u043E\u0432. \u041F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u0442 \u043E\u0442\u0440\u044F\u0434\u044B."
+  description: "\u0413\u043B\u0430\u0432\u043D\u043E\u0435 \u0437\u0434\u0430\u043D\u0438\u0435
+    \u041D\u0435\u043A\u0440\u043E\u043D\u043E\u0432. \u041F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0438\u0442
+    \u043E\u0442\u0440\u044F\u0434\u044B."
   maxHealth: 10000
   armorType: 6
   weapon:
@@ -24,10 +26,19 @@ MonoBehaviour:
     range: 15
     cooldown: 1.5
     penetration: []
-  cost: 0
-  buildTime: 1
-  footprint: {x: 12, y: 12}
+  cost: 450
+  costIncreasePerOwned: 0
+  buildTime: 50
+  constructionClipNames:
+  - build_stage_1
+  - build_stage_2
+  constructionClips:
+  - {fileID: 5667538534714140481, guid: 7ec3f6af32c72d84bbd9d93aa74d7c5a, type: 3}
+  - {fileID: -5457739705194578335, guid: 7ec3f6af32c72d84bbd9d93aa74d7c5a, type: 3}
+  extraBuilderSpeed: 0.5
+  footprint: {x: 0, y: 0}
   energyIncome: 10
+  energyCoreCapacity: 10
   maxQueue: 6
   producibleUnits:
   - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000011, type: 2}

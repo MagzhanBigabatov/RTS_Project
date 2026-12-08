@@ -94,15 +94,21 @@ public class FataMorganaTerrain : MonoBehaviour
                 EnsurePointMarkers();
             }
 
-            if (bakeNavMeshOnAwake)
-            {
-                RebuildNavMesh();
-            }
-
             if (FogOfWarManager.Instance == null && GetComponent<FogOfWarManager>() == null)
             {
                 gameObject.AddComponent<FogOfWarManager>();
             }
+        }
+    }
+
+    // NavMesh строим в Start, а не в Awake: к этому моменту все NavMesh Modifier Volume (невидимые стены)
+    // уже включились и зарегистрировались. В Awake (порядок -100) они ещё не готовы и NavMesh их не видел.
+    // Start этого скрипта (-100) всё равно идёт раньше BattleManager.Start, который спавнит юнитов.
+    private void Start()
+    {
+        if (Application.isPlaying && bakeNavMeshOnAwake)
+        {
+            RebuildNavMesh();
         }
     }
 

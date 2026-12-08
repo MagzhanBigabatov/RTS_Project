@@ -16,7 +16,8 @@ MonoBehaviour:
   buildingType: 1
   prefab: {fileID: 4616436580482262626, guid: 681de0aa4450a234a84b04f943bafe87, type: 3}
   icon: {fileID: 21300000, guid: a1ec0001000040008000000000000005, type: 3}
-  description: "\u0414\u0430\u0451\u0442 +10 \u044D\u043D\u0435\u0440\u0433\u0438\u0438 \u0432 \u043C\u0438\u043D\u0443\u0442\u0443."
+  description: "\u0414\u0430\u0451\u0442 +10 \u044D\u043D\u0435\u0440\u0433\u0438\u0438
+    \u0432 \u043C\u0438\u043D\u0443\u0442\u0443."
   maxHealth: 4000
   armorType: 6
   weapon:
@@ -24,9 +25,21 @@ MonoBehaviour:
     range: 15
     cooldown: 1.5
     penetration: []
-  cost: 50
+  cost: 0
+  costIncreasePerOwned: 25
   buildTime: 20
-  footprint: {x: 4, y: 4}
+  constructionClipNames:
+  - build_1
+  - build_2
+  - build_4
+  constructionClips:
+  - {fileID: -2001361234133831246, guid: bc03be8b4dfb3494a860705eaddc26f9, type: 3}
+  - {fileID: -19940125755616104, guid: bc03be8b4dfb3494a860705eaddc26f9, type: 3}
+  - {fileID: -4605762785043844521, guid: bc03be8b4dfb3494a860705eaddc26f9, type: 3}
+  extraBuilderSpeed: 0.5
+  footprint: {x: 0, y: 0}
   energyIncome: 10
+  energyCoreCapacity: 0
   maxQueue: 5
+  producibleUnits: []
   skills: []

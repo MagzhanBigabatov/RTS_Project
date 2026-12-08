@@ -17,6 +17,11 @@ public class Squad : MonoBehaviour
     private int reinforceQueue;
     private float reinforceTimer;
 
+    // Последний приказ движения — пополнение идёт на своё место в этом строю.
+    private bool hasMoveOrder;
+    private Vector3 lastMovePoint;
+    private Vector3 lastMoveForward = Vector3.forward;
+
     public UnitData Data { get; private set; }
     public int PlayerId { get; private set; }
     public IReadOnlyList<RTSUnit> Members => members;
@@ -57,6 +62,9 @@ public class Squad : MonoBehaviour
         Squad squad = go.AddComponent<Squad>();
         squad.Data = data;
         squad.PlayerId = playerId;
+        squad.Mode = data.melee != null && data.melee.CanHit && (!data.weapon.CanShoot || data.defaultCombatMode == CombatMode.Melee)
+            ? CombatMode.Melee
+            : CombatMode.Ranged;
 
         if (data.IsBuilder)
         {
@@ -75,7 +83,7 @@ public class Squad : MonoBehaviour
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
 
-    private void AddMember(Vector3 position, Quaternion rotation)
+    private RTSUnit AddMember(Vector3 position, Quaternion rotation)
     {
         if (NavMesh.SamplePosition(position, out NavMeshHit hit, 8f, NavMesh.AllAreas))
         {
@@ -89,12 +97,13 @@ public class Squad : MonoBehaviour
         {
             Debug.LogError($"У префаба {Data.memberPrefab.name} нет компонента RTSUnit.", Data.memberPrefab);
             Destroy(go);
-            return;
+            return null;
         }
 
         unit.Init(this, Data);
         unit.Health.Died += OnMemberDied;
         members.Add(unit);
+        return unit;
     }
 
     private void OnMemberDied(Health health)
@@ -115,6 +124,8 @@ public class Squad : MonoBehaviour
 
     public void Move(Vector3 point)
     {
+        // Любой новый приказ отменяет приказ строить (OrderBuild ставит его заново после Move).
+        if (Builder != null) Builder.CancelBuildOrder();
         focusTarget = null;
         targetSquad = null;
         targetBuilding = null;
@@ -122,6 +133,10 @@ public class Squad : MonoBehaviour
         Vector3 forward = point - Center;
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.01f) forward = transform.forward;
+
+        hasMoveOrder = true;
+        lastMovePoint = point;
+        lastMoveForward = forward.normalized;
 
         for (int i = 0; i < members.Count; i++)
         {
@@ -131,9 +146,11 @@ public class Squad : MonoBehaviour
 
     public void Stop()
     {
+        if (Builder != null) Builder.CancelBuildOrder();
         focusTarget = null;
         targetSquad = null;
         targetBuilding = null;
+        hasMoveOrder = false;
 
         foreach (RTSUnit m in members)
         {
@@ -148,7 +165,7 @@ public class Squad : MonoBehaviour
             return;
         }
 
-        if (!Data.weapon.CanShoot)
+        if (!Data.weapon.CanShoot && !HasMelee)
         {
             Move(target.transform.position);
             return;
@@ -167,7 +184,7 @@ public class Squad : MonoBehaviour
             return;
         }
 
-        if (!Data.weapon.CanShoot)
+        if (!Data.weapon.CanShoot && !HasMelee)
         {
             Move(target.transform.position);
             return;
@@ -177,6 +194,46 @@ public class Squad : MonoBehaviour
         targetSquad = target.Squad;
         targetBuilding = target.Building;
         repathTimer = 0f;
+    }
+
+    // ---------- ближний бой ----------
+
+    public bool HasMelee => Data.melee != null && Data.melee.CanHit;
+
+    // Текущий режим боя (из UnitData.defaultCombatMode, переключается кнопкой [F]).
+    public CombatMode Mode { get; private set; } = CombatMode.Ranged;
+
+    // Переключать режим можно, только если у отряда есть и стрельба, и ближний бой.
+    public bool CanToggleMode => HasMelee && Data.weapon.CanShoot;
+
+    public void ToggleCombatMode()
+    {
+        if (!CanToggleMode) return;
+        Mode = Mode == CombatMode.Ranged ? CombatMode.Melee : CombatMode.Ranged;
+        repathTimer = 0f;
+        Debug.Log($"{name}: режим боя — {(Mode == CombatMode.Melee ? "ближний" : "дальний")}.");
+    }
+
+    // Приказ атаки в режиме ближнего боя → бежим вплотную и бьём, по дороге не стреляем (как в DoW).
+    // В дальнем режиме по приказу стреляем с дистанции; в мили — только если враг сам подошёл вплотную.
+    public bool IsCharging => HasMelee && Mode == CombatMode.Melee &&
+                              (FocusTarget != null || targetSquad != null || targetBuilding != null);
+
+    // Цель для удара: сначала приказанная, иначе любой враг в радиусе ближнего боя.
+    public Health GetMeleeTargetFor(RTSUnit member)
+    {
+        if (!HasMelee) return null;
+
+        float range = Data.melee.range;
+        Vector3 from = member.transform.position;
+
+        Health ordered = NearestOrderedTarget(from);
+        if (ordered != null && !ordered.IsDead && Vector3.Distance(from, ordered.ClosestPoint(from)) <= range)
+        {
+            return ordered;
+        }
+
+        return Health.FindNearestEnemy(PlayerId, from, range);
     }
 
     public Health GetTargetFor(RTSUnit member)
@@ -271,7 +328,8 @@ public class Squad : MonoBehaviour
         bool repath = repathTimer <= 0f;
         if (repath) repathTimer = 0.45f;
 
-        float range = Data.weapon.range * 0.9f;
+        // При рывке в мили подходим вплотную, иначе — на дистанцию выстрела.
+        float range = IsCharging ? Data.melee.range * 0.8f : Data.weapon.range * 0.9f;
 
         foreach (RTSUnit m in members)
         {
@@ -339,9 +397,23 @@ public class Squad : MonoBehaviour
         reinforceTimer = 0f;
         reinforceQueue--;
 
-        Transform leader = members[0].transform;
-        Vector2 r = Random.insideUnitCircle.normalized * Data.formationSpacing * 1.5f;
-        AddMember(leader.position + new Vector3(r.x, 0f, r.y), leader.rotation);
+        // Новый боец появляется прямо за отрядом — там, где отряд сейчас, а не где нажали кнопку.
+        Vector3 center = Center;
+        Vector3 forward = hasMoveOrder ? lastMoveForward : members[0].transform.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+        forward.Normalize();
+
+        Vector3 spawn = center - forward * Data.formationSpacing * 1.5f;
+        RTSUnit unit = AddMember(spawn, Quaternion.LookRotation(forward));
+
+        // И сразу встаёт в строй: идёт на своё место в точке последнего приказа.
+        // Если отряд атакует — UpdateAttackMovement сам поведёт его к цели.
+        if (unit != null && targetSquad == null && targetBuilding == null && FocusTarget == null)
+        {
+            Vector3 point = hasMoveOrder ? lastMovePoint : center;
+            unit.MoveTo(FormationSlot(point, forward, members.Count - 1, members.Count, Data.formationSpacing));
+        }
 
         Debug.Log($"{Data.unitName}: пополнение прибыло ({members.Count}/{Data.maxSquadSize}).");
     }

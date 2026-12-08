@@ -653,7 +653,7 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: Armature|melee_attack_1
+      name: NW|melee_attack_1
       takeName: Armature|melee_attack_1
       internalID: -5891657930254550770
       firstFrame: 0

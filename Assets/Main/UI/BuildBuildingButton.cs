@@ -24,11 +24,11 @@ public class BuildBuildingButton : MonoBehaviour
         BattleManager bm = BattleManager.Instance;
 
         button.interactable = builder != null && building != null && !builder.IsBuilding &&
-                              bm != null && bm.CanAfford(bm.LocalPlayerId, building.cost);
+                              bm != null && SquadBuilder.CanAffordAndLimit(building, bm.LocalPlayerId, out _);
 
         if (label != null && building != null)
         {
-            label.text = $"{building.buildingName}\n{building.cost} эн. · {building.buildTime:0} с";
+            label.text = $"{building.buildingName}\n{building.GetCost(bm != null ? bm.LocalPlayerId : 0)} эн. · {building.ConstructionDuration:0} с";
         }
     }
 

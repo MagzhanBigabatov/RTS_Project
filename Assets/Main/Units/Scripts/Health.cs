@@ -27,6 +27,13 @@ public class Health : MonoBehaviour
         Building = building;
     }
 
+    // Для зданий в стройке: ХП растёт вместе с прогрессом.
+    public void SetCurrent(float value)
+    {
+        if (IsDead) return;
+        Current = Mathf.Clamp(value, 0.01f, Max);
+    }
+
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
 
@@ -51,8 +58,26 @@ public class Health : MonoBehaviour
 
     public Vector3 ClosestPoint(Vector3 from)
     {
-        Collider c = GetComponentInChildren<Collider>();
-        return c != null && c.enabled ? c.ClosestPoint(from) : transform.position;
+        Collider c = MainCollider;
+        return c != null ? c.ClosestPoint(from) : transform.position;
+    }
+
+    private Collider cachedCollider;
+
+    // Первый включённый «твёрдый» коллайдер (у зданий старые коллайдеры модели выключены,
+    // включён только коллайдер по Footprint).
+    public Collider MainCollider
+    {
+        get
+        {
+            if (cachedCollider != null && cachedCollider.enabled) return cachedCollider;
+            cachedCollider = null;
+            foreach (Collider c in GetComponentsInChildren<Collider>())
+            {
+                if (c.enabled && !c.isTrigger) { cachedCollider = c; break; }
+            }
+            return cachedCollider;
+        }
     }
 
     public static Health FindNearestEnemy(int playerId, Vector3 from, float range)

@@ -16,12 +16,13 @@ MonoBehaviour:
   unitType: 1
   armorType: 1
   icon: {fileID: 21300000, guid: a1ec0001000040008000000000000002, type: 3}
-  description: "\u041E\u0441\u043D\u043E\u0432\u043D\u0430\u044F \u043F\u0435\u0445\u043E\u0442\u0430 \u041D\u0435\u043A\u0440\u043E\u043D\u043E\u0432 \u0441 \u0433\u0430\u0443\u0441\u0441-\u0436\u0438\u0432\u043E\u0434\u0451\u0440\u0430\u043C\u0438."
+  description: "\u041E\u0441\u043D\u043E\u0432\u043D\u0430\u044F \u043F\u0435\u0445\u043E\u0442\u0430
+    \u041D\u0435\u043A\u0440\u043E\u043D\u043E\u0432 \u0441 \u0433\u0430\u0443\u0441\u0441-\u0436\u0438\u0432\u043E\u0434\u0451\u0440\u0430\u043C\u0438."
   memberPrefab: {fileID: 5617255594466495578, guid: feb3b365abf1e764483c883d8a8693ef, type: 3}
-  maxHealth: 600
+  maxHealth: 430
   moveSpeed: 1.5
   weapon:
-    damage: 12
+    damage: 30
     range: 18
     cooldown: 1.5
     penetration:
@@ -39,12 +40,33 @@ MonoBehaviour:
       percent: 50
     - armor: 6
       percent: 40
+  melee:
+    damage: 10
+    range: 2.5
+    cooldown: 1.5
+    penetration:
+    - armor: 0
+      percent: 80
+    - armor: 1
+      percent: 50
+    - armor: 2
+      percent: 40
+    - armor: 5
+      percent: 30
+    - armor: 3
+      percent: 50
+    - armor: 4
+      percent: 30
+    - armor: 6
+      percent: 20
   fireByAnimation: 1
+  defaultCombatMode: 0
   startSquadSize: 3
   maxSquadSize: 8
-  formationSpacing: 1.6
+  formationSpacing: 2
   cost: 0
-  buildTime: 20
+  buildTime: 5
   reinforceCost: 35
   reinforceTime: 10
+  buildableBuildings: []
   skills: []

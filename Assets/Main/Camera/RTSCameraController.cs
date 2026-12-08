@@ -27,8 +27,8 @@ public class RTSCameraController : MonoBehaviour
     [SerializeField] private float maxPitch = 64f;
 
     [Header("Edge Scrolling")]
-    [Tooltip("Прокрутка камеры у края экрана (выключена по умолчанию, чтобы в редакторе камера не улетала при уводе мыши).")]
-    [SerializeField] private bool edgeScrolling = false;
+    [Tooltip("Прокрутка камеры у края экрана. Курсор заперт в окне игры, Esc — отпустить, клик по окну — снова запереть.")]
+    [SerializeField] private bool edgeScrollEnabled = true;
     [Tooltip("Ширина зоны у края экрана в пикселях.")]
     [SerializeField, Min(1f)] private float edgeSize = 18f;
 
@@ -110,6 +110,7 @@ public class RTSCameraController : MonoBehaviour
 
     private void Update()
     {
+        UpdateCursorCapture();
         HandleMiddleMouse();
         HandleMovement();
         HandleZoom();
@@ -190,28 +191,53 @@ public class RTSCameraController : MonoBehaviour
         focusPoint.y = Mathf.Lerp(focusPoint.y, groundY, Time.deltaTime * 8f);
     }
 
+    // Курсор заперт в окне игры (как в DoW). Esc — отпустить, клик по окну — снова запереть.
+    private bool cursorCaptured = true;
+
+    private void UpdateCursorCapture()
+    {
+        Keyboard kb = Keyboard.current;
+        Mouse mouse = Mouse.current;
+
+        if (kb != null && kb.escapeKey.wasPressedThisFrame)
+        {
+            cursorCaptured = false;
+        }
+        else if (!cursorCaptured && mouse != null && Application.isFocused &&
+                 (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame) &&
+                 IsInsideScreen(mouse.position.ReadValue(), 0f))
+        {
+            cursorCaptured = true;
+        }
+
+        CursorLockMode wanted = cursorCaptured && Application.isFocused ? CursorLockMode.Confined : CursorLockMode.None;
+        if (Cursor.lockState != wanted) Cursor.lockState = wanted;
+    }
+
+    private static bool IsInsideScreen(Vector2 p, float margin)
+    {
+        return p.x >= -margin && p.y >= -margin && p.x <= Screen.width + margin && p.y <= Screen.height + margin;
+    }
+
+    private void OnApplicationFocus(bool focus)
+    {
+        if (!focus) Cursor.lockState = CursorLockMode.None;
+    }
+
     private Vector2 GetEdgeScrollInput()
     {
         Mouse mouse = Mouse.current;
 
-        if (!edgeScrolling || mouse == null || !Application.isFocused)
-        {
-            return Vector2.zero;
-        }
-
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-        {
-            return Vector2.zero;
-        }
-
-        if (middleDragActive)
+        if (!edgeScrollEnabled || !cursorCaptured || mouse == null || !Application.isFocused || middleDragActive)
         {
             return Vector2.zero;
         }
 
         Vector2 p = mouse.position.ReadValue();
 
-        if (p.x <= 2f || p.y <= 2f || p.x >= Screen.width - 2f || p.y >= Screen.height - 2f)
+        // В редакторе Unity курсор нельзя по-настоящему запереть в окне Game:
+        // если он чуть вышел за край — тоже считаем это краем. Далеко за окном — не двигаемся.
+        if (!IsInsideScreen(p, 80f))
         {
             return Vector2.zero;
         }

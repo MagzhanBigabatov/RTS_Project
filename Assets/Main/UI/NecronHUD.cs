@@ -62,6 +62,15 @@ public class NecronHUD : MonoBehaviour
     private GameObject progressRoot;
     private Image progressFill;
     private TMP_Text progressText;
+
+    // Очередь производства как в DoW: иконка текущего юнита, % и время, дальше иконки очереди.
+    private GameObject queueRoot;
+    private Image queueCurrentIcon;
+    private RectTransform queueCurrentShade;
+    private TMP_Text queuePercentText;
+    private RectTransform queueBarFill;
+    private readonly List<Image> queueSmallIcons = new();
+    private TMP_Text centerQueueText;
     private GameObject focusTagRoot;
     private TMP_Text focusTagText;
 
@@ -527,7 +536,8 @@ public class NecronHUD : MonoBehaviour
 
         progressText = CreateText("ProgressText", progBg, "", 14, FontStyles.Bold, ColParchment, TextAlignmentOptions.Center);
         StretchFill(progressText.rectTransform, 6f, 0f);
-        progressRoot.SetActive(false);
+        progressRoot.SetActive(false); HideQueueWidget();
+
 
         RectTransform focusBg = CreateSolidBox("FocusBanner", infoPanel, new Color(0.32f, 0.08f, 0.07f, 0.96f));
         focusBg.anchorMin = new Vector2(0f, 0f);
@@ -557,6 +567,8 @@ public class NecronHUD : MonoBehaviour
 
         rightBayStatusText = CreateText("RightBayStatus", rightBay, "", 13, FontStyles.Bold, ColMuted, TextAlignmentOptions.Center);
         StretchFill(rightBayStatusText.rectTransform, 6f, 6f);
+
+        BuildQueueWidget(rightBay, infoPanel, textLeft);
 
         for (int i = 0; i < 6; i++)
         {
@@ -831,7 +843,7 @@ public class NecronHUD : MonoBehaviour
         subtitleText.text = "ЛКМ — выбор (или просмотр врага) · Рамка — отряды · ПКМ — приказ";
         hpBarRoot.SetActive(false);
         statsText.text = "Кнопка [A] — выбор цели стрельбы (фокус без отвлечения)\nF1 / F2 — переключение управления между Player1 и Player2";
-        progressRoot.SetActive(false);
+        progressRoot.SetActive(false); HideQueueWidget();
         focusTagRoot.SetActive(false);
         rightBayStatusText.color = ColMuted;
         rightBayStatusText.text = "Fata Morgana\n1v1";
@@ -869,23 +881,30 @@ public class NecronHUD : MonoBehaviour
 
         if (isEnemy)
         {
-            progressRoot.SetActive(false);
+            progressRoot.SetActive(false); HideQueueWidget();
             rightBayStatusText.color = ColCrimson;
             rightBayStatusText.text = $"ВРАГ\n{ownerName}";
             return;
         }
 
         rightBayStatusText.color = ColMuted;
-        if (b.Current != null)
+        if (!b.IsConstructed)
         {
+            // Недострой: полоска прогресса стройки.
+            HideQueueWidget();
             progressRoot.SetActive(true);
-            progressFill.rectTransform.anchorMax = new Vector2(b.ProductionProgress, 1f);
-            progressText.text = $"Производство: {b.Current.unitName} — {b.RemainingTime:0.0} с  ({b.QueueCount}/{d.maxQueue})";
-            rightBayStatusText.text = $"В очереди\n{b.QueueCount} / {d.maxQueue}";
+            progressFill.rectTransform.anchorMax = new Vector2(b.ConstructionProgress, 1f);
+            progressText.text = $"Стройка: {Mathf.FloorToInt(b.ConstructionProgress * 100f)}% — осталось {b.ConstructionRemaining:0} с";
+            rightBayStatusText.text = "Строится";
+        }
+        else if (b.Current != null)
+        {
+            progressRoot.SetActive(false);
+            ShowQueue(b);
         }
         else
         {
-            progressRoot.SetActive(false);
+            progressRoot.SetActive(false); HideQueueWidget();
             rightBayStatusText.text = d.buildingType == BuildingType.Production ? "Производство\nготово" : $"Энергия\n+{d.energyIncome}/мин";
         }
 
@@ -955,7 +974,7 @@ public class NecronHUD : MonoBehaviour
 
         if (isEnemy)
         {
-            progressRoot.SetActive(false);
+            progressRoot.SetActive(false); HideQueueWidget();
             focusTagRoot.SetActive(false);
             rightBayStatusText.color = ColCrimson;
             rightBayStatusText.text = $"ВРАГ\n{ownerName}\n{squad.Count} / {d.maxSquadSize}";
@@ -966,33 +985,37 @@ public class NecronHUD : MonoBehaviour
 
         if (squad.Builder != null && squad.Builder.IsBuilding && squad.Builder.CurrentBuilding != null)
         {
-            float p = Mathf.Clamp01(squad.Builder.Progress / Mathf.Max(0.1f, squad.Builder.CurrentBuilding.buildTime));
+            HideQueueWidget();
+            float p = Mathf.Clamp01(squad.Builder.Progress / Mathf.Max(0.1f, squad.Builder.Duration));
             progressRoot.SetActive(true);
             focusTagRoot.SetActive(false);
             progressFill.rectTransform.anchorMax = new Vector2(p, 1f);
-            progressText.text = $"Строит: {squad.Builder.CurrentBuilding.buildingName} — {squad.Builder.Progress:0}/{squad.Builder.CurrentBuilding.buildTime:0} с";
+            progressText.text = $"Строит: {squad.Builder.CurrentBuilding.buildingName} — {squad.Builder.Progress:0}/{squad.Builder.Duration:0} с";
         }
         else if (squad.ReinforceQueue > 0)
         {
-            progressRoot.SetActive(true);
+            // Пополнение показывается так же, как производство юнитов в здании.
+            progressRoot.SetActive(false);
             focusTagRoot.SetActive(false);
-            progressFill.rectTransform.anchorMax = new Vector2(squad.ReinforceProgress, 1f);
-            progressText.text = $"Пополнение: {squad.ReinforceRemaining:0.0} с  (в очереди: {squad.ReinforceQueue})";
+            Sprite icon = ResolveUnitIcon(d);
+            ShowQueueWidget(icon, squad.ReinforceProgress, squad.ReinforceRemaining, null, squad.ReinforceQueue - 1, icon,
+                            $"Пополнение в очереди: {squad.ReinforceQueue}   ·   бойцов {squad.Count} / {d.maxSquadSize}");
         }
         else if (squad.HasFocusTarget)
         {
-            progressRoot.SetActive(false);
+            progressRoot.SetActive(false); HideQueueWidget();
             focusTagRoot.SetActive(true);
             focusTagText.text = $"[A] ФОКУС ЦЕЛИ: {squad.FocusTarget.name} — отряд не отвлекается";
         }
         else
         {
-            progressRoot.SetActive(false);
+            progressRoot.SetActive(false); HideQueueWidget();
             focusTagRoot.SetActive(false);
         }
 
         if (allSelected != null && allSelected.Count > 1)
         {
+            HideQueueWidget();
             rightBayStatusText.text = "";
             for (int i = 0; i < multiSlots.Count && i < allSelected.Count; i++)
             {
@@ -1008,7 +1031,7 @@ public class NecronHUD : MonoBehaviour
         }
         else
         {
-            rightBayStatusText.text = squad.HasFocusTarget
+            if (squad.ReinforceQueue == 0) rightBayStatusText.text = squad.HasFocusTarget
                 ? "ФОКУС\nАКТИВЕН"
                 : $"Бойцов\n{squad.Count} / {d.maxSquadSize}";
         }
@@ -1057,6 +1080,21 @@ public class NecronHUD : MonoBehaviour
                 () => pc?.BeginFocusAttackMode());
         }
 
+        // Переключатель режима боя (только у отрядов, у которых есть и стрельба, и мили).
+        if (squad.CanToggleMode)
+        {
+            bool melee = squad.Mode == CombatMode.Melee;
+            SetSlot(
+                actionSlots[0],
+                spCmdAttack,
+                "F",
+                melee ? "МИЛИ" : "ДАЛЬН",
+                true,
+                melee,
+                $"Режим боя [F] — сейчас: {(melee ? "ближний (бежит в рукопашную)" : "дальний (стреляет с дистанции)")}. Нажмите, чтобы переключить",
+                () => { foreach (Squad s in pc.SelectedSquads) if (s != null) s.ToggleCombatMode(); });
+        }
+
         if (d.CanReinforce)
         {
             bool canReinf = squad.CanReinforce(out string rReason);
@@ -1077,17 +1115,21 @@ public class NecronHUD : MonoBehaviour
                 BuildingData bd = buildings[i];
                 if (bd == null) continue;
 
-                bool canBuild = !squad.Builder.IsBuilding && bm != null && bm.CanAfford(bm.LocalPlayerId, bd.cost);
+                int pid = bm != null ? bm.LocalPlayerId : squad.PlayerId;
+                int cost = bd.GetCost(pid);
+                bool okLimit = SquadBuilder.CanAffordAndLimit(bd, pid, out string why);
+                bool canBuild = !squad.Builder.IsBuilding && okLimit;
                 bool placingThis = pc != null && pc.IsPlacingBuilding && pc.PlacingBuilding == bd;
                 string hk = i < bKeys.Length ? bKeys[i] : "";
-                string tip = $"Построить: {bd.buildingName} [{hk}] — Цена: {bd.cost} эн. · +{bd.energyIncome} эн./мин" +
-                             (squad.Builder.IsBuilding ? " (строители заняты)" : "");
+                string tip = $"Построить: {bd.buildingName} [{hk}] — Цена: {cost} эн. · {bd.ConstructionDuration:0} с · +{bd.energyIncome} эн./мин" +
+                             (squad.Builder.IsBuilding ? " (строители заняты)" : "") +
+                             (!okLimit ? $" ({why})" : "");
 
                 SetSlot(
                     actionSlots[i],
                     ResolveBuildingIcon(bd) ?? spCmdBuild,
                     hk,
-                    $"{bd.cost}",
+                    $"{cost}",
                     canBuild,
                     placingThis,
                     tip,
@@ -1316,6 +1358,122 @@ public class NecronHUD : MonoBehaviour
         var fallback = new List<BuildingData>();
         if (plasmaGeneratorData != null) fallback.Add(plasmaGeneratorData);
         return fallback;
+    }
+
+    // Как в DoW: справа — иконка того, что сейчас строится (юнит или пополнение), «77%», время и полоска,
+    // ниже — иконки очереди. В центре панели — надпись «В очереди N / M».
+    private void BuildQueueWidget(RectTransform rightBay, RectTransform infoPanel, float centerLeft)
+    {
+        RectTransform w = new GameObject("ProductionQueue", typeof(RectTransform)).GetComponent<RectTransform>();
+        w.SetParent(rightBay, false);
+        w.anchorMin = w.anchorMax = w.pivot = new Vector2(0f, 1f);
+        w.anchoredPosition = new Vector2(4f, -4f);
+        w.sizeDelta = new Vector2(160f, 168f);
+        queueRoot = w.gameObject;
+
+        RectTransform frame = CreateSolidBox("CurrentFrame", w, new Color(0.05f, 0.07f, 0.06f, 0.96f));
+        frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0f, 1f);
+        frame.anchoredPosition = new Vector2(2f, -2f);
+        frame.sizeDelta = new Vector2(58f, 58f);
+
+        queueCurrentIcon = CreateImage("CurrentIcon", frame, null, Color.white);
+        StretchFill(queueCurrentIcon.rectTransform, 3f, 3f);
+        queueCurrentIcon.preserveAspect = true;
+
+        // Тёмная шторка сверху уходит вверх по мере постройки.
+        Image shade = CreateImage("BuildShade", frame, null, new Color(0f, 0f, 0f, 0.6f));
+        queueCurrentShade = shade.rectTransform;
+        queueCurrentShade.anchorMin = new Vector2(0f, 0f);
+        queueCurrentShade.anchorMax = new Vector2(1f, 1f);
+        queueCurrentShade.offsetMin = new Vector2(3f, 3f);
+        queueCurrentShade.offsetMax = new Vector2(-3f, -3f);
+
+        queuePercentText = CreateText("Percent", w, "", 18, FontStyles.Bold, ColParchment, TextAlignmentOptions.Left);
+        RectTransform pr = queuePercentText.rectTransform;
+        pr.anchorMin = pr.anchorMax = pr.pivot = new Vector2(0f, 1f);
+        pr.anchoredPosition = new Vector2(66f, -2f);
+        pr.sizeDelta = new Vector2(92f, 58f);
+
+        RectTransform barBg = CreateSolidBox("Bar", w, new Color(0.05f, 0.07f, 0.06f, 0.96f));
+        barBg.anchorMin = barBg.anchorMax = barBg.pivot = new Vector2(0f, 1f);
+        barBg.anchoredPosition = new Vector2(2f, -64f);
+        barBg.sizeDelta = new Vector2(156f, 8f);
+        Image barFill = CreateImage("Fill", barBg, null, new Color(1f, 0.72f, 0.18f, 1f));
+        queueBarFill = barFill.rectTransform;
+        queueBarFill.anchorMin = new Vector2(0f, 0f);
+        queueBarFill.anchorMax = new Vector2(0.5f, 1f);
+        queueBarFill.offsetMin = new Vector2(1f, 1f);
+        queueBarFill.offsetMax = new Vector2(-1f, -1f);
+
+        // Очередь: до 8 иконок в два ряда по 4.
+        for (int i = 0; i < 8; i++)
+        {
+            RectTransform slot = CreateSolidBox($"Queued{i}", w, new Color(0.05f, 0.07f, 0.06f, 0.96f));
+            slot.anchorMin = slot.anchorMax = slot.pivot = new Vector2(0f, 1f);
+            slot.anchoredPosition = new Vector2(2f + (i % 4) * 39f, -78f - (i / 4) * 40f);
+            slot.sizeDelta = new Vector2(36f, 36f);
+
+            Image ic = CreateImage("Icon", slot, null, Color.white);
+            StretchFill(ic.rectTransform, 2f, 2f);
+            ic.preserveAspect = true;
+            queueSmallIcons.Add(ic);
+        }
+
+        queueRoot.SetActive(false);
+
+        centerQueueText = CreateText("QueueInfo", infoPanel, "", 15, FontStyles.Bold, ColParchment, TextAlignmentOptions.Left);
+        RectTransform ct = centerQueueText.rectTransform;
+        ct.anchorMin = ct.anchorMax = ct.pivot = new Vector2(0f, 0f);
+        ct.anchoredPosition = new Vector2(centerLeft, 18f);
+        ct.sizeDelta = new Vector2(532f, 28f);
+        centerQueueText.gameObject.SetActive(false);
+    }
+
+    // Показать виджет очереди. queuedCount — сколько ждёт после текущего.
+    private void ShowQueueWidget(Sprite current, float progress, float remaining,
+                                 IReadOnlyList<UnitData> queuedUnits, int queuedCount, Sprite queuedSprite, string centerText)
+    {
+        if (queueRoot == null) return;
+
+        queueRoot.SetActive(true);
+        rightBayStatusText.text = "";
+
+        float p = Mathf.Clamp01(progress);
+        queueCurrentIcon.sprite = current;
+        queueCurrentShade.anchorMin = new Vector2(0f, p);
+        queuePercentText.text = $"{Mathf.FloorToInt(p * 100f)}%\n<size=14>{remaining:0.0} с</size>";
+        queueBarFill.anchorMax = new Vector2(p, 1f);
+
+        for (int i = 0; i < queueSmallIcons.Count; i++)
+        {
+            bool has = i < queuedCount;
+            queueSmallIcons[i].transform.parent.gameObject.SetActive(has);
+            if (!has) continue;
+            queueSmallIcons[i].sprite = queuedUnits != null && i + 1 < queuedUnits.Count
+                ? ResolveUnitIcon(queuedUnits[i + 1])
+                : queuedSprite;
+        }
+
+        centerQueueText.gameObject.SetActive(true);
+        centerQueueText.text = centerText;
+    }
+
+    private void HideQueueWidget()
+    {
+        if (queueRoot != null) queueRoot.SetActive(false);
+        if (centerQueueText != null) centerQueueText.gameObject.SetActive(false);
+    }
+
+    private void ShowQueue(Building b)
+    {
+        if (b.Current == null)
+        {
+            HideQueueWidget();
+            return;
+        }
+
+        ShowQueueWidget(ResolveUnitIcon(b.Current), b.ProductionProgress, b.RemainingTime,
+                        b.Queue, b.QueueCount - 1, null, $"В очереди: {b.QueueCount} / {b.Data.maxQueue}");
     }
 
     private Sprite ResolveUnitIcon(UnitData d)

@@ -21,9 +21,16 @@ public class UnitData : ScriptableObject
     [Min(0.1f)] public float moveSpeed = 3f;
     public Weapon weapon = new();
 
+    public Melee melee = new();
+
     [Tooltip("Урон только по событию OnShoot в анимации стрельбы (Animator с параметром IsFiring). " +
              "Cooldown оружия тогда не используется.")]
     public bool fireByAnimation = false;
+
+    [Tooltip("Что отряд делает по ПКМ/[A] на врага: Ranged — стреляет с дистанции, Melee — бежит в рукопашную. " +
+             "Если у отряда есть и стрельба, и мили, режим можно переключать кнопкой [F]. " +
+             "Ближний бой в любом режиме — если враг сам подошёл вплотную.")]
+    public CombatMode defaultCombatMode = CombatMode.Ranged;
 
     [Header("Отряд")]
     [Min(1)] public int startSquadSize = 1;

@@ -34,7 +34,7 @@ public class OrderMarker : MonoBehaviour
             return;
         }
 
-        Collider c = target.GetComponentInChildren<Collider>();
+        Collider c = target.MainCollider;
         float r = c != null ? Mathf.Max(c.bounds.extents.x, c.bounds.extents.z) + 0.5f : 2f;
         Create(target.transform.position, target.transform, r, 1f, true);
     }

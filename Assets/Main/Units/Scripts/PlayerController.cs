@@ -63,6 +63,12 @@ public class PlayerController : MonoBehaviour
         {
             worldCamera = Camera.main;
         }
+
+        // Рамка под здание при выборе места для стройки.
+        if (GetComponent<PlacementGhost>() == null)
+        {
+            gameObject.AddComponent<PlacementGhost>();
+        }
     }
 
     private void OnEnable()
@@ -172,6 +178,12 @@ public class PlayerController : MonoBehaviour
             if (kb.sKey.wasPressedThisFrame)
             {
                 IssueStopCommand();
+                return;
+            }
+
+            if (kb.fKey.wasPressedThisFrame)
+            {
+                foreach (Squad s in selectedSquads) if (s != null) s.ToggleCombatMode();
                 return;
             }
 
@@ -340,6 +352,15 @@ public class PlayerController : MonoBehaviour
         return null;
     }
 
+    // Точка земли под курсором — для рамки здания при выборе места.
+    public bool TryGetPointerGroundPoint(out Vector3 point)
+    {
+        point = Vector3.zero;
+        if (worldCamera == null || !TryGetHit(pointerPosition, out RaycastHit hit)) return false;
+        point = hit.point;
+        return true;
+    }
+
     public void BeginBuildPlacement(SquadBuilder builder, BuildingData building)
     {
         if (builder == null || building == null) return;
@@ -431,6 +452,32 @@ public class PlayerController : MonoBehaviour
             AddSquad(unit.Squad);
             RTSAudioManager.PlaySelect();
         }
+    }
+
+    private Building FindOwnSiteAtPointer(Vector2 position)
+    {
+        Ray ray = worldCamera.ScreenPointToRay(position);
+        foreach (RaycastHit h in Physics.RaycastAll(ray, 5000f, raycastMask))
+        {
+            Building b = h.collider.GetComponentInParent<Building>();
+            if (b != null && b.PlayerId == PlayerId && !b.IsConstructed) return b;
+        }
+
+        if (!TryGetHit(position, out RaycastHit ground)) return null;
+
+        foreach (Building b in Building.All)
+        {
+            if (b == null || b.IsConstructed || b.PlayerId != PlayerId || b.Health == null) continue;
+            Collider c = b.Health.MainCollider;
+            if (c == null) continue;
+
+            Bounds bb = c.bounds;
+            bb.Expand(new Vector3(1f, 0f, 1f));
+            Vector3 p = ground.point;
+            if (p.x > bb.min.x && p.x < bb.max.x && p.z > bb.min.z && p.z < bb.max.z) return b;
+        }
+
+        return null;
     }
 
     private bool TryGetSelectable(Vector2 position, out Building building, out RTSUnit unit)
@@ -533,8 +580,41 @@ public class PlayerController : MonoBehaviour
     {
         if (selectedSquads.Count == 0) return;
 
+        // ПКМ по своему недострою — строители идут достраивать, остальные просто подходят.
+        // Ищем недострой по всему лучу (даже если перед ним стоит свой юнит) и по точке на земле под ним.
+        Building site = FindOwnSiteAtPointer(position);
+        if (site != null)
+        {
+            bool anyBuilder = false;
+            foreach (Squad s in selectedSquads)
+            {
+                if (s.Builder != null) { s.Builder.OrderBuild(site); anyBuilder = true; }
+                else s.Move(site.transform.position);
+            }
+
+            OrderMarker.ShowMove(site.transform.position);
+            if (anyBuilder) Debug.Log($"Приказ достраивать {site.Data.buildingName}.");
+            RTSAudioManager.PlayOrderMove();
+            return;
+        }
+
         if (TryGetSelectable(position, out Building building, out RTSUnit unit))
         {
+            if (building != null && building.PlayerId == PlayerId && !building.IsConstructed)
+            {
+                bool anyBuilder = false;
+                foreach (Squad s in selectedSquads)
+                {
+                    if (s.Builder != null) { s.Builder.OrderBuild(building); anyBuilder = true; }
+                    else s.Move(building.transform.position);
+                }
+
+                OrderMarker.ShowMove(building.transform.position);
+                if (anyBuilder) Debug.Log($"Приказ достраивать {building.Data.buildingName}.");
+                RTSAudioManager.PlayOrderMove();
+                return;
+            }
+
             Health target = building != null ? building.Health : unit.Health;
             if (target != null && target.PlayerId != PlayerId &&
                 (FogOfWarManager.Instance == null || FogOfWarManager.Instance.IsPositionVisible(target.transform.position)))

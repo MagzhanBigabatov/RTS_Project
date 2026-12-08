@@ -43,7 +43,7 @@
                 {
                     "name": "down",
                     "id": "623494ef-e30c-4e29-9c8f-cbfc1321ad1c",
-                    "path": "<Keyboard>/rightArrowownArrow",
+                    "path": "<Keyboard>/downArrow",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -65,7 +65,7 @@
                 {
                     "name": "right",
                     "id": "b906ca33-e949-4d69-af81-67bfb5fb86ec",
-                    "path": "<Keyboard>/d",
+                    "path": "<Keyboard>/rightArrow",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

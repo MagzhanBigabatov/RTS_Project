@@ -25,6 +25,7 @@ MonoBehaviour:
     range: 0
     cooldown: 1.5
     penetration: []
+  defaultCombatMode: 0
   startSquadSize: 1
   maxSquadSize: 3
   formationSpacing: 1.6
@@ -34,4 +35,5 @@ MonoBehaviour:
   reinforceTime: 5
   buildableBuildings:
   - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000022, type: 2}
+  - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000021, type: 2}
   skills: []

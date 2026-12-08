@@ -1,35 +1,39 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
+// Строители (UnitType.Builder). Как в DoW:
+// 1) выбрали место → сразу ставится недострой, строители идут к нему;
+// 2) строят, только пока есть приказ «строить» И строитель стоит вплотную к недострою;
+// 3) любой другой приказ (движение, атака, стоп) полностью останавливает стройку;
+// 4) ПКМ по своему недострою — снова приказ строить (так же можно помочь другим отрядом).
 [RequireComponent(typeof(Squad))]
 public class SquadBuilder : MonoBehaviour
 {
-    private class Site
-    {
-        public BuildingData data;
-        public Vector3 position;
-        public float progress;
-    }
-
-    private static readonly List<Site> pendingSites = new();
-
-    private const float BuildRange = 2f;
+    // Насколько близко к краю недостроя должен стоять строитель.
+    private const float BuildRange = 2.5f;
+    // Размер клетки сетки проверки места.
+    public const float CellSize = 1f;
 
     private Squad squad;
-    private Site current;
-    private bool wasNear;
-    private int lastLoggedSecond;
+    private Building site;
+    private bool buildOrder;
+    private bool wasWorking;
+    private float reapproachTimer;
 
-    public bool IsBuilding => current != null;
-    public BuildingData CurrentBuilding => current?.data;
-    public float Progress => current != null ? current.progress : 0f;
+    public Building Site => site;
+    public bool IsBuilding => buildOrder && site != null && !site.IsConstructed;
+    public BuildingData CurrentBuilding => IsBuilding ? site.Data : null;
+    public float Progress => IsBuilding ? site.ConstructionProgress * site.Data.ConstructionDuration : 0f;
+    public float Duration => IsBuilding ? site.Data.ConstructionDuration : 0f;
 
     private void Awake()
     {
         squad = GetComponent<Squad>();
     }
 
+    // ---------- приказы ----------
+
+    // Выбрали место для нового здания.
     public bool TryStartBuild(BuildingData data, Vector3 point)
     {
         if (data == null || data.prefab == null)
@@ -38,145 +42,176 @@ public class SquadBuilder : MonoBehaviour
             return false;
         }
 
-        if (current != null)
-        {
-            Debug.Log($"{squad.name} уже строит {current.data.buildingName}.");
-            return false;
-        }
-
-        if (!CanPlace(data, point, out string reason))
+        if (!CanPlace(data, point, out string reason) || !CanAffordAndLimit(data, squad.PlayerId, out reason))
         {
             Debug.Log($"Нельзя строить {data.buildingName}: {reason}.");
             return false;
         }
 
-        BattleManager bm = BattleManager.Instance;
-        if (bm == null || !bm.TrySpend(squad.PlayerId, data.cost))
+        int cost = data.GetCost(squad.PlayerId);
+        BattleManager.Instance.TrySpend(squad.PlayerId, cost);
+
+        Building newSite = Building.Spawn(data, squad.PlayerId, point, Quaternion.identity, false);
+        if (newSite == null) return false;
+
+        Debug.Log($"Стройка {data.buildingName} за {cost} эн. ({data.ConstructionDuration:0} с). {squad.name} идёт к площадке.");
+        OrderBuild(newSite);
+        return true;
+    }
+
+    // Приказ строить (или достраивать) недострой.
+    public void OrderBuild(Building target)
+    {
+        if (target == null || target.IsConstructed || target.PlayerId != squad.PlayerId) return;
+
+        // Squad.Move сбрасывает прежний приказ строить — поэтому сначала двигаемся, потом ставим приказ.
+        squad.Move(GetApproachPoint(target));
+        site = target;
+        buildOrder = true;
+        wasWorking = false;
+    }
+
+    // Любой другой приказ отряду — стройка полностью останавливается.
+    public void CancelBuildOrder()
+    {
+        if (buildOrder && site != null && !site.IsConstructed)
         {
-            Debug.Log($"Нельзя строить {data.buildingName}: не хватает энергии (нужно {data.cost}).");
-            return false;
+            Debug.Log($"{squad.name}: стройка {site.Data.buildingName} остановлена. ПКМ по недострою — продолжить.");
         }
 
-        Debug.Log($"Можно строить {data.buildingName}. {squad.name} идёт к площадке ({data.buildTime:0} с).");
-
-        squad.Move(GetApproachPoint(data, point));
-
-        current = new Site { data = data, position = point };
-        pendingSites.Add(current);
-        wasNear = false;
-        lastLoggedSecond = 0;
-        return true;
+        buildOrder = false;
+        site = null;
     }
 
     private void Update()
     {
-        if (current == null)
+        if (!buildOrder) return;
+
+        if (site == null || site.Health == null || site.Health.IsDead || site.IsConstructed)
         {
+            buildOrder = false;
+            site = null;
             return;
         }
 
-        bool near = IsAnyMemberNear();
-
-        if (near != wasNear)
-        {
-            Debug.Log(near
-                ? $"{squad.name} строит {current.data.buildingName}: {current.progress:0}/{current.data.buildTime:0} с."
-                : $"Стройка {current.data.buildingName} на паузе: строители ушли. Верните их к площадке.");
-            wasNear = near;
-        }
-
-        if (!near)
-        {
-            return;
-        }
-
-        current.progress += Time.deltaTime;
-
-        int second = Mathf.FloorToInt(current.progress);
-        if (second >= lastLoggedSecond + 5)
-        {
-            lastLoggedSecond = second;
-            Debug.Log($"Строится {current.data.buildingName}: {second}/{current.data.buildTime:0} с");
-        }
-
-        if (current.progress >= current.data.buildTime)
-        {
-            Site site = current;
-            pendingSites.Remove(site);
-            current = null;
-
-            Building.Spawn(site.data, squad.PlayerId, site.position, Quaternion.identity);
-            RTSAudioManager.PlayBuildComplete(site.position);
-            Debug.Log($"{site.data.buildingName} построен! Доход +{site.data.energyIncome}/мин.");
-        }
-    }
-
-    private bool IsAnyMemberNear()
-    {
-        float need = Mathf.Max(current.data.footprint.x, current.data.footprint.y) * 0.5f + BuildRange;
-
+        int near = 0;
         foreach (RTSUnit m in squad.Members)
         {
-            if (m != null && FlatDistance(m.transform.position, current.position) <= need)
+            if (m == null) continue;
+            Vector3 p = m.transform.position;
+            if (FlatDistance(p, site.Health.ClosestPoint(p)) <= BuildRange)
             {
-                return true;
+                near++;
+                site.ReportBuilder();
             }
         }
 
-        return false;
-    }
-
-    private void OnDestroy()
-    {
-        if (current != null)
+        // Приказ строить есть, но никто не дошёл и все стоят (упёрлись, их растолкали) —
+        // подводим строителей к недострою ещё раз, не отменяя приказ.
+        if (near == 0)
         {
-            pendingSites.Remove(current);
-        }
-    }
+            reapproachTimer -= Time.deltaTime;
+            bool anyMoving = false;
+            foreach (RTSUnit m in squad.Members) if (m != null && m.IsMoving) { anyMoving = true; break; }
 
-    public static bool CanPlace(BuildingData data, Vector3 point, out string reason)
-    {
-        float hx = data.footprint.x * 0.5f;
-        float hz = data.footprint.y * 0.5f;
-
-        Vector3[] checkPoints =
-        {
-            point,
-            point + new Vector3(hx, 0f, hz),
-            point + new Vector3(-hx, 0f, hz),
-            point + new Vector3(hx, 0f, -hz),
-            point + new Vector3(-hx, 0f, -hz),
-        };
-
-        foreach (Vector3 p in checkPoints)
-        {
-            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 1f, NavMesh.AllAreas) ||
-                FlatDistance(hit.position, p) > 0.3f)
+            if (!anyMoving && reapproachTimer <= 0f)
             {
-                reason = "сюда юниты не могут пройти (нет NavMesh)";
-                return false;
+                reapproachTimer = 1f;
+                Vector3 target = GetApproachPoint(site);
+                foreach (RTSUnit m in squad.Members) if (m != null) m.MoveTo(target);
             }
         }
 
-        foreach (Collider c in Physics.OverlapBox(point + Vector3.up * 2f, new Vector3(hx, 2f, hz)))
+        bool working = near > 0;
+        if (working != wasWorking)
         {
-            Building b = c.GetComponentInParent<Building>();
-            if (b != null)
+            wasWorking = working;
+            if (working) Debug.Log($"{squad.name} строит {site.Data.buildingName}.");
+        }
+    }
+
+    // ---------- проверка места ----------
+
+    public static bool CanAffordAndLimit(BuildingData data, int playerId, out string reason)
+    {
+        if (!data.IsWithinLimit(playerId, out reason)) return false;
+
+        int cost = data.GetCost(playerId);
+        BattleManager bm = BattleManager.Instance;
+        if (bm == null || !bm.CanAfford(playerId, cost))
+        {
+            reason = $"не хватает энергии (нужно {cost})";
+            return false;
+        }
+
+        reason = "";
+        return true;
+    }
+
+    // Размер сетки клеток под зданием.
+    public static void GetGrid(BuildingData data, out int cellsX, out int cellsZ)
+    {
+        Vector2 fp = data.Footprint;
+        cellsX = Mathf.Max(1, Mathf.CeilToInt(fp.x / CellSize));
+        cellsZ = Mathf.Max(1, Mathf.CeilToInt(fp.y / CellSize));
+    }
+
+    // Центр клетки (ix, iz) сетки здания с центром в point.
+    public static Vector3 CellCenter(BuildingData data, Vector3 point, int ix, int iz)
+    {
+        Vector2 fp = data.Footprint;
+        GetGrid(data, out int cx, out int cz);
+        float sx = fp.x / cx, sz = fp.y / cz;
+        Vector3 c = point + BoxOffsetXZ(data);
+        return c + new Vector3(-fp.x * 0.5f + (ix + 0.5f) * sx, 0f, -fp.y * 0.5f + (iz + 0.5f) * sz);
+    }
+
+    // Смещение центра коробки здания от точки установки (по X и Z).
+    public static Vector3 BoxOffsetXZ(BuildingData data)
+    {
+        Vector3 bc = data.BoxCenter;
+        return new Vector3(bc.x, 0f, bc.z);
+    }
+
+    // Можно ли строить в этой клетке: есть NavMesh и нет другого здания (или недостроя).
+    public static bool IsCellFree(Vector3 cell, out string reason)
+    {
+        foreach (Building b in Building.All)
+        {
+            if (b == null || b.Health == null || b.Health.IsDead) continue;
+            Collider c = b.Health.MainCollider;
+            if (c == null) continue;
+
+            Bounds bb = c.bounds;
+            if (cell.x > bb.min.x && cell.x < bb.max.x && cell.z > bb.min.z && cell.z < bb.max.z)
             {
                 reason = $"мешает здание {b.name}";
                 return false;
             }
         }
 
-        foreach (Site s in pendingSites)
+        if (!NavMesh.SamplePosition(cell, out NavMeshHit hit, 1f, NavMesh.AllAreas) ||
+            FlatDistance(hit.position, cell) > 0.35f)
         {
-            float sx = (data.footprint.x + s.data.footprint.x) * 0.5f;
-            float sz = (data.footprint.y + s.data.footprint.y) * 0.5f;
+            reason = "сюда юниты не могут пройти (нет NavMesh)";
+            return false;
+        }
 
-            if (Mathf.Abs(point.x - s.position.x) < sx && Mathf.Abs(point.z - s.position.z) < sz)
+        // TODO: запретные зоны (триггеры) — добавим, когда появятся.
+
+        reason = "";
+        return true;
+    }
+
+    // Место подходит, если свободны все клетки под зданием.
+    public static bool CanPlace(BuildingData data, Vector3 point, out string reason)
+    {
+        GetGrid(data, out int cx, out int cz);
+        for (int x = 0; x < cx; x++)
+        {
+            for (int z = 0; z < cz; z++)
             {
-                reason = "здесь уже идёт стройка";
-                return false;
+                if (!IsCellFree(CellCenter(data, point, x, z), out reason)) return false;
             }
         }
 
@@ -184,13 +219,17 @@ public class SquadBuilder : MonoBehaviour
         return true;
     }
 
-    private Vector3 GetApproachPoint(BuildingData data, Vector3 site)
+    private Vector3 GetApproachPoint(Building target)
     {
-        Vector3 dir = squad.Center - site;
+        Collider col = target.Health != null ? target.Health.MainCollider : null;
+        Vector3 center = col != null ? col.bounds.center : target.transform.position;
+        center.y = target.transform.position.y;
+        Vector3 dir = squad.Center - center;
         dir.y = 0f;
         dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
 
-        return site + dir * (Mathf.Max(data.footprint.x, data.footprint.y) * 0.5f + 0.5f);
+        Vector2 fp = target.Data.Footprint;
+        return center + dir * (Mathf.Max(fp.x, fp.y) * 0.5f + 0.6f);
     }
 
     private static float FlatDistance(Vector3 a, Vector3 b)
