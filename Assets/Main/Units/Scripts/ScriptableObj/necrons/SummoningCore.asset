@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d0c0de5c0a4e1b9f00000000000002, type: 3}
+  m_Name: SummoningCore
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingData
+  buildingName: SummoningCore
+  buildingType: 2
+  prefab: {fileID: 5526638271357501552, guid: 2e994dc0c0766bc4fb935d1de40086b4, type: 3}
+  icon: {fileID: 21300000, guid: a1ec0001000040008000000000000032, type: 3}
+  description: SummoningCore
+  maxHealth: 1500
+  armorType: 6
+  weapon:
+    damage: 0
+    range: 15
+    cooldown: 1.5
+    penetration: []
+  cost: 120
+  costIncreasePerOwned: 0
+  buildTime: 20
+  constructionClipNames:
+  - build_start
+  - build_1
+  - build_2
+  constructionClips:
+  - {fileID: 3864712020363262266, guid: 86d6c05f771de6042b85ee570b8558e2, type: 3}
+  - {fileID: -955298306010709008, guid: 86d6c05f771de6042b85ee570b8558e2, type: 3}
+  - {fileID: 6890421475284635311, guid: 86d6c05f771de6042b85ee570b8558e2, type: 3}
+  extraBuilderSpeed: 0.5
+  footprint: {x: 0, y: 0}
+  energyIncome: 0
+  energyCoreCapacity: 0
+  maxQueue: 5
+  producibleUnits: []
+  researchableUpgrades:
+  - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000042, type: 2}
+  skills: []

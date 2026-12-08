@@ -14,6 +14,10 @@ public class BattleManager : MonoBehaviour
         [System.NonSerialized] public float energy;
         [System.NonSerialized] public int income;
         [System.NonSerialized] public Building mainBuilding;
+
+        // Тир и исследованные улучшения игрока.
+        [System.NonSerialized] public int tier = 1;
+        [System.NonSerialized] public System.Collections.Generic.HashSet<UpgradeData> upgrades = new();
     }
 
     public static BattleManager Instance { get; private set; }
@@ -38,6 +42,8 @@ public class BattleManager : MonoBehaviour
         {
             p.energy = p.startEnergy;
             p.income = 0;
+            p.tier = 1;
+            p.upgrades = new System.Collections.Generic.HashSet<UpgradeData>();
         }
     }
 
@@ -136,4 +142,115 @@ public class BattleManager : MonoBehaviour
     }
 
     private bool IsValid(int id) => id >= 0 && id < players.Length;
+
+    // ---------- Тир и улучшения ----------
+
+    public int GetTier(int id) => IsValid(id) ? players[id].tier : 1;
+
+    public bool HasUpgrade(int id, UpgradeData up) => IsValid(id) && up != null && players[id].upgrades.Contains(up);
+
+    // Есть ли у игрока ПОСТРОЕННОЕ (не недострой) здание этого типа.
+    public static bool HasConstructedBuilding(int id, BuildingData data)
+    {
+        foreach (Building b in Building.All)
+        {
+            if (b != null && b.Data == data && b.PlayerId == id && b.IsConstructed && b.Health != null && !b.Health.IsDead) return true;
+        }
+        return false;
+    }
+
+    // Общая проверка требований (Тир, здания, улучшения). reason — что не хватает, для подсказки на кнопке.
+    public bool MeetsRequirements(int id, int requiredTier, System.Collections.Generic.List<BuildingData> buildings,
+                                  System.Collections.Generic.List<UpgradeData> ups, out string reason)
+    {
+        if (GetTier(id) < requiredTier)
+        {
+            reason = $"Требуется: Тир {requiredTier}";
+            return false;
+        }
+
+        if (buildings != null)
+        {
+            foreach (BuildingData b in buildings)
+            {
+                if (b != null && !HasConstructedBuilding(id, b))
+                {
+                    reason = $"Требуется: {b.buildingName}";
+                    return false;
+                }
+            }
+        }
+
+        if (ups != null)
+        {
+            foreach (UpgradeData u in ups)
+            {
+                if (u != null && !HasUpgrade(id, u))
+                {
+                    reason = $"Требуется: {u.upgradeName}";
+                    return false;
+                }
+            }
+        }
+
+        reason = "";
+        return true;
+    }
+
+    public void CompleteUpgrade(int id, UpgradeData up)
+    {
+        if (!IsValid(id) || up == null || !players[id].upgrades.Add(up)) return;
+
+        if (up.grantsTier > players[id].tier)
+        {
+            players[id].tier = up.grantsTier;
+            Debug.Log($"{players[id].playerName}: выход в Тир {up.grantsTier}!");
+        }
+        else
+        {
+            Debug.Log($"{players[id].playerName}: исследовано «{up.upgradeName}».");
+        }
+
+        // Бонусы действуют и на уже существующие отряды.
+        foreach (Squad s in Squad.All)
+        {
+            if (s != null && s.PlayerId == id) s.RefreshUpgradeStats();
+        }
+    }
+
+    // Сумма бонусов всех исследованных улучшений игрока для данного юнита.
+    public UnitBonuses GetBonuses(int id, UnitData unit)
+    {
+        var b = new UnitBonuses();
+        if (!IsValid(id) || unit == null) return b;
+
+        foreach (UpgradeData u in players[id].upgrades)
+        {
+            if (!u.Affects(unit)) continue;
+            b.rangedDamagePercent += u.rangedDamagePercent;
+            b.meleeDamagePercent += u.meleeDamagePercent;
+            b.healthPercent += u.healthPercent;
+            b.rangeBonus += u.rangeBonus;
+            b.speedPercent += u.speedPercent;
+            b.maxSquadSizeBonus += u.maxSquadSizeBonus;
+        }
+
+        return b;
+    }
+}
+
+// Суммарные бонусы от улучшений для одного типа юнита у одного игрока.
+public struct UnitBonuses
+{
+    public float rangedDamagePercent;
+    public float meleeDamagePercent;
+    public float healthPercent;
+    public float rangeBonus;
+    public float speedPercent;
+    public int maxSquadSizeBonus;
+
+    public float RangedMul => 1f + rangedDamagePercent / 100f;
+    public float MeleeMul => 1f + meleeDamagePercent / 100f;
+    public float HealthMul => 1f + healthPercent / 100f;
+    public float SpeedMul => 1f + speedPercent / 100f;
 }

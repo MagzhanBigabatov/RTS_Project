@@ -187,7 +187,7 @@ public class PlayerController : MonoBehaviour
                 return;
             }
 
-            if (kb.rKey.wasPressedThisFrame && PrimarySquad != null && PrimarySquad.Data.CanReinforce)
+            if (kb.rKey.wasPressedThisFrame && PrimarySquad != null && PrimarySquad.CanEverReinforce)
             {
                 PrimarySquad.RequestReinforce();
                 return;
@@ -211,6 +211,18 @@ public class PlayerController : MonoBehaviour
                 if (kb.qKey.wasPressedThisFrame && units.Count > 0) selectedBuilding.Order(units[0]);
                 else if (kb.wKey.wasPressedThisFrame && units.Count > 1) selectedBuilding.Order(units[1]);
                 else if (kb.eKey.wasPressedThisFrame && units.Count > 2) selectedBuilding.Order(units[2]);
+                else if (kb.rKey.wasPressedThisFrame && units.Count > 3) selectedBuilding.Order(units[3]);
+                else if (kb.tKey.wasPressedThisFrame && units.Count > 4) selectedBuilding.Order(units[4]);
+            }
+
+            // Исследования (Тир, улучшения): Z, C, V, N.
+            var ups = selectedBuilding.Data.researchableUpgrades;
+            if (ups != null)
+            {
+                if (kb.zKey.wasPressedThisFrame && ups.Count > 0) selectedBuilding.Research(ups[0]);
+                else if (kb.cKey.wasPressedThisFrame && ups.Count > 1) selectedBuilding.Research(ups[1]);
+                else if (kb.vKey.wasPressedThisFrame && ups.Count > 2) selectedBuilding.Research(ups[2]);
+                else if (kb.nKey.wasPressedThisFrame && ups.Count > 3) selectedBuilding.Research(ups[3]);
             }
 
             if (kb.xKey.wasPressedThisFrame)

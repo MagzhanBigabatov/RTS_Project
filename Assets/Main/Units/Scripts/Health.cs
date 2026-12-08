@@ -27,6 +27,15 @@ public class Health : MonoBehaviour
         Building = building;
     }
 
+    // Улучшение ХП: новый максимум, текущее ХП меняется в той же пропорции.
+    public void SetMax(float newMax)
+    {
+        if (IsDead || newMax <= 0f) return;
+        float ratio = Max > 0f ? Current / Max : 1f;
+        Max = newMax;
+        Current = Mathf.Clamp(newMax * ratio, 0.01f, newMax);
+    }
+
     // Для зданий в стройке: ХП растёт вместе с прогрессом.
     public void SetCurrent(float value)
     {

@@ -23,6 +23,20 @@ public class Squad : MonoBehaviour
     private Vector3 lastMoveForward = Vector3.forward;
 
     public UnitData Data { get; private set; }
+
+    // Бонусы исследованных улучшений игрока для этого типа отряда.
+    public UnitBonuses Bonuses { get; private set; }
+    public int MaxSquadSize => Data.maxSquadSize + Bonuses.maxSquadSizeBonus;
+    public bool CanEverReinforce => MaxSquadSize > 1;
+    public float WeaponRange => Data.weapon.range + Bonuses.rangeBonus;
+
+    // Вызывается BattleManager, когда игрок исследовал улучшение: обновляем скорость, ХП и т.д. у всех бойцов.
+    public void RefreshUpgradeStats()
+    {
+        UnitBonuses old = Bonuses;
+        Bonuses = BattleManager.Instance != null ? BattleManager.Instance.GetBonuses(PlayerId, Data) : new UnitBonuses();
+        foreach (RTSUnit m in members) if (m != null) m.ApplyBonuses(old, Bonuses);
+    }
     public int PlayerId { get; private set; }
     public IReadOnlyList<RTSUnit> Members => members;
     public int Count => members.Count;
@@ -62,6 +76,7 @@ public class Squad : MonoBehaviour
         Squad squad = go.AddComponent<Squad>();
         squad.Data = data;
         squad.PlayerId = playerId;
+        squad.Bonuses = BattleManager.Instance != null ? BattleManager.Instance.GetBonuses(playerId, data) : new UnitBonuses();
         squad.Mode = data.melee != null && data.melee.CanHit && (!data.weapon.CanShoot || data.defaultCombatMode == CombatMode.Melee)
             ? CombatMode.Melee
             : CombatMode.Ranged;
@@ -238,7 +253,7 @@ public class Squad : MonoBehaviour
 
     public Health GetTargetFor(RTSUnit member)
     {
-        float range = Data.weapon.range;
+        float range = WeaponRange;
         Vector3 from = member.transform.position;
 
         if (focusTarget != null)
@@ -329,7 +344,7 @@ public class Squad : MonoBehaviour
         if (repath) repathTimer = 0.45f;
 
         // При рывке в мили подходим вплотную, иначе — на дистанцию выстрела.
-        float range = IsCharging ? Data.melee.range * 0.8f : Data.weapon.range * 0.9f;
+        float range = IsCharging ? Data.melee.range * 0.8f : WeaponRange * 0.9f;
 
         foreach (RTSUnit m in members)
         {
@@ -351,9 +366,9 @@ public class Squad : MonoBehaviour
 
     public bool CanReinforce(out string reason)
     {
-        if (!Data.CanReinforce || members.Count + reinforceQueue >= Data.maxSquadSize)
+        if (!CanEverReinforce || members.Count + reinforceQueue >= MaxSquadSize)
         {
-            reason = $"отряд полный ({members.Count}/{Data.maxSquadSize})";
+            reason = $"отряд полный ({members.Count}/{MaxSquadSize})";
             return false;
         }
 
@@ -415,7 +430,7 @@ public class Squad : MonoBehaviour
             unit.MoveTo(FormationSlot(point, forward, members.Count - 1, members.Count, Data.formationSpacing));
         }
 
-        Debug.Log($"{Data.unitName}: пополнение прибыло ({members.Count}/{Data.maxSquadSize}).");
+        Debug.Log($"{Data.unitName}: пополнение прибыло ({members.Count}/{MaxSquadSize}).");
     }
 
     public static Vector3 FormationSlot(Vector3 center, Vector3 forward, int i, int n, float spacing)

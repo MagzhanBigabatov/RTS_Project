@@ -51,8 +51,8 @@ public class GameHUD : MonoBehaviour
 
         if (queueText != null)
         {
-            queueText.text = building.Current != null
-                ? $"Строится: {building.Current.unitName} — {building.RemainingTime:0.0} с   (в очереди: {building.QueueCount})"
+            queueText.text = building.CurrentItem != null
+                ? $"Строится: {building.CurrentItem.Name} — {building.RemainingTime:0.0} с   (в очереди: {building.QueueCount})"
                 : "Очередь пуста";
         }
     }
@@ -64,7 +64,7 @@ public class GameHUD : MonoBehaviour
 
         if (squadTitle != null)
         {
-            squadTitle.text = $"{squad.Data.unitName}   {squad.Count}/{squad.Data.maxSquadSize}";
+            squadTitle.text = $"{squad.Data.unitName}   {squad.Count}/{squad.MaxSquadSize}";
         }
 
         if (squadInfo != null)

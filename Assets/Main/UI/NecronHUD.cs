@@ -872,7 +872,7 @@ public class NecronHUD : MonoBehaviour
         hpFill.color = isEnemy ? ColCrimson : (cur / max > 0.35f ? ColHpGreen : ColCrimson);
         hpText.text = $"Прочность: {cur:0} / {max:0}";
 
-        string stats = $"Броня: {d.armorType}";
+        string stats = $"Броня: {d.armorType}   ·   Тир: {(BattleManager.Instance != null ? BattleManager.Instance.GetTier(b.PlayerId) : 1)}";
         if (d.energyIncome > 0) stats += $"   ·   Доход энергии: +{d.energyIncome} / мин";
         if (d.weapon.CanShoot) stats += $"\nОборона: урон {d.weapon.damage:0}   ·   дальность {d.weapon.range:0}";
         statsText.text = stats;
@@ -897,7 +897,7 @@ public class NecronHUD : MonoBehaviour
             progressText.text = $"Стройка: {Mathf.FloorToInt(b.ConstructionProgress * 100f)}% — осталось {b.ConstructionRemaining:0} с";
             rightBayStatusText.text = "Строится";
         }
-        else if (b.Current != null)
+        else if (b.CurrentItem != null)
         {
             progressRoot.SetActive(false);
             ShowQueue(b);
@@ -923,6 +923,26 @@ public class NecronHUD : MonoBehaviour
                          (canOrder ? "" : $" ({reason})");
 
             SetSlot(actionSlots[i], ResolveUnitIcon(u), hk, costStr, canOrder, false, tip, () => b.Order(u));
+        }
+
+        // Исследования здания (Тир, улучшения) — в левой части панели приказов.
+        List<UpgradeData> ups = d.researchableUpgrades;
+        string[] rKeys = { "Z", "C", "V", "N" };
+        BattleManager bmR = BattleManager.Instance;
+        for (int i = 0; ups != null && i < ups.Count && i < orderSlots.Length; i++)
+        {
+            UpgradeData up = ups[i];
+            if (up == null) continue;
+
+            bool done = bmR != null && bmR.HasUpgrade(b.PlayerId, up);
+            bool can = b.CanResearch(up, out string why);
+            string hk = rKeys[i];
+            string tipR = $"{up.upgradeName} [{hk}] — Цена: {up.cost} эн. · Время: {up.ResearchDuration:0} с" +
+                          (string.IsNullOrEmpty(up.description) ? "" : " — " + up.description) +
+                          (can ? "" : $" ({why})");
+
+            SetSlot(orderSlots[i], up.icon != null ? up.icon : spCmdBuild, hk, done ? "OK" : $"{up.cost}",
+                    can, done, tipR, () => b.Research(up));
         }
 
         if (b.QueueCount > 0)
@@ -955,7 +975,7 @@ public class NecronHUD : MonoBehaviour
         }
 
         float ratio = Mathf.Clamp01(curHp / maxHp);
-        portraitBadgeText.text = $"Отряд {squad.Count} / {d.maxSquadSize}";
+        portraitBadgeText.text = $"Отряд {squad.Count} / {squad.MaxSquadSize}";
 
         string ownerName = BattleManager.Instance != null ? BattleManager.Instance.GetPlayerName(squad.PlayerId) : $"P{squad.PlayerId + 1}";
         titleText.color = isEnemy ? new Color(1f, 0.72f, 0.68f, 1f) : ColParchment;
@@ -969,7 +989,7 @@ public class NecronHUD : MonoBehaviour
         hpText.text = $"ХП отряда: {curHp:0} / {maxHp:0}";
 
         string stats = $"Броня: {d.armorType}   ·   Скорость: {d.moveSpeed:0.0}";
-        if (d.weapon.CanShoot) stats += $"\nОружие: урон {d.weapon.damage:0}   ·   дальность {d.weapon.range:0}";
+        if (d.weapon.CanShoot) stats += $"\nОружие: урон {d.weapon.damage * squad.Bonuses.RangedMul:0}   ·   дальность {squad.WeaponRange:0}";
         statsText.text = stats;
 
         if (isEnemy)
@@ -977,7 +997,7 @@ public class NecronHUD : MonoBehaviour
             progressRoot.SetActive(false); HideQueueWidget();
             focusTagRoot.SetActive(false);
             rightBayStatusText.color = ColCrimson;
-            rightBayStatusText.text = $"ВРАГ\n{ownerName}\n{squad.Count} / {d.maxSquadSize}";
+            rightBayStatusText.text = $"ВРАГ\n{ownerName}\n{squad.Count} / {squad.MaxSquadSize}";
             return;
         }
 
@@ -999,7 +1019,7 @@ public class NecronHUD : MonoBehaviour
             focusTagRoot.SetActive(false);
             Sprite icon = ResolveUnitIcon(d);
             ShowQueueWidget(icon, squad.ReinforceProgress, squad.ReinforceRemaining, null, squad.ReinforceQueue - 1, icon,
-                            $"Пополнение в очереди: {squad.ReinforceQueue}   ·   бойцов {squad.Count} / {d.maxSquadSize}");
+                            $"Пополнение в очереди: {squad.ReinforceQueue}   ·   бойцов {squad.Count} / {squad.MaxSquadSize}");
         }
         else if (squad.HasFocusTarget)
         {
@@ -1033,7 +1053,7 @@ public class NecronHUD : MonoBehaviour
         {
             if (squad.ReinforceQueue == 0) rightBayStatusText.text = squad.HasFocusTarget
                 ? "ФОКУС\nАКТИВЕН"
-                : $"Бойцов\n{squad.Count} / {d.maxSquadSize}";
+                : $"Бойцов\n{squad.Count} / {squad.MaxSquadSize}";
         }
 
         PlayerController pc = PlayerController.Instance;
@@ -1095,11 +1115,11 @@ public class NecronHUD : MonoBehaviour
                 () => { foreach (Squad s in pc.SelectedSquads) if (s != null) s.ToggleCombatMode(); });
         }
 
-        if (d.CanReinforce)
+        if (squad.CanEverReinforce)
         {
             bool canReinf = squad.CanReinforce(out string rReason);
             string costTxt = d.reinforceCost > 0 ? $"{d.reinforceCost}" : "";
-            string tip = $"Пополнить отряд [R] — Добавить бойца ({squad.Count}/{d.maxSquadSize}), цена: {d.reinforceCost} эн." +
+            string tip = $"Пополнить отряд [R] — Добавить бойца ({squad.Count}/{squad.MaxSquadSize}), цена: {d.reinforceCost} эн." +
                          (canReinf ? "" : $" ({rReason})");
             SetSlot(orderSlots[3], spCmdReinforce, "R", costTxt, canReinf, false, tip, () => squad.RequestReinforce());
         }
@@ -1431,7 +1451,7 @@ public class NecronHUD : MonoBehaviour
 
     // Показать виджет очереди. queuedCount — сколько ждёт после текущего.
     private void ShowQueueWidget(Sprite current, float progress, float remaining,
-                                 IReadOnlyList<UnitData> queuedUnits, int queuedCount, Sprite queuedSprite, string centerText)
+                                 IReadOnlyList<Sprite> queuedIcons, int queuedCount, Sprite queuedSprite, string centerText)
     {
         if (queueRoot == null) return;
 
@@ -1449,8 +1469,8 @@ public class NecronHUD : MonoBehaviour
             bool has = i < queuedCount;
             queueSmallIcons[i].transform.parent.gameObject.SetActive(has);
             if (!has) continue;
-            queueSmallIcons[i].sprite = queuedUnits != null && i + 1 < queuedUnits.Count
-                ? ResolveUnitIcon(queuedUnits[i + 1])
+            queueSmallIcons[i].sprite = queuedIcons != null && i < queuedIcons.Count
+                ? queuedIcons[i]
                 : queuedSprite;
         }
 
@@ -1466,14 +1486,25 @@ public class NecronHUD : MonoBehaviour
 
     private void ShowQueue(Building b)
     {
-        if (b.Current == null)
+        if (b.CurrentItem == null)
         {
             HideQueueWidget();
             return;
         }
 
-        ShowQueueWidget(ResolveUnitIcon(b.Current), b.ProductionProgress, b.RemainingTime,
-                        b.Queue, b.QueueCount - 1, null, $"В очереди: {b.QueueCount} / {b.Data.maxQueue}");
+        var icons = new List<Sprite>();
+        for (int i = 1; i < b.QueueCount; i++) icons.Add(ResolveItemIcon(b.Queue[i]));
+
+        string what = b.CurrentItem.upgrade != null ? $"Исследование: {b.CurrentItem.Name}   ·   " : "";
+        ShowQueueWidget(ResolveItemIcon(b.CurrentItem), b.ProductionProgress, b.RemainingTime,
+                        icons, b.QueueCount - 1, null, $"{what}В очереди: {b.QueueCount} / {b.Data.maxQueue}");
+    }
+
+    private Sprite ResolveItemIcon(Building.QueueItem item)
+    {
+        if (item == null) return null;
+        if (item.unit != null) return ResolveUnitIcon(item.unit);
+        return item.upgrade != null && item.upgrade.icon != null ? item.upgrade.icon : spCmdBuild;
     }
 
     private Sprite ResolveUnitIcon(UnitData d)

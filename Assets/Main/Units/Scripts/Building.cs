@@ -6,7 +6,18 @@ public class Building : MonoBehaviour
 {
     public static readonly List<Building> All = new();
 
-    private readonly List<UnitData> queue = new();
+    // Элемент очереди здания: юнит или исследование.
+    public class QueueItem
+    {
+        public UnitData unit;
+        public UpgradeData upgrade;
+
+        public string Name => unit != null ? unit.unitName : upgrade != null ? upgrade.upgradeName : "?";
+        public int Cost => unit != null ? unit.cost : upgrade != null ? upgrade.cost : 0;
+        public float Duration => unit != null ? unit.buildTime : upgrade != null ? upgrade.ResearchDuration : 1f;
+    }
+
+    private readonly List<QueueItem> queue = new();
     private float timer;
     private int spawnIndex;
     private float weaponCooldown;
@@ -27,10 +38,12 @@ public class Building : MonoBehaviour
     public Health Health { get; private set; }
 
     public int QueueCount => queue.Count;
-    public IReadOnlyList<UnitData> Queue => queue;
-    public UnitData Current => queue.Count > 0 ? queue[0] : null;
-    public float RemainingTime => Current != null ? Mathf.Max(0f, Current.buildTime - timer) : 0f;
-    public float ProductionProgress => Current != null && Current.buildTime > 0f ? Mathf.Clamp01(timer / Current.buildTime) : 0f;
+    public IReadOnlyList<QueueItem> Queue => queue;
+    public QueueItem CurrentItem => queue.Count > 0 ? queue[0] : null;
+    // Текущий юнит в производстве (null, если сейчас идёт исследование или очередь пуста).
+    public UnitData Current => CurrentItem?.unit;
+    public float RemainingTime => CurrentItem != null ? Mathf.Max(0f, CurrentItem.Duration - timer) : 0f;
+    public float ProductionProgress => CurrentItem != null && CurrentItem.Duration > 0f ? Mathf.Clamp01(timer / CurrentItem.Duration) : 0f;
 
     // constructed = false — поставить недострой (строят скарабы), true — сразу готовое здание (старт боя).
     public static Building Spawn(BuildingData data, int playerId, Vector3 position, Quaternion rotation, bool constructed = true)
@@ -305,6 +318,8 @@ public class Building : MonoBehaviour
         }
     }
 
+    // ---------- очередь: юниты и исследования ----------
+
     public bool CanOrder(UnitData unit, out string reason)
     {
         if (unit == null || unit.memberPrefab == null)
@@ -313,6 +328,64 @@ public class Building : MonoBehaviour
             return false;
         }
 
+        if (!CanQueue(out reason)) return false;
+
+        BattleManager bm = BattleManager.Instance;
+        if (bm == null || !bm.MeetsRequirements(PlayerId, unit.requiredTier, unit.requiredBuildings, null, out reason))
+        {
+            return false;
+        }
+
+        if (!bm.CanAfford(PlayerId, unit.cost))
+        {
+            reason = $"не хватает энергии (нужно {unit.cost})";
+            return false;
+        }
+
+        reason = "";
+        return true;
+    }
+
+    public bool CanResearch(UpgradeData up, out string reason)
+    {
+        BattleManager bm = BattleManager.Instance;
+        if (up == null || bm == null)
+        {
+            reason = "нет данных";
+            return false;
+        }
+
+        if (bm.HasUpgrade(PlayerId, up))
+        {
+            reason = "уже исследовано";
+            return false;
+        }
+
+        if (IsResearchQueuedAnywhere(PlayerId, up))
+        {
+            reason = "уже исследуется";
+            return false;
+        }
+
+        if (!CanQueue(out reason)) return false;
+
+        if (!bm.MeetsRequirements(PlayerId, up.requiredTier, up.requiredBuildings, up.requiredUpgrades, out reason))
+        {
+            return false;
+        }
+
+        if (!bm.CanAfford(PlayerId, up.cost))
+        {
+            reason = $"не хватает энергии (нужно {up.cost})";
+            return false;
+        }
+
+        reason = "";
+        return true;
+    }
+
+    private bool CanQueue(out string reason)
+    {
         if (!IsConstructed)
         {
             reason = "здание ещё строится";
@@ -325,14 +398,19 @@ public class Building : MonoBehaviour
             return false;
         }
 
-        if (BattleManager.Instance == null || !BattleManager.Instance.CanAfford(PlayerId, unit.cost))
-        {
-            reason = $"не хватает энергии (нужно {unit.cost})";
-            return false;
-        }
-
         reason = "";
         return true;
+    }
+
+    // Одно и то же исследование нельзя поставить дважды (даже в разных зданиях игрока).
+    public static bool IsResearchQueuedAnywhere(int playerId, UpgradeData up)
+    {
+        foreach (Building b in All)
+        {
+            if (b == null || b.PlayerId != playerId) continue;
+            foreach (QueueItem q in b.queue) if (q.upgrade == up) return true;
+        }
+        return false;
     }
 
     public bool Order(UnitData unit)
@@ -344,9 +422,27 @@ public class Building : MonoBehaviour
         }
 
         BattleManager.Instance.TrySpend(PlayerId, unit.cost);
-        if (queue.Count == 0) timer = 0f;
-        queue.Add(unit);
+        Enqueue(new QueueItem { unit = unit });
         return true;
+    }
+
+    public bool Research(UpgradeData up)
+    {
+        if (!CanResearch(up, out string reason))
+        {
+            Debug.Log($"Нельзя исследовать {up?.upgradeName}: {reason}.");
+            return false;
+        }
+
+        BattleManager.Instance.TrySpend(PlayerId, up.cost);
+        Enqueue(new QueueItem { upgrade = up });
+        return true;
+    }
+
+    private void Enqueue(QueueItem item)
+    {
+        if (queue.Count == 0) timer = 0f;
+        queue.Add(item);
     }
 
     public bool CancelLastOrder()
@@ -357,20 +453,26 @@ public class Building : MonoBehaviour
         }
 
         int lastIdx = queue.Count - 1;
-        UnitData cancelled = queue[lastIdx];
+        QueueItem cancelled = queue[lastIdx];
         queue.RemoveAt(lastIdx);
 
-        if (queue.Count == 0)
+        // Отменили исследование, которое уже шло — возвращаем Animator в позу до исследования.
+        if (lastIdx == 0)
         {
             timer = 0f;
+            if (researchStarted && animator != null && researchRestState != 0)
+            {
+                animator.Play(researchRestState, 0, researchRestTime);
+            }
+            researchStarted = false;
         }
 
-        if (BattleManager.Instance != null && cancelled != null && cancelled.cost > 0)
+        if (BattleManager.Instance != null && cancelled.Cost > 0)
         {
-            BattleManager.Instance.Refund(PlayerId, cancelled.cost);
+            BattleManager.Instance.Refund(PlayerId, cancelled.Cost);
         }
 
-        Debug.Log($"Отменён заказ: {cancelled?.unitName}.");
+        Debug.Log($"Отменён заказ: {cancelled.Name}.");
         return true;
     }
 
@@ -393,16 +495,113 @@ public class Building : MonoBehaviour
             return;
         }
 
+        QueueItem item = queue[0];
+
+        if (item.upgrade != null)
+        {
+            UpdateResearch(item.upgrade);
+            return;
+        }
+
         timer += Time.deltaTime;
-        if (timer < queue[0].buildTime)
+        if (timer < item.unit.buildTime)
         {
             return;
         }
 
         timer = 0f;
-        UnitData ready = queue[0];
         queue.RemoveAt(0);
-        SpawnSquadNearby(ready);
+        SpawnSquadNearby(item.unit);
+    }
+
+    // ---------- исследование по анимации ----------
+
+    public const string ResearchStatePrefix = "Res_";
+
+    private bool researchStarted;
+    private int[] researchHashes = new int[0];
+    private float[] researchLengths = new float[0];
+    private int researchRestState;
+    private float researchRestTime;
+    private float researchProgress;
+
+    public static string ResearchStateName(UpgradeData up, int i) => $"{ResearchStatePrefix}{up.name}_{i}";
+
+    private void UpdateResearch(UpgradeData up)
+    {
+        if (!researchStarted) StartResearch(up);
+
+        float total = 0f;
+        foreach (float l in researchLengths) total += l;
+
+        if (researchHashes.Length > 0 && total > 0f)
+        {
+            // Время идёт по Animator: цепочка Res_<улучшение>_0 → _1 → … (переходы по Exit Time).
+            AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+            float done = 0f;
+            for (int i = 0; i < researchHashes.Length; i++)
+            {
+                if (info.shortNameHash == researchHashes[i])
+                {
+                    researchProgress = Mathf.Max(researchProgress,
+                        Mathf.Clamp01((done + Mathf.Clamp01(info.normalizedTime) * researchLengths[i]) / total));
+                    if (i == researchHashes.Length - 1 && info.normalizedTime >= 1f) researchProgress = 1f;
+                    break;
+                }
+                done += researchLengths[i];
+            }
+            timer = researchProgress * total;
+        }
+        else
+        {
+            timer += Time.deltaTime;
+            researchProgress = Mathf.Clamp01(timer / Mathf.Max(0.1f, up.ResearchDuration));
+        }
+
+        if (researchProgress < 1f) return;
+
+        queue.RemoveAt(0);
+        researchStarted = false;
+        timer = 0f;
+        BattleManager.Instance?.CompleteUpgrade(PlayerId, up);
+    }
+
+    private void StartResearch(UpgradeData up)
+    {
+        researchStarted = true;
+        researchProgress = 0f;
+        timer = 0f;
+
+        var hashes = new List<int>();
+        var lengths = new List<float>();
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                int h = Animator.StringToHash(ResearchStateName(up, i));
+                if (!animator.HasState(0, h)) break;
+                hashes.Add(h);
+                AnimationClip c = up.researchClips != null && i < up.researchClips.Count ? up.researchClips[i] : null;
+                lengths.Add(c != null ? c.length : 1f);
+            }
+        }
+
+        researchHashes = hashes.ToArray();
+        researchLengths = lengths.ToArray();
+
+        if (researchHashes.Length > 0)
+        {
+            AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+            researchRestState = info.shortNameHash;
+            researchRestTime = info.normalizedTime % 1f;
+            animator.speed = 1f;
+            animator.Play(researchHashes[0], 0, 0f);
+        }
+        else if (up.researchClipNames != null && up.researchClipNames.Count > 0)
+        {
+            Debug.LogWarning($"{Data.buildingName}: в Animator нет состояний исследования «{up.upgradeName}». " +
+                             "Запустите Tools → RTS → Setup Construction Animators. Пока исследование идёт по таймеру.", this);
+        }
     }
 
     public Squad SpawnSquadNearby(UnitData unit)

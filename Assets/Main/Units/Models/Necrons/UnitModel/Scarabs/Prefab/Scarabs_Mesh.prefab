@@ -238,9 +238,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 319396d4ae8447f4b8c5075afb9e2599, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2133997890798078381}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 319396d4ae8447f4b8c5075afb9e2599, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5445667849353727734}
   m_SourcePrefab: {fileID: 100100000, guid: 319396d4ae8447f4b8c5075afb9e2599, type: 3}
 --- !u!1 &2339414385404922678 stripped
 GameObject:
@@ -281,13 +278,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e754475ab92b2034ca5218392f440588, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RTSUnit
-  teamId: 0
-  isBuilder: 1
-  attackRange: 3
-  moveStoppingDistance: 0.1
-  targetRepathThreshold: 1
   selectionIndicator: {fileID: 416784967050273176}
   animator: {fileID: 9069326632056146934}
+  muzzlePoint: {fileID: 0}
+  shotColor: {r: 0.22, g: 1, b: 0.45, a: 1}
+  projectileSpeed: 55
 --- !u!136 &2133997890798078381
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -311,26 +306,6 @@ CapsuleCollider:
   m_Height: 1
   m_Direction: 1
   m_Center: {x: 0, y: 1, z: 0}
---- !u!114 &5445667849353727734
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2339414385404922678}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68f217741088fad49bf3fd5a45a0b958, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingProducer
-  options:
-  - displayName: PlasmaGenerator
-    prefab: {fileID: 4616436580482262626, guid: 681de0aa4450a234a84b04f943bafe87, type: 3}
-    cost: 100
-    buildTime: 20
-    energyIncome: 10
-    footprint: {x: 4, y: 4}
-  buildRange: 2
 --- !u!4 &3115528120980967820 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 319396d4ae8447f4b8c5075afb9e2599, type: 3}

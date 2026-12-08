@@ -98,7 +98,8 @@ public class RTSUnit : MonoBehaviour
     public void Init(Squad squad, UnitData data)
     {
         Squad = squad;
-        agent.speed = data.moveSpeed;
+        UnitBonuses bonus = squad.Bonuses;
+        agent.speed = data.moveSpeed * bonus.SpeedMul;
         agent.stoppingDistance = 0.35f;
 
         Health = GetComponent<Health>();
@@ -107,10 +108,21 @@ public class RTSUnit : MonoBehaviour
             Health = gameObject.AddComponent<Health>();
         }
 
-        Health.Init(squad.PlayerId, data.armorType, data.maxHealth, squad, null);
+        Health.Init(squad.PlayerId, data.armorType, data.maxHealth * bonus.HealthMul, squad, null);
 
         cooldownTimer = Random.Range(0f, data.weapon.cooldown);
         meleeCooldown = Random.Range(0f, data.melee.cooldown);
+    }
+
+    // Новые бонусы улучшений: скорость и максимум ХП (текущее ХП растёт в той же пропорции).
+    public void ApplyBonuses(UnitBonuses old, UnitBonuses now)
+    {
+        if (Squad == null) return;
+        agent.speed = Squad.Data.moveSpeed * now.SpeedMul;
+        if (Health != null && !Mathf.Approximately(old.HealthMul, now.HealthMul))
+        {
+            Health.SetMax(Squad.Data.maxHealth * now.HealthMul);
+        }
     }
 
     public void SetSelected(bool selected)
@@ -215,7 +227,7 @@ public class RTSUnit : MonoBehaviour
         }
 
         SpawnShotFX(target);
-        target.TakeDamage(weapon.DamageAgainst(target.Armor));
+        target.TakeDamage(weapon.DamageAgainst(target.Armor) * Squad.Bonuses.RangedMul);
     }
 
     private void UpdateAnimationFiring()
@@ -250,14 +262,14 @@ public class RTSUnit : MonoBehaviour
 
         Weapon weapon = Squad.Data.weapon;
         Vector3 from = transform.position;
-        if (Vector3.Distance(from, fireTarget.ClosestPoint(from)) > weapon.range)
+        if (Vector3.Distance(from, fireTarget.ClosestPoint(from)) > Squad.WeaponRange)
         {
             return;
         }
 
         lastShotTime = Time.time;
         SpawnShotFX(fireTarget);
-        fireTarget.TakeDamage(weapon.DamageAgainst(fireTarget.Armor));
+        fireTarget.TakeDamage(weapon.DamageAgainst(fireTarget.Armor) * Squad.Bonuses.RangedMul);
     }
 
 
@@ -340,7 +352,7 @@ public class RTSUnit : MonoBehaviour
         }
 
         lastHitTime = Time.time;
-        meleeTarget.TakeDamage(melee.DamageAgainst(meleeTarget.Armor));
+        meleeTarget.TakeDamage(melee.DamageAgainst(meleeTarget.Armor) * Squad.Bonuses.MeleeMul);
     }
 
     private void SpawnShotFX(Health target)

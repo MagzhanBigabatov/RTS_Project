@@ -46,6 +46,8 @@ public class BuildingData : ScriptableObject
     [Header("Производство")]
     [Min(1)] public int maxQueue = 5;
     public List<UnitData> producibleUnits = new();
+    [Tooltip("Исследования в этом здании: выход в Тир и улучшения отрядов.")]
+    public List<UpgradeData> researchableUpgrades = new();
 
     [Header("Скиллы")]
     public List<SkillData> skills = new();

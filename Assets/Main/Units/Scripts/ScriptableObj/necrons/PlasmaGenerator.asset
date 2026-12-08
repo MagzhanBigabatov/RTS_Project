@@ -38,8 +38,9 @@ MonoBehaviour:
   - {fileID: -4605762785043844521, guid: bc03be8b4dfb3494a860705eaddc26f9, type: 3}
   extraBuilderSpeed: 0.5
   footprint: {x: 0, y: 0}
-  energyIncome: 10
+  energyIncome: 50
   energyCoreCapacity: 0
   maxQueue: 5
   producibleUnits: []
+  researchableUpgrades: []
   skills: []

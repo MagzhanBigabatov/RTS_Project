@@ -37,6 +37,12 @@ public class UnitData : ScriptableObject
     [Min(1)] public int maxSquadSize = 1;
     [Min(0.5f)] public float formationSpacing = 1.6f;
 
+    [Header("Требования для заказа")]
+    [Tooltip("Нужный Тир игрока (1 — с начала игры).")]
+    [Min(1)] public int requiredTier = 1;
+    [Tooltip("Здания, которые должны быть построены у игрока (например, SummoningCore).")]
+    public List<BuildingData> requiredBuildings = new();
+
     [Header("Заказ в здании")]
     [Min(0)] public int cost = 0;
     [Min(0.1f)] public float buildTime = 5f;
