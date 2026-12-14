@@ -8,6 +8,9 @@ public class BuildingData : ScriptableObject
     public string buildingName = "Building";
     public BuildingType buildingType = BuildingType.Production;
     public GameObject prefab;
+    [Tooltip("Ключевое здание: пока у игрока стоит хотя бы одно такое (даже недостроенное), он не проиграл. " +
+             "Некроны — Монолит, Космодесант — штаб и казармы.")]
+    public bool keepsPlayerAlive = false;
 
     [Header("UI")]
     public Sprite icon;

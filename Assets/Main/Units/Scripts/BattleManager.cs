@@ -18,7 +18,16 @@ public class BattleManager : MonoBehaviour
         // Тир и исследованные улучшения игрока.
         [System.NonSerialized] public int tier = 1;
         [System.NonSerialized] public System.Collections.Generic.HashSet<UpgradeData> upgrades = new();
+
+        // Поражение: у игрока не осталось ни одного ключевого здания (BuildingData.keepsPlayerAlive).
+        [System.NonSerialized] public bool defeated;
     }
+
+    // Конец игры: id победителя (-1 — ничья). Окно GameOverPanel подписывается на это событие.
+    public static event System.Action<int> GameOver;
+    public bool IsGameOver { get; private set; }
+    public int WinnerId { get; private set; } = -1;
+    public bool IsDefeated(int id) => IsValid(id) && players[id].defeated;
 
     public static BattleManager Instance { get; private set; }
 
@@ -37,6 +46,7 @@ public class BattleManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        Time.timeScale = 1f;
 
         foreach (PlayerSlot p in players)
         {
@@ -44,6 +54,7 @@ public class BattleManager : MonoBehaviour
             p.income = 0;
             p.tier = 1;
             p.upgrades = new System.Collections.Generic.HashSet<UpgradeData>();
+            p.defeated = false;
         }
     }
 
@@ -95,6 +106,45 @@ public class BattleManager : MonoBehaviour
         {
             p.energy += p.income / 60f * Time.deltaTime;
         }
+
+        CheckVictory();
+    }
+
+    // ---------- победа и поражение ----------
+
+    // Игрок проиграл, когда у него не осталось ни одного ключевого здания (Монолит у Некронов,
+    // в будущем казармы у Космодесанта — галочка Keeps Player Alive в BuildingData).
+    // Побеждает последний оставшийся игрок.
+    private void CheckVictory()
+    {
+        if (IsGameOver) return;
+
+        for (int i = 0; i < players.Length; i++)
+        {
+            PlayerSlot p = players[i];
+            if (p.defeated || p.faction == null) continue;
+            if (Building.HasLifeBuilding(i)) continue;
+
+            p.defeated = true;
+            Debug.Log($"{p.playerName}: все ключевые здания уничтожены — поражение.");
+        }
+
+        int alive = 0, last = -1;
+        for (int i = 0; i < players.Length; i++)
+        {
+            if (players[i].faction != null && !players[i].defeated) { alive++; last = i; }
+        }
+
+        if (alive > 1) return;
+
+        IsGameOver = true;
+        WinnerId = last;
+        Debug.Log(last >= 0 ? $"Победа: {players[last].playerName}!" : "Ничья: ключевых зданий не осталось ни у кого.");
+        Time.timeScale = 0f;
+        GameOver?.Invoke(last);
+
+        if (FindFirstObjectByType<GameOverPanel>(FindObjectsInactive.Include) == null)
+            Debug.LogWarning("В сцене нет окна конца игры. Остановите игру, выберите Tools → RTS → Create Game Over Panel и сохраните сцену (Ctrl+S).", this);
     }
 
     public void SetLocalPlayer(int id)

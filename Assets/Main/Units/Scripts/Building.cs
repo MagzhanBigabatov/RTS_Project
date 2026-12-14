@@ -123,6 +123,17 @@ public class Building : MonoBehaviour
         return n;
     }
 
+    // Есть ли у игрока ключевое здание (BuildingData.keepsPlayerAlive), считая недострой.
+    public static bool HasLifeBuilding(int playerId)
+    {
+        foreach (Building b in All)
+        {
+            if (b != null && b.Data != null && b.Data.keepsPlayerAlive && b.PlayerId == playerId &&
+                b.Health != null && !b.Health.IsDead) return true;
+        }
+        return false;
+    }
+
     // Сколько энергоядер разрешено игроку: сумма по его зданиям (каждый Монолит +10).
     public static int EnergyCoreCapacity(int playerId)
     {
