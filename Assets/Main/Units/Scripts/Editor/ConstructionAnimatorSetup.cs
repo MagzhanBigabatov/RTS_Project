@@ -37,17 +37,18 @@ public static class ConstructionAnimatorSetup
             bool changed = false;
 
             // ---- стройка ----
+            // По именам из FBX, а если имён нет — клипы, перетащенные в список constructionClips вручную.
             if (data.constructionClipNames != null && data.constructionClipNames.Count > 0)
             {
                 data.constructionClips = FindClips(allClips, data.constructionClipNames, data.name);
                 EditorUtility.SetDirty(data);
+            }
 
-                if (data.constructionClips.Count > 0)
-                {
-                    BuildChain(sm, Building.BuildStatePrefix, data.constructionClips, "Construction", sm.defaultState, -120f);
-                    Debug.Log($"{data.name}: стройка — {data.constructionClips.Count} клип(а), {data.ConstructionDuration:0} с.", controller);
-                    changed = true;
-                }
+            if (data.constructionClips != null && data.constructionClips.Count > 0)
+            {
+                BuildChain(sm, Building.BuildStatePrefix, data.constructionClips, "Construction", sm.defaultState, -120f);
+                Debug.Log($"{data.name}: стройка — {data.constructionClips.Count} клип(а), {data.ConstructionDuration:0} с.", controller);
+                changed = true;
             }
 
             // ---- исследования ----

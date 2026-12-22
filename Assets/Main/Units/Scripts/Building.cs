@@ -13,7 +13,7 @@ public class Building : MonoBehaviour
         public UpgradeData upgrade;
 
         public string Name => unit != null ? unit.unitName : upgrade != null ? upgrade.upgradeName : "?";
-        public int Cost => unit != null ? unit.cost : upgrade != null ? upgrade.cost : 0;
+        public ResourceCost Price => unit != null ? unit.Price : upgrade != null ? upgrade.Price : default;
         public float Duration => unit != null ? unit.buildTime : upgrade != null ? upgrade.ResearchDuration : 1f;
     }
 
@@ -30,7 +30,10 @@ public class Building : MonoBehaviour
 
     public bool IsConstructed { get; private set; } = true;
     public float ConstructionProgress => constructionProgress;
-    public float ConstructionRemaining => (1f - constructionProgress) * (Data != null ? Data.ConstructionDuration : 0f);
+    public float ConstructionRemaining => (1f - constructionProgress) * (Data != null ? Data.ConstructionDuration : 0f) / WorkSpeed;
+
+    // Ускорение от Listening Post Некронов (1 — обычная скорость).
+    private float WorkSpeed => BattleManager.WorkSpeed(PlayerId);
     public event System.Action<Building> Constructed;
 
     public BuildingData Data { get; private set; }
@@ -42,7 +45,7 @@ public class Building : MonoBehaviour
     public QueueItem CurrentItem => queue.Count > 0 ? queue[0] : null;
     // Текущий юнит в производстве (null, если сейчас идёт исследование или очередь пуста).
     public UnitData Current => CurrentItem?.unit;
-    public float RemainingTime => CurrentItem != null ? Mathf.Max(0f, CurrentItem.Duration - timer) : 0f;
+    public float RemainingTime => CurrentItem != null ? Mathf.Max(0f, CurrentItem.Duration - timer) / WorkSpeed : 0f;
     public float ProductionProgress => CurrentItem != null && CurrentItem.Duration > 0f ? Mathf.Clamp01(timer / CurrentItem.Duration) : 0f;
 
     // constructed = false — поставить недострой (строят скарабы), true — сразу готовое здание (старт боя).
@@ -173,16 +176,16 @@ public class Building : MonoBehaviour
             return;
         }
 
-        // Недострой: 10% ХП, без дохода и производства. Стройку играет Animator (состояния Build_0, Build_1, …),
+        // Недострой: 10% ХП (или startProgress, если он больше: Listening Post — 30%), без дохода и производства. Стройку играет Animator (состояния Build_0, Build_1, …),
         // скорость Animator задаёт число строителей рядом (0 — стоит на месте).
         IsConstructed = false;
-        constructionProgress = 0f;
-        Health.SetCurrent(data.maxHealth * 0.1f);
+        constructionProgress = data.startProgress;
+        Health.SetCurrent(data.maxHealth * StartHealthShare);
 
         CacheBuildStates();
         if (useAnimatorConstruction)
         {
-            animator.Play(buildStateHashes[0], 0, 0f);
+            PlayBuildAt(data.startProgress);
             animator.speed = 0f;
         }
         else
@@ -199,6 +202,25 @@ public class Building : MonoBehaviour
     private int[] buildStateHashes = new int[0];
     private float[] buildStateLengths = new float[0];
     private bool useAnimatorConstruction;
+
+    private float StartHealthShare => Mathf.Max(0.1f, Data.startProgress);
+
+    // Поставить анимацию стройки на нужный прогресс (0..1 от общей длины клипов).
+    private void PlayBuildAt(float progress)
+    {
+        float total = 0f;
+        foreach (float l in buildStateLengths) total += l;
+
+        float time = progress * total;
+        int i = 0;
+        while (i < buildStateLengths.Length - 1 && time >= buildStateLengths[i])
+        {
+            time -= buildStateLengths[i];
+            i++;
+        }
+
+        animator.Play(buildStateHashes[i], 0, Mathf.Clamp01(time / Mathf.Max(0.01f, buildStateLengths[i])));
+    }
 
     // Ищем в Animator состояния Build_0, Build_1, … (их создаёт Tools → RTS → Setup Construction Animators).
     private void CacheBuildStates()
@@ -237,12 +259,12 @@ public class Building : MonoBehaviour
         buildersThisFrame = 0;
 
         // 0 строителей — стоим. 1 — 100%, каждый следующий + extraBuilderSpeed.
-        float speed = builders == 0 ? 0f : 1f + Data.extraBuilderSpeed * (builders - 1);
+        float speed = builders == 0 ? 0f : (1f + Data.extraBuilderSpeed * (builders - 1)) * WorkSpeed;
         float before = constructionProgress;
 
         if (useAnimatorConstruction)
         {
-            animator.speed = speed;
+            animator.speed = speed * Data.ConstructionClipSpeed;
             constructionProgress = Mathf.Max(constructionProgress, ReadAnimatorProgress(out bool finished));
             if (finished) constructionProgress = 1f;
         }
@@ -251,9 +273,13 @@ public class Building : MonoBehaviour
             constructionProgress = Mathf.Min(1f, constructionProgress + Time.deltaTime * speed / Mathf.Max(0.1f, Data.ConstructionDuration));
         }
 
-        // ХП растёт вместе с прогрессом: от 10% до 100%.
+        // ХП растёт вместе с прогрессом: от стартовых 10% (или startProgress) до 100%.
         float delta = constructionProgress - before;
-        if (delta > 0f) Health.SetCurrent(Health.Current + Data.maxHealth * 0.9f * delta);
+        if (delta > 0f)
+        {
+            float share = (1f - StartHealthShare) / Mathf.Max(0.01f, 1f - Data.startProgress);
+            Health.SetCurrent(Health.Current + Data.maxHealth * share * delta);
+        }
 
         if (constructionProgress >= 1f)
         {
@@ -311,7 +337,7 @@ public class Building : MonoBehaviour
         if (log)
         {
             RTSAudioManager.PlayBuildComplete(transform.position);
-            Debug.Log($"{Data.buildingName} построен! Доход +{Data.energyIncome}/мин.");
+            Debug.Log($"{Data.buildingName} построен!");
         }
 
         Constructed?.Invoke(this);
@@ -347,11 +373,7 @@ public class Building : MonoBehaviour
             return false;
         }
 
-        if (!bm.CanAfford(PlayerId, unit.cost))
-        {
-            reason = $"не хватает энергии (нужно {unit.cost})";
-            return false;
-        }
+        if (!bm.CanAfford(PlayerId, unit.Price, out reason)) return false;
 
         reason = "";
         return true;
@@ -385,11 +407,7 @@ public class Building : MonoBehaviour
             return false;
         }
 
-        if (!bm.CanAfford(PlayerId, up.cost))
-        {
-            reason = $"не хватает энергии (нужно {up.cost})";
-            return false;
-        }
+        if (!bm.CanAfford(PlayerId, up.Price, out reason)) return false;
 
         reason = "";
         return true;
@@ -432,7 +450,7 @@ public class Building : MonoBehaviour
             return false;
         }
 
-        BattleManager.Instance.TrySpend(PlayerId, unit.cost);
+        BattleManager.Instance.TrySpend(PlayerId, unit.Price);
         Enqueue(new QueueItem { unit = unit });
         return true;
     }
@@ -445,7 +463,7 @@ public class Building : MonoBehaviour
             return false;
         }
 
-        BattleManager.Instance.TrySpend(PlayerId, up.cost);
+        BattleManager.Instance.TrySpend(PlayerId, up.Price);
         Enqueue(new QueueItem { upgrade = up });
         return true;
     }
@@ -473,14 +491,15 @@ public class Building : MonoBehaviour
             timer = 0f;
             if (researchStarted && animator != null && researchRestState != 0)
             {
+                animator.speed = 1f;
                 animator.Play(researchRestState, 0, researchRestTime);
             }
             researchStarted = false;
         }
 
-        if (BattleManager.Instance != null && cancelled.Cost > 0)
+        if (BattleManager.Instance != null)
         {
-            BattleManager.Instance.Refund(PlayerId, cancelled.Cost);
+            BattleManager.Instance.Refund(PlayerId, cancelled.Price);
         }
 
         Debug.Log($"Отменён заказ: {cancelled.Name}.");
@@ -514,7 +533,7 @@ public class Building : MonoBehaviour
             return;
         }
 
-        timer += Time.deltaTime;
+        timer += Time.deltaTime * WorkSpeed;
         if (timer < item.unit.buildTime)
         {
             return;
@@ -522,7 +541,10 @@ public class Building : MonoBehaviour
 
         timer = 0f;
         queue.RemoveAt(0);
-        SpawnSquadNearby(item.unit);
+
+        // Flayed Ones не выходят из здания: ждут, пока игрок выберет точку на карте.
+        if (item.unit.deployAnywhere && BattleManager.Instance != null) BattleManager.Instance.AddReadySquad(PlayerId, item.unit);
+        else SpawnSquadNearby(item.unit);
     }
 
     // ---------- исследование по анимации ----------
@@ -547,6 +569,8 @@ public class Building : MonoBehaviour
 
         if (researchHashes.Length > 0 && total > 0f)
         {
+            animator.speed = WorkSpeed;
+
             // Время идёт по Animator: цепочка Res_<улучшение>_0 → _1 → … (переходы по Exit Time).
             AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
             float done = 0f;
@@ -565,7 +589,7 @@ public class Building : MonoBehaviour
         }
         else
         {
-            timer += Time.deltaTime;
+            timer += Time.deltaTime * WorkSpeed;
             researchProgress = Mathf.Clamp01(timer / Mathf.Max(0.1f, up.ResearchDuration));
         }
 
@@ -573,6 +597,7 @@ public class Building : MonoBehaviour
 
         queue.RemoveAt(0);
         researchStarted = false;
+        if (animator != null) animator.speed = 1f;
         timer = 0f;
         BattleManager.Instance?.CompleteUpgrade(PlayerId, up);
     }

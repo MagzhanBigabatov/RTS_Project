@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d0c0de5c0a4e1b9f00000000000004, type: 3}
+  m_Name: SolarPulse
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  skillName: Solar Pulse
+  description: "\u0412\u0440\u0430\u0433\u0438 \u0432 \u043A\u0440\u0443\u0433\u0435
+    \u0431\u0440\u043E\u0441\u0430\u044E\u0442 \u043F\u0440\u0438\u043A\u0430\u0437\u044B
+    \u0438 \u043D\u0435 \u043C\u043E\u0433\u0443\u0442 \u0441\u0442\u0440\u0435\u043B\u044F\u0442\u044C,
+    \u0442\u043E\u043B\u044C\u043A\u043E \u0431\u043B\u0438\u0436\u043D\u0438\u0439
+    \u0431\u043E\u0439."
+  type: 2
+  icon: {fileID: 21300000, guid: 5b0759e4fd9fea54993908b6f00ee1f6, type: 3}
+  hotkey: 34
+  cooldown: 90
+  energyCost: 0
+  rangeBySight: 1
+  jumpHeight: 5
+  flightSpeed: 14
+  flightDamageReduction: 50
+  effectDuration: 30
+  castTime: 1.5
+  castLength: 3.3611114
+  effectBone: marker_gun_muzzle_ctr_out
+  effectPrefab: {fileID: 6471077360735569874, guid: e90003a04cd62814ea2bd8b8ae43718f, type: 3}

@@ -57,7 +57,14 @@ public class PlacementGhost : MonoBehaviour
             return;
         }
 
-        bool ok = SquadBuilder.CanPlace(data, point, out _) &&
+        // Шаблон Listening Post «прилипает» к стратегической точке под курсором.
+        if (data.RequiresStrategicPoint)
+        {
+            StrategicPoint sp = StrategicPoint.FindAt(point);
+            if (sp != null) point = sp.transform.position;
+        }
+
+        bool ok = SquadBuilder.CanPlace(data, point, pc.PlayerId, out _) &&
                   SquadBuilder.CanAffordAndLimit(data, pc.PlayerId, out _);
 
         // Куб нового здания: Footprint × высота модели, по центру модели.

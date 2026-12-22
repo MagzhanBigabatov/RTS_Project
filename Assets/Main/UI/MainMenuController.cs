@@ -94,15 +94,9 @@ public class MainMenuController : MonoBehaviour
     private static readonly Color ColInsetDark = new Color(0.045f, 0.055f, 0.050f, 0.92f);
     private static readonly Color ColInsetMid = new Color(0.085f, 0.095f, 0.088f, 0.95f);
 
-    private readonly RaceEntry[] availableRaces =
-    {
-        new RaceEntry
-        {
-            name = "Некроны",
-            tagline = "Древние легионы гробниц · Монолит и Гаусс-оружие",
-            accent = new Color(0.24f, 0.84f, 0.44f, 1f),
-        },
-    };
+    // Расы берутся из Resources/GameContent (список FactionData).
+    private RaceEntry[] availableRaces;
+    private TMP_Text onlineRaceLabel;
 
     private MapEntry[] availableMaps;
     private ServerEntry[] stubServers;
@@ -111,7 +105,7 @@ public class MainMenuController : MonoBehaviour
     {
         public string name;
         public string tagline;
-        public Color accent;
+        public FactionData faction;
     }
 
     private class MapEntry
@@ -207,8 +201,31 @@ public class MainMenuController : MonoBehaviour
         if (spGothicBtn == null) spGothicBtn = spBtnNormal;
     }
 
+    private void InitRaces()
+    {
+        var races = new List<RaceEntry>();
+        if (GameContent.Instance != null)
+        {
+            foreach (FactionData f in GameContent.Instance.factions)
+            {
+                if (f != null) races.Add(new RaceEntry { name = f.DisplayName, tagline = f.tagline, faction = f });
+            }
+        }
+
+        if (races.Count == 0)
+        {
+            Debug.LogWarning("Resources/GameContent: список рас пуст — в бою будут расы из BattleManager.");
+            races.Add(new RaceEntry { name = "Некроны", tagline = "" });
+        }
+
+        availableRaces = races.ToArray();
+        player2RaceIndex = availableRaces.Length > 1 ? 1 : 0;
+    }
+
     private void InitCatalogData()
     {
+        InitRaces();
+
         availableMaps = new[]
         {
             new MapEntry
@@ -1285,6 +1302,11 @@ public class MainMenuController : MonoBehaviour
         CreateGothicActionButton(bottomBar, "←  НАЗАД", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(244f, 0f), new Vector2(210f, 52f), false, () => ShowRootScreen(rootMain));
         CreateGothicActionButton(bottomBar, "СОЗДАТЬ ИГРУ", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-336f, 0f), new Vector2(260f, 52f), false, OnOnlineCreateClicked);
 
+        // Своя раса для сетевой игры (та же, что у Player 1 в одиночной).
+        Button raceButton = CreateGothicActionButton(bottomBar, "РАСА", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(470f, 0f), new Vector2(380f, 52f), false, () => CycleRace(0));
+        onlineRaceLabel = raceButton.GetComponentInChildren<TMP_Text>();
+        onlineRaceLabel.text = $"РАСА: {availableRaces[player1RaceIndex].name.ToUpperInvariant()}";
+
         onlineJoinButton = CreateGothicActionButton(bottomBar, "ПОДКЛЮЧИТЬСЯ К ИГРЕ", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(302f, 52f), true, OnOnlineJoinClicked);
         onlineJoinBg = onlineJoinButton.GetComponent<Image>();
         onlineJoinLabel = onlineJoinButton.GetComponentInChildren<TMP_Text>();
@@ -1542,10 +1564,13 @@ public class MainMenuController : MonoBehaviour
         if (spMapDescText != null) spMapDescText.text = $"{map.description}\n\n<color=#D6B35C>{map.details}</color>";
 
         if (spPlayer1RaceText != null) spPlayer1RaceText.text = $"Раса: {r1.name}";
+        if (onlineRaceLabel != null) onlineRaceLabel.text = $"РАСА: {r1.name.ToUpperInvariant()}";
         if (spPlayer2RaceText != null) spPlayer2RaceText.text = $"Раса: {r2.name}";
         if (spRaceStatusText != null)
         {
-            spRaceStatusText.text = $"Состав боя: <color=#3ED66E>Player 1 ({r1.name})</color>  против  <color=#DC4838>Player 2 ({r2.name})</color>  ·  Доступных рас: {availableRaces.Length}";
+            spRaceStatusText.text = availableRaces.Length > 1
+                ? $"<color=#3ED66E>{r1.name}</color>: {r1.tagline}"
+                : $"Состав боя: <color=#3ED66E>Player 1 ({r1.name})</color>  против  <color=#DC4838>Player 2 ({r2.name})</color>  ·  Доступных рас: {availableRaces.Length}";
         }
     }
 
@@ -1793,6 +1818,7 @@ public class MainMenuController : MonoBehaviour
     {
         if (isLoading) return;
         isLoading = true;
+        GameSetup.SetFactions(availableRaces[player1RaceIndex].faction, availableRaces[player2RaceIndex].faction);
         StartCoroutine(LoadBattleSceneRoutine());
     }
 

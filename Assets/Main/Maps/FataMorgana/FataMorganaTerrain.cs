@@ -463,9 +463,29 @@ public class FataMorganaTerrain : MonoBehaviour
         Material critGlow = MakeEmissiveMat("CritGlow_Mat", new Color(0.22f, 0.92f, 1f, 1f), 1.5f);
         Material relicGlow = MakeEmissiveMat("RelicGlow_Mat", new Color(0.20f, 1f, 0.48f, 1f), 1.8f);
 
-        SpawnShrineGroup(root.transform, "StrategicPoint", Data.strategicPoints, plinthMat, spGlow, 2.2f, 3.2f, false);
+        SpawnStrategicPoints(root.transform, plinthMat, spGlow);
         SpawnShrineGroup(root.transform, "CriticalLocation", Data.criticalLocations, plinthMat, critGlow, 2.8f, 4.4f, true);
         SpawnShrineGroup(root.transform, "Relic", Data.relics, plinthMat, relicGlow, 3.0f, 5.0f, true);
+    }
+
+    // Стратегические точки — префаб из Resources/GameContent (модель, Animator, захват).
+    private void SpawnStrategicPoints(Transform parent, Material plinthMat, Material glowMat)
+    {
+        GameObject prefab = GameContent.Instance != null ? GameContent.Instance.strategicPointPrefab : null;
+        if (prefab == null)
+        {
+            Debug.LogWarning("Resources/GameContent: не задан префаб стратегической точки — ставлю временные маркеры без захвата.");
+            SpawnShrineGroup(parent, "StrategicPoint", Data.strategicPoints, plinthMat, glowMat, 2.2f, 3.2f, false);
+            return;
+        }
+
+        if (Data.strategicPoints == null) return;
+
+        for (int i = 0; i < Data.strategicPoints.Length; i++)
+        {
+            GameObject go = Instantiate(prefab, Data.strategicPoints[i].ToVector3(), Quaternion.identity, parent);
+            go.name = $"StrategicPoint_{i + 1}";
+        }
     }
 
     private static void SpawnShrineGroup(

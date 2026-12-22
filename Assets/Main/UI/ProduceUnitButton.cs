@@ -25,7 +25,7 @@ public class ProduceUnitButton : MonoBehaviour
 
         if (label != null && unit != null)
         {
-            label.text = $"{unit.unitName}\n{unit.cost} эн. · {unit.buildTime:0} с";
+            label.text = $"{unit.unitName}\n{unit.Price} · {unit.buildTime:0} с";
         }
     }
 

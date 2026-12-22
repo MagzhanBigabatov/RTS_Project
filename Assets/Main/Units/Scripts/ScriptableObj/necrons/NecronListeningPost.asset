@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d0c0de5c0a4e1b9f00000000000002, type: 3}
+  m_Name: NecronListeningPost
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingData
+  buildingName: Necron Listening Post
+  buildingType: 0
+  prefab: {fileID: 3808612654035196642, guid: 863975fd6f94e0e4c8b661fc427e740f, type: 3}
+  keepsPlayerAlive: 0
+  icon: {fileID: 21300000, guid: 3e59ad03669e4734da6d6dbdac95b074, type: 3}
+  description: "\u0421\u0442\u0430\u0432\u0438\u0442\u0441\u044F \u043D\u0430 \u0437\u0430\u0445\u0432\u0430\u0447\u0435\u043D\u043D\u0443\u044E
+    \u0442\u043E\u0447\u043A\u0443. \u0423\u0441\u043A\u043E\u0440\u044F\u0435\u0442
+    \u043D\u0430\u0439\u043C, \u0441\u0442\u0440\u043E\u0439\u043A\u0443 \u0438 \u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u043D\u0438\u044F."
+  maxHealth: 1500
+  armorType: 6
+  weapon:
+    damage: 0
+    range: 15
+    cooldown: 1.5
+    penetration: []
+  cost: 100
+  requisitionCost: 0
+  costIncreasePerOwned: 0
+  requisitionIncreasePerOwned: 0
+  buildTime: 25
+  stretchToBuildTime: 1
+  startProgress: 0.3
+  constructionClipNames: []
+  constructionClips:
+  - {fileID: 7400000, guid: 13162e827c165cc43a5d60295cb38eba, type: 2}
+  extraBuilderSpeed: 0.5
+  footprint: {x: 4, y: 4}
+  energyIncome: 0
+  requisitionIncome: 0
+  timeReductionPercent: 15
+  energyCoreCapacity: 0
+  maxQueue: 5
+  producibleUnits: []
+  researchableUpgrades: []
+  skills: []

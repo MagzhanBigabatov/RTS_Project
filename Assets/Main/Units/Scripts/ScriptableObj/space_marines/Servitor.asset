@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d0c0de5c0a4e1b9f00000000000001, type: 3}
+  m_Name: Servitor
+  m_EditorClassIdentifier: Assembly-CSharp::UnitData
+  unitName: Servitor
+  unitType: 0
+  armorType: 0
+  icon: {fileID: 21300000, guid: 60f7e4bb489aeb34aa758626a129b653, type: 3}
+  description: "\u0421\u0442\u0440\u043E\u0438\u0442\u0435\u043B\u044C. \u041D\u0435
+    \u0437\u0430\u0445\u0432\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0442\u043E\u0447\u043A\u0438."
+  memberPrefab: {fileID: 1571817639451177652, guid: 9e3bdb3c97ec93349b06382123a9bc8c, type: 3}
+  maxHealth: 250
+  moveSpeed: 4
+  weapon:
+    damage: 0
+    range: 0
+    cooldown: 1.5
+    penetration: []
+  melee:
+    damage: 0
+    range: 2.5
+    cooldown: 1.5
+    penetration: []
+  fireByAnimation: 0
+  defaultCombatMode: 0
+  startSquadSize: 1
+  maxSquadSize: 1
+  formationSpacing: 1.6
+  requiredTier: 1
+  requiredBuildings: []
+  cost: 0
+  requisitionCost: 50
+  buildTime: 10
+  reinforceCost: 0
+  reinforceRequisition: 0
+  reinforceTime: 5
+  canCapturePoints: 0
+  buildableBuildings:
+  - {fileID: 11400000, guid: 5e069be2f495ce847806d061d572a43a, type: 2}
+  - {fileID: 11400000, guid: f257d536d55551f4aa7935c6ed89efbe, type: 2}
+  - {fileID: 11400000, guid: ee8ab802c8d8e924483fc73c470737ea, type: 2}
+  - {fileID: 11400000, guid: 37d3413441133874687594919a7e6eb0, type: 2}
+  skills: []

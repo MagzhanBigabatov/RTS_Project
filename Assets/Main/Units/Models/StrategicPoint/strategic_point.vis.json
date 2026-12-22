@@ -1,0 +1,992 @@
+{
+ "clips": [
+  {
+   "name": "captured_idle",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "captured_raise",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flag_idle",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "necron_idle",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "necron_raise",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "uncaptured_close",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "uncaptured_idle",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "uncaptured_open",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_console_arm",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_doora",
+     "frames": [
+      0,
+      18
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_doorb",
+     "frames": [
+      0,
+      22
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_ground_plane",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_marine_sergeant_banner_rod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_east",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_north",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_south",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_necron_flag_west",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stratetgic_point_centerpost",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  }
+ ]
+}

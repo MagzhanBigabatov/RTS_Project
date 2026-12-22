@@ -46,7 +46,7 @@ public class Squad : MonoBehaviour
     public bool HasFocusTarget => FocusTarget != null;
 
     public int ReinforceQueue => reinforceQueue;
-    public float ReinforceRemaining => reinforceQueue > 0 ? Mathf.Max(0f, Data.reinforceTime - reinforceTimer) : 0f;
+    public float ReinforceRemaining => reinforceQueue > 0 ? Mathf.Max(0f, Data.reinforceTime - reinforceTimer) / BattleManager.WorkSpeed(PlayerId) : 0f;
     public float ReinforceProgress => reinforceQueue > 0 && Data.reinforceTime > 0f
         ? Mathf.Clamp01(reinforceTimer / Data.reinforceTime)
         : 0f;
@@ -95,6 +95,32 @@ public class Squad : MonoBehaviour
         return squad;
     }
 
+    // Призыв в точку карты: отряд появляется и пробуждается.
+    public static Squad Deploy(UnitData data, int playerId, Vector3 position, Quaternion rotation)
+    {
+        Squad squad = Spawn(data, playerId, position, rotation);
+        if (squad == null) return null;
+
+        foreach (RTSUnit m in squad.members) m.WakeUp(data.wakeUpTime);
+        return squad;
+    }
+
+    // Пробуждается: неуязвим и не слушается приказов.
+    public bool IsWaking => WakeRemaining > 0f;
+
+    public float WakeRemaining
+    {
+        get
+        {
+            float max = 0f;
+            foreach (RTSUnit m in members) if (m != null) max = Mathf.Max(max, m.WakeRemaining);
+            return max;
+        }
+    }
+
+    // Умеет стрелять или бить.
+    public bool CanFight => Data.weapon.CanShoot || HasMelee;
+
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
 
@@ -139,8 +165,13 @@ public class Squad : MonoBehaviour
 
     public void Move(Vector3 point)
     {
+        if (IsWaking) return;
+        OnNewOrder();
+
         // Любой новый приказ отменяет приказ строить (OrderBuild ставит его заново после Move).
         if (Builder != null) Builder.CancelBuildOrder();
+        captureTarget = null;
+        pendingJump = null;
         focusTarget = null;
         targetSquad = null;
         targetBuilding = null;
@@ -153,15 +184,26 @@ public class Squad : MonoBehaviour
         lastMovePoint = point;
         lastMoveForward = forward.normalized;
 
+        WalkToFormation();
+    }
+
+    // Каждый боец идёт на своё место в строю в точке последнего приказа.
+    private void WalkToFormation()
+    {
         for (int i = 0; i < members.Count; i++)
         {
-            members[i].MoveTo(FormationSlot(point, forward.normalized, i, members.Count, Data.formationSpacing));
+            members[i].MoveTo(FormationSlot(lastMovePoint, lastMoveForward, i, members.Count, Data.formationSpacing));
         }
     }
 
     public void Stop()
     {
+        if (IsWaking) return;
+        OnNewOrder();
+
         if (Builder != null) Builder.CancelBuildOrder();
+        captureTarget = null;
+        pendingJump = null;
         focusTarget = null;
         targetSquad = null;
         targetBuilding = null;
@@ -175,17 +217,20 @@ public class Squad : MonoBehaviour
 
     public void Attack(Health target)
     {
-        if (target == null || target.IsDead || target.PlayerId == PlayerId)
+        if (IsWaking || target == null || target.IsDead || target.PlayerId == PlayerId)
         {
             return;
         }
 
-        if (!Data.weapon.CanShoot && !HasMelee)
+        if (!CanFight)
         {
             Move(target.transform.position);
             return;
         }
 
+        OnNewOrder();
+        captureTarget = null;
+        pendingJump = null;
         focusTarget = null;
         targetSquad = target.Squad;
         targetBuilding = target.Building;
@@ -194,21 +239,188 @@ public class Squad : MonoBehaviour
 
     public void FocusAttack(Health target)
     {
-        if (target == null || target.IsDead || target.PlayerId == PlayerId)
+        if (IsWaking || target == null || target.IsDead || target.PlayerId == PlayerId)
         {
             return;
         }
 
-        if (!Data.weapon.CanShoot && !HasMelee)
+        if (!CanFight)
         {
             Move(target.transform.position);
             return;
         }
 
+        OnNewOrder();
+        captureTarget = null;
+        pendingJump = null;
         focusTarget = target;
         targetSquad = target.Squad;
         targetBuilding = target.Building;
         repathTimer = 0f;
+    }
+
+    // ---------- прыжок (скилл) ----------
+
+    private Vector3? pendingJump; // приказ прыгнуть отдан, но точка ещё вне круга — идём к ней ногами
+    private Vector3 jumpPoint;
+    private float jumpReadyTime;
+    private bool wasFlying;
+
+    public SkillData JumpSkill => Data.skills != null ? Data.skills.Find(s => s != null && s.type == SkillType.Jump) : null;
+    public float JumpCooldownLeft => Mathf.Max(0f, jumpReadyTime - Time.time);
+    public bool IsWalkingToJump => pendingJump.HasValue;
+
+    // Радиус круга: обзор отряда в тумане войны × множитель из скилла.
+    public float JumpRange => JumpSkill == null ? 0f
+        : JumpSkill.rangeBySight * (FogOfWarManager.Instance != null ? FogOfWarManager.Instance.GetUnitSight(Data) : 32f);
+
+    public bool IsFlying
+    {
+        get
+        {
+            foreach (RTSUnit m in members) if (m != null && m.IsFlying) return true;
+            return false;
+        }
+    }
+
+    public bool IsInJumpRange(Vector3 point)
+    {
+        Vector3 d = point - Center;
+        d.y = 0f;
+        return d.magnitude <= JumpRange;
+    }
+
+    public bool CanJump(out string reason)
+    {
+        reason = "";
+        if (JumpSkill == null) reason = "отряд не умеет прыгать";
+        else if (IsWaking) reason = "отряд пробуждается";
+        else if (IsFlying) reason = "отряд уже в полёте";
+        else if (JumpCooldownLeft > 0f) reason = $"перезарядка {JumpCooldownLeft:0} с";
+        else if (JumpSkill.energyCost > 0 && BattleManager.Instance != null)
+            BattleManager.Instance.CanAfford(PlayerId, JumpSkill.Price, out reason);
+        return reason == "";
+    }
+
+    // Приземлиться можно только туда, где можно ходить.
+    public static bool CanLandAt(Vector3 point, out Vector3 landing)
+    {
+        bool ok = NavMesh.SamplePosition(point, out NavMeshHit hit, 2.5f, NavMesh.AllAreas);
+        landing = ok ? hit.position : point;
+        return ok;
+    }
+
+    // Приказ прыгнуть. Точка в круге — взлетаем сразу, вне круга — идём ногами, пока она не окажется в круге.
+    public bool OrderJump(Vector3 point)
+    {
+        if (!CanJump(out string reason))
+        {
+            Debug.Log($"{name}: прыжок невозможен — {reason}.");
+            return false;
+        }
+
+        if (!CanLandAt(point, out point) || !IsConnected(point))
+        {
+            Debug.Log($"{name}: сюда нельзя приземлиться.");
+            return false;
+        }
+
+        Move(point);
+        if (IsInJumpRange(point)) Jump(point);
+        else pendingJump = point;
+        return true;
+    }
+
+    // Не прыгаем на «островки», с которых потом не уйти ногами (верх скалы и т.п.).
+    private bool IsConnected(Vector3 point) => HasPath(Center, point, 4f);
+
+    // Можно ли дойти ногами из одного места в другое. searchRadius — где искать проходимую землю вокруг from.
+    public static bool HasPath(Vector3 from, Vector3 point, float searchRadius)
+    {
+        var path = new NavMeshPath();
+        return NavMesh.SamplePosition(from, out NavMeshHit start, searchRadius, NavMesh.AllAreas) &&
+               NavMesh.CalculatePath(start.position, point, NavMesh.AllAreas, path) &&
+               path.status == NavMeshPathStatus.PathComplete;
+    }
+
+    private void Jump(Vector3 point)
+    {
+        SkillData jump = JumpSkill;
+        pendingJump = null;
+        if (jump.energyCost > 0 && BattleManager.Instance != null && !BattleManager.Instance.TrySpend(PlayerId, jump.Price)) return;
+
+        jumpPoint = point;
+        jumpReadyTime = Time.time + jump.cooldown;
+        for (int i = 0; i < members.Count; i++)
+        {
+            Vector3 slot = FormationSlot(point, lastMoveForward, i, members.Count, Data.formationSpacing);
+            if (!CanLandAt(slot, out slot)) slot = point;
+            members[i].JumpTo(slot, jump);
+        }
+
+        Debug.Log($"{name}: прыжок.");
+    }
+
+    private void UpdateJump()
+    {
+        if (pendingJump.HasValue && IsInJumpRange(pendingJump.Value)) Jump(pendingJump.Value);
+
+        bool flying = IsFlying;
+        if (wasFlying && !flying) OnLanded();
+        wasFlying = flying;
+    }
+
+    private void OnLanded()
+    {
+        if (IsSuppressed) return; // накрыло Solar Pulse в полёте — стоим, где сели
+        if (targetSquad != null || targetBuilding != null || focusTarget != null) return; // цель приказали в полёте
+
+        if (hasMoveOrder && (lastMovePoint - jumpPoint).sqrMagnitude > 0.01f)
+        {
+            WalkToFormation(); // приказ идти отдали в полёте
+            return;
+        }
+
+        // Рядом враг — сразу в бой, в выбранном режиме (мили или дальний).
+        if (captureTarget == null) Attack(Health.FindNearestEnemy(PlayerId, Center, Mathf.Max(WeaponRange, 10f)));
+    }
+
+    // ---------- захват стратегической точки ----------
+
+    private StrategicPoint captureTarget;
+    public StrategicPoint CaptureTarget => captureTarget;
+    public bool IsCapturing => captureTarget != null && !IsFlying && IsNear(captureTarget);
+
+    // Приказ захватить точку: отряд идёт к ней и захватывает, пока стоит рядом.
+    // Любой другой приказ (движение, атака, стоп) отменяет захват.
+    public void Capture(StrategicPoint point)
+    {
+        if (point == null || IsWaking) return;
+
+        Move(point.transform.position);
+        if (Data.canCapturePoints && point.CanBeCapturedBy(PlayerId, out _)) captureTarget = point;
+    }
+
+    private bool IsNear(StrategicPoint point)
+    {
+        foreach (RTSUnit m in members)
+        {
+            if (m != null && point.IsInCaptureZone(m.transform.position)) return true;
+        }
+        return false;
+    }
+
+    private void UpdateCapture()
+    {
+        if (captureTarget == null) return;
+
+        if (!captureTarget.CanBeCapturedBy(PlayerId, out _))
+        {
+            captureTarget = null; // уже захвачена нами или на ней стоит вражеский пост
+            return;
+        }
+
+        if (IsCapturing) captureTarget.ReportCapture(PlayerId);
     }
 
     // ---------- ближний бой ----------
@@ -231,8 +443,107 @@ public class Squad : MonoBehaviour
 
     // Приказ атаки в режиме ближнего боя → бежим вплотную и бьём, по дороге не стреляем (как в DoW).
     // В дальнем режиме по приказу стреляем с дистанции; в мили — только если враг сам подошёл вплотную.
-    public bool IsCharging => HasMelee && Mode == CombatMode.Melee &&
+    public bool IsCharging => HasMelee && (Mode == CombatMode.Melee || IsTiedUp || IsInPulse) &&
                               (FocusTarget != null || targetSquad != null || targetBuilding != null);
+
+    // ---------- Solar Pulse ----------
+
+    private float pulseReadyTime;
+    private bool suppressed;
+
+    public SkillData PulseSkill => Data.skills != null ? Data.skills.Find(s => s != null && s.type == SkillType.SolarPulse) : null;
+    public float PulseCooldownLeft => Mathf.Max(0f, pulseReadyTime - Time.time);
+    public bool IsCasting => members.Exists(m => m != null && m.IsCasting);
+
+    public float PulseRadius => PulseSkill == null ? 0f
+        : PulseSkill.rangeBySight * (FogOfWarManager.Instance != null ? FogOfWarManager.Instance.GetUnitSight(Data) : 32f);
+
+    // Отряд стоит в чужом круге: стрелять нельзя, по приказу атаки идёт врукопашную.
+    public bool IsInPulse => members.Count > 0 && SolarPulseZone.Blocks(PlayerId, Center);
+
+    // Накрыло волной: стоит и сам ничего не начинает, пока игрок не даст приказ или круг не исчезнет.
+    public bool IsSuppressed => suppressed && IsInPulse;
+
+    public bool CanPulse(out string reason)
+    {
+        reason = "";
+        if (PulseSkill == null) reason = "отряд не умеет Solar Pulse";
+        else if (IsWaking) reason = "отряд пробуждается";
+        else if (IsFlying) reason = "отряд в полёте";
+        else if (IsCasting) reason = "уже применяется";
+        else if (PulseCooldownLeft > 0f) reason = $"перезарядка {Mathf.CeilToInt(PulseCooldownLeft)} с";
+        else if (PulseSkill.energyCost > 0 && BattleManager.Instance != null)
+            BattleManager.Instance.CanAfford(PlayerId, PulseSkill.Price, out reason);
+        return reason == "";
+    }
+
+    public bool OrderPulse()
+    {
+        if (members.Count == 0 || !CanPulse(out string reason)) return false;
+
+        Stop();
+        members[0].BeginCast(PulseSkill, ReleasePulse);
+        return true;
+    }
+
+    // Посох поднят — пошла волна. Перезарядка начинается только сейчас.
+    private void ReleasePulse()
+    {
+        SkillData pulse = PulseSkill;
+        if (pulse.energyCost > 0 && BattleManager.Instance != null && !BattleManager.Instance.TrySpend(PlayerId, pulse.Price)) return;
+
+        RTSUnit caster = members[0];
+        if (SolarPulseZone.Spawn(pulse, PlayerId, caster.transform.position, caster.GetBonePosition(pulse.effectBone), PulseRadius) == null) return;
+        pulseReadyTime = Time.time + pulse.cooldown;
+        RTSAudioManager.PlaySolarPulse(caster.transform.position);
+    }
+
+    // Вызывает SolarPulseZone, когда волна дошла до отряда. Строителей не трогает: они не воюют.
+    public void SuppressByPulse()
+    {
+        if (!CanFight || IsWaking) return;
+
+        Stop();
+        suppressed = true;
+    }
+
+    // Любой приказ игрока: отряд снова слушается, а начатое применение скилла прерывается.
+    private void OnNewOrder()
+    {
+        suppressed = false;
+        foreach (RTSUnit m in members) if (m != null) m.CancelCast();
+    }
+
+    // ---------- связывание боем ----------
+
+    private Squad tiedBy;
+    private float tiedUntil;
+
+    // Отряд связан ближним боем (Assault Marines): никто в нём не может стрелять.
+    // Кто умеет драться — отбивается, остальным остаётся терпеть или уходить.
+    public bool IsTiedUp => tiedBy != null && Time.time < tiedUntil;
+
+    // Вызывает каждый кадр боец-«связыватель», пока бьёт кого-то из этого отряда.
+    public void TieUp(Squad by)
+    {
+        tiedBy = by;
+        tiedUntil = Time.time + 0.6f;
+    }
+
+    // Связанный отряд бросает стрельбу и всем составом бьётся с теми, кто его связал. Приказ уйти — слушается.
+    private void UpdateTieUp()
+    {
+        if (!IsTiedUp || !HasMelee || IsFlying || IsSuppressed || IsCasting || targetSquad == tiedBy) return;
+
+        bool hasTarget = focusTarget != null || targetSquad != null || targetBuilding != null;
+        if (hasTarget && Mode == CombatMode.Melee) return;
+        if (!hasTarget && members.Exists(m => m != null && m.IsMoving)) return;
+
+        focusTarget = null;
+        targetBuilding = null;
+        targetSquad = tiedBy;
+        repathTimer = 0f;
+    }
 
     // Цель для удара: сначала приказанная, иначе любой враг в радиусе ближнего боя.
     public Health GetMeleeTargetFor(RTSUnit member)
@@ -315,7 +626,10 @@ public class Squad : MonoBehaviour
 
     private void Update()
     {
+        UpdateJump();
+        UpdateTieUp();
         UpdateAttackMovement();
+        UpdateCapture();
         UpdateReinforce();
     }
 
@@ -372,11 +686,13 @@ public class Squad : MonoBehaviour
             return false;
         }
 
-        if (BattleManager.Instance == null || !BattleManager.Instance.CanAfford(PlayerId, Data.reinforceCost))
+        if (BattleManager.Instance == null)
         {
-            reason = $"не хватает энергии (нужно {Data.reinforceCost})";
+            reason = "нет BattleManager";
             return false;
         }
+
+        if (!BattleManager.Instance.CanAfford(PlayerId, Data.ReinforcePrice, out reason)) return false;
 
         reason = "";
         return true;
@@ -390,7 +706,7 @@ public class Squad : MonoBehaviour
             return false;
         }
 
-        BattleManager.Instance.TrySpend(PlayerId, Data.reinforceCost);
+        BattleManager.Instance.TrySpend(PlayerId, Data.ReinforcePrice);
         if (reinforceQueue == 0) reinforceTimer = 0f;
         reinforceQueue++;
         return true;
@@ -398,12 +714,13 @@ public class Squad : MonoBehaviour
 
     private void UpdateReinforce()
     {
-        if (reinforceQueue == 0 || members.Count == 0)
+        // Пополнение ждёт, пока отряд в полёте или пробуждается.
+        if (reinforceQueue == 0 || members.Count == 0 || IsFlying || IsWaking)
         {
             return;
         }
 
-        reinforceTimer += Time.deltaTime;
+        reinforceTimer += Time.deltaTime * BattleManager.WorkSpeed(PlayerId);
         if (reinforceTimer < Data.reinforceTime)
         {
             return;

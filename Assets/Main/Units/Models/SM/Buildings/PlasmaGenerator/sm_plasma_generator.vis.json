@@ -1,0 +1,688 @@
+{
+ "clips": [
+  {
+   "name": "build_placement",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_generator",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_1",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_2",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_3",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_4",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_tubes",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "death",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_generator",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_1",
+     "frames": [
+      0,
+      4
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_2",
+     "frames": [
+      0,
+      2
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_3",
+     "frames": [
+      0,
+      2
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_4",
+     "frames": [
+      0,
+      6
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_tubes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "drop_in",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_generator",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_2",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_4",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tubes",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "idle",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_generator",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_1",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_2",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_3",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_4",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_tubes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "unfold",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_generator",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_2",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_plasma_tube_4",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_tubes",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

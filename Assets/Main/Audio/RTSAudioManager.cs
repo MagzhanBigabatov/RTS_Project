@@ -36,6 +36,7 @@ public class RTSAudioManager : MonoBehaviour
     private AudioClip clipUnitDie;
     private AudioClip clipBuildingExplode;
     private AudioClip clipSpawnTeleport;
+    private AudioClip clipSolarPulse;
     private AudioClip clipBuildComplete;
 
     private AudioClip clipUiClick;
@@ -120,6 +121,7 @@ public class RTSAudioManager : MonoBehaviour
         clipLordShot = Resources.Load<AudioClip>("Audio/sfx_lord_shot");
         clipUnitDie = Resources.Load<AudioClip>("Audio/sfx_unit_die");
         clipBuildingExplode = Resources.Load<AudioClip>("Audio/sfx_building_explode");
+        clipSolarPulse = Resources.Load<AudioClip>("Audio/sfx_solar_pulse");
         clipSpawnTeleport = Resources.Load<AudioClip>("Audio/sfx_spawn_teleport");
         clipBuildComplete = Resources.Load<AudioClip>("Audio/sfx_build_complete");
 
@@ -345,6 +347,12 @@ public class RTSAudioManager : MonoBehaviour
     {
         RTSAudioManager a = EnsureInstance();
         a.Play3D(a.clipSpawnTeleport, worldPos, 0.60f, 0.95f, 1.05f);
+    }
+
+    public static void PlaySolarPulse(Vector3 worldPos)
+    {
+        RTSAudioManager a = EnsureInstance();
+        a.Play3D(a.clipSolarPulse, worldPos, 0.9f, 0.98f, 1.02f);
     }
 
     public static void PlayBuildComplete(Vector3 worldPos)

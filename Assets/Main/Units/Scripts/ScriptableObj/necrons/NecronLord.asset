@@ -63,9 +63,18 @@ MonoBehaviour:
   startSquadSize: 1
   maxSquadSize: 1
   formationSpacing: 1.6
+  requiredTier: 1
+  requiredBuildings: []
   cost: 150
+  requisitionCost: 0
   buildTime: 20
   reinforceCost: 0
+  reinforceRequisition: 0
   reinforceTime: 1
+  deployAnywhere: 0
+  wakeUpTime: 0
+  tiesUpInMelee: 0
+  canCapturePoints: 0
   buildableBuildings: []
-  skills: []
+  skills:
+  - {fileID: 11400000, guid: 4b187dbde0eefa94aa24e596c6c5f9d0, type: 2}

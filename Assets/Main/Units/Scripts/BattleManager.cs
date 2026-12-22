@@ -10,14 +10,20 @@ public class BattleManager : MonoBehaviour
         [Tooltip("Пустой объект на карте: где стоит главное здание игрока.")]
         public Transform baseSpawnPoint;
         [Min(0)] public int startEnergy = 300;
+        [Tooltip("Стартовая реквизиция (только для рас, которые её используют).")]
+        [Min(0)] public int startRequisition = 1000;
 
         [System.NonSerialized] public float energy;
         [System.NonSerialized] public int income;
+        [System.NonSerialized] public float requisition;
         [System.NonSerialized] public Building mainBuilding;
 
         // Тир и исследованные улучшения игрока.
         [System.NonSerialized] public int tier = 1;
         [System.NonSerialized] public System.Collections.Generic.HashSet<UpgradeData> upgrades = new();
+
+        // Готовые отряды, которые ждут призыва в точку карты (Flayed Ones).
+        [System.NonSerialized] public System.Collections.Generic.List<UnitData> readySquads = new();
 
         // Поражение: у игрока не осталось ни одного ключевого здания (BuildingData.keepsPlayerAlive).
         [System.NonSerialized] public bool defeated;
@@ -48,12 +54,21 @@ public class BattleManager : MonoBehaviour
         Instance = this;
         Time.timeScale = 1f;
 
+        // Расы, выбранные в меню. Если сцену запустили напрямую — остаются расы из Inspector.
+        for (int i = 0; i < players.Length; i++)
+        {
+            FactionData chosen = GameSetup.GetFaction(i);
+            if (chosen != null) players[i].faction = chosen;
+        }
+
         foreach (PlayerSlot p in players)
         {
+            p.requisition = UsesRequisition(p) ? p.startRequisition : 0;
             p.energy = p.startEnergy;
             p.income = 0;
             p.tier = 1;
             p.upgrades = new System.Collections.Generic.HashSet<UpgradeData>();
+            p.readySquads = new System.Collections.Generic.List<UnitData>();
             p.defeated = false;
         }
     }
@@ -102,9 +117,10 @@ public class BattleManager : MonoBehaviour
 
     private void Update()
     {
-        foreach (PlayerSlot p in players)
+        for (int i = 0; i < players.Length; i++)
         {
-            p.energy += p.income / 60f * Time.deltaTime;
+            players[i].energy += players[i].income / 60f * Time.deltaTime;
+            players[i].requisition += GetRequisitionIncome(i) / 60f * Time.deltaTime;
         }
 
         CheckVictory();
@@ -113,7 +129,7 @@ public class BattleManager : MonoBehaviour
     // ---------- победа и поражение ----------
 
     // Игрок проиграл, когда у него не осталось ни одного ключевого здания (Монолит у Некронов,
-    // в будущем казармы у Космодесанта — галочка Keeps Player Alive в BuildingData).
+    // штаб и казармы у Космодесанта — галочка Keeps Player Alive в BuildingData).
     // Побеждает последний оставшийся игрок.
     private void CheckVictory()
     {
@@ -170,25 +186,122 @@ public class BattleManager : MonoBehaviour
         if (IsValid(id)) players[id].income += perMinute;
     }
 
-    public bool CanAfford(int id, int amount) => GetEnergy(id) >= amount;
+    // ---------- реквизиция ----------
 
-    public bool TrySpend(int id, int amount)
+    public FactionData GetFaction(int id) => IsValid(id) ? players[id].faction : null;
+
+    private static bool UsesRequisition(PlayerSlot p) => p.faction != null && p.faction.usesRequisition;
+
+    public bool UsesRequisition(int id) => IsValid(id) && UsesRequisition(players[id]);
+
+    public int GetRequisition(int id) => IsValid(id) ? Mathf.FloorToInt(players[id].requisition) : 0;
+
+    // Доход в минуту: построенные здания (штаб, Listening Post) + захваченные точки.
+    public int GetRequisitionIncome(int id)
     {
-        if (!CanAfford(id, amount))
+        if (!UsesRequisition(id)) return 0;
+
+        int sum = StrategicPoint.CountOwned(id) * players[id].faction.requisitionPerPoint;
+        foreach (Building b in Building.All)
+        {
+            if (IsWorking(b, id)) sum += b.Data.requisitionIncome;
+        }
+        return sum;
+    }
+
+    private static bool IsWorking(Building b, int id) =>
+        b != null && b.Data != null && b.PlayerId == id && b.IsConstructed && b.Health != null && !b.Health.IsDead;
+
+    // ---------- ускорение от Listening Post Некронов ----------
+
+    // Доля от обычного времени: 1 — без бонуса, 0.85 — один пост, 0.72 — два, и т.д.
+    public float GetTimeMultiplier(int id)
+    {
+        float m = 1f;
+        foreach (Building b in Building.All)
+        {
+            if (IsWorking(b, id) && b.Data.timeReductionPercent > 0f) m *= 1f - b.Data.timeReductionPercent / 100f;
+        }
+        return Mathf.Max(0.05f, m);
+    }
+
+    // Во сколько раз быстрее идут найм, пополнение, стройка и исследования.
+    public static float WorkSpeed(int id) => Instance != null ? 1f / Instance.GetTimeMultiplier(id) : 1f;
+
+    // ---------- призыв в точку карты ----------
+
+    public System.Collections.Generic.IReadOnlyList<UnitData> GetReadySquads(int id) =>
+        IsValid(id) ? players[id].readySquads : System.Array.Empty<UnitData>();
+
+    public void AddReadySquad(int id, UnitData unit)
+    {
+        if (!IsValid(id)) return;
+        players[id].readySquads.Add(unit);
+        Debug.Log($"{unit.unitName} готовы: нажмите иконку над панелью и выберите видимую точку карты.");
+    }
+
+    // Призвать можно только туда, что видно сейчас (не в туман войны) и где можно ходить.
+    public bool CanDeployAt(int id, Vector3 point, out Vector3 ground, out string reason)
+    {
+        reason = "";
+        ground = point;
+        if (!IsValid(id)) reason = "нет игрока";
+        else if (FogOfWarManager.Instance != null && !FogOfWarManager.Instance.IsPositionVisible(point)) reason = "точка в тумане войны";
+        else if (!Squad.CanLandAt(point, out ground) ||
+                 (players[id].baseSpawnPoint != null && !Squad.HasPath(players[id].baseSpawnPoint.position, ground, 25f)))
+            reason = "здесь нельзя пройти";
+        return reason == "";
+    }
+
+    public Squad DeploySquad(int id, UnitData unit, Vector3 point)
+    {
+        if (!IsValid(id) || !players[id].readySquads.Contains(unit)) return null;
+
+        if (!CanDeployAt(id, point, out Vector3 ground, out string reason))
+        {
+            Debug.Log($"{unit.unitName}: призвать нельзя — {reason}.");
+            return null;
+        }
+
+        Vector3 forward = players[id].baseSpawnPoint != null ? ground - players[id].baseSpawnPoint.position : Vector3.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+
+        players[id].readySquads.Remove(unit);
+        RTSAudioManager.PlaySpawnTeleport(ground);
+        return Squad.Deploy(unit, id, ground, Quaternion.LookRotation(forward));
+    }
+
+    // ---------- оплата ----------
+
+    public bool CanAfford(int id, ResourceCost price) =>
+        GetEnergy(id) >= price.energy && GetRequisition(id) >= price.requisition;
+
+    public bool CanAfford(int id, ResourceCost price, out string reason)
+    {
+        reason = "";
+        if (GetRequisition(id) < price.requisition) reason = $"не хватает реквизиции (нужно {price.requisition})";
+        else if (GetEnergy(id) < price.energy) reason = $"не хватает энергии (нужно {price.energy})";
+        return reason == "";
+    }
+
+    public bool TrySpend(int id, ResourceCost price)
+    {
+        if (!IsValid(id) || !CanAfford(id, price))
         {
             return false;
         }
 
-        players[id].energy -= amount;
+        players[id].requisition -= price.requisition;
+        players[id].energy -= price.energy;
         return true;
     }
 
-    public void Refund(int id, int amount)
+    public void Refund(int id, ResourceCost price)
     {
-        if (IsValid(id) && amount > 0)
-        {
-            players[id].energy += amount;
-        }
+        if (!IsValid(id)) return;
+        players[id].requisition += price.requisition;
+        players[id].energy += price.energy;
     }
 
     private bool IsValid(int id) => id >= 0 && id < players.Length;

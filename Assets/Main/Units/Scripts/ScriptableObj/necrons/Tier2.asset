@@ -17,6 +17,7 @@ MonoBehaviour:
   description: "\u0412\u044B\u0445\u043E\u0434 \u0432\u043E \u0432\u0442\u043E\u0440\u043E\u0439
     \u0422\u0438\u0440"
   cost: 350
+  requisitionCost: 0
   researchTime: 60
   researchClipNames:
   - add_on_1

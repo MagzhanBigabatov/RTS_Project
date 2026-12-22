@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d0c0de5c0a4e1b9f00000000000002, type: 3}
+  m_Name: SM_ListeningPost
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingData
+  buildingName: Listening Post
+  buildingType: 0
+  prefab: {fileID: 6699234738993329624, guid: 4deb524b882a07f48b44bfbb86f6ddd6, type: 3}
+  keepsPlayerAlive: 0
+  icon: {fileID: 21300000, guid: dab593b2373efaa4a8d4fa611fb2fdfc, type: 3}
+  description: "\u0421\u0442\u0430\u0432\u0438\u0442\u0441\u044F \u043D\u0430 \u0437\u0430\u0445\u0432\u0430\u0447\u0435\u043D\u043D\u0443\u044E
+    \u0442\u043E\u0447\u043A\u0443. \u041F\u043E\u043A\u0430 \u0441\u0442\u043E\u0438\u0442,
+    \u0442\u043E\u0447\u043A\u0443 \u043D\u0435\u043B\u044C\u0437\u044F \u043E\u0442\u0431\u0438\u0442\u044C."
+  maxHealth: 1500
+  armorType: 6
+  weapon:
+    damage: 0
+    range: 15
+    cooldown: 1.5
+    penetration: []
+  cost: 0
+  requisitionCost: 100
+  costIncreasePerOwned: 0
+  requisitionIncreasePerOwned: 0
+  buildTime: 25
+  stretchToBuildTime: 1
+  startProgress: 0.3
+  constructionClipNames:
+  - build
+  constructionClips:
+  - {fileID: -8060050446074472242, guid: 24e2ad7f61ea28944bda6a8a971366c4, type: 3}
+  extraBuilderSpeed: 0.5
+  footprint: {x: 3, y: 3}
+  energyIncome: 0
+  requisitionIncome: 20
+  timeReductionPercent: 0
+  energyCoreCapacity: 0
+  maxQueue: 5
+  producibleUnits: []
+  researchableUpgrades: []
+  skills: []

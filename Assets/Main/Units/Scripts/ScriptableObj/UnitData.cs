@@ -44,12 +44,33 @@ public class UnitData : ScriptableObject
     public List<BuildingData> requiredBuildings = new();
 
     [Header("Заказ в здании")]
+    [Tooltip("Цена в энергии.")]
     [Min(0)] public int cost = 0;
+    [Tooltip("Цена в реквизиции.")]
+    [Min(0)] public int requisitionCost = 0;
     [Min(0.1f)] public float buildTime = 5f;
 
     [Header("Пополнение (Reinforce)")]
+    [Tooltip("Цена бойца в энергии.")]
     [Min(0)] public int reinforceCost = 0;
+    [Tooltip("Цена бойца в реквизиции.")]
+    [Min(0)] public int reinforceRequisition = 0;
     [Min(0.1f)] public float reinforceTime = 5f;
+
+    [Header("Призыв на карту (Flayed Ones)")]
+    [Tooltip("Готовый отряд не выходит из здания, а ждёт иконкой над панелью. Игрок ставит его в любую видимую точку карты.")]
+    public bool deployAnywhere = false;
+    [Tooltip("Сколько секунд отряд пробуждается после призыва (состояние «Spawn» в Animator). " +
+             "Всё это время он неуязвим и не слушается приказов.")]
+    [Min(0f)] public float wakeUpTime = 0f;
+
+    [Header("Ближний бой: связывание")]
+    [Tooltip("Пока боец этого отряда бьёт врага вплотную, весь вражеский отряд не может стрелять (Assault Marines).")]
+    public bool tiesUpInMelee = false;
+
+    [Header("Стратегические точки")]
+    [Tooltip("Может захватывать стратегические точки. У Некронов — только Scarabs, у Космодесанта — все, кроме Servitor.")]
+    public bool canCapturePoints = false;
 
     [Header("Строительство (для строителей)")]
     public List<BuildingData> buildableBuildings = new();
@@ -57,6 +78,8 @@ public class UnitData : ScriptableObject
     [Header("Скиллы")]
     public List<SkillData> skills = new();
 
+    public ResourceCost Price => new ResourceCost(requisitionCost, cost);
+    public ResourceCost ReinforcePrice => new ResourceCost(reinforceRequisition, reinforceCost);
     public bool IsBuilder => unitType == UnitType.Builder;
     public bool CanReinforce => maxSquadSize > 1;
 }

@@ -10,6 +10,8 @@ public class PlayerController : MonoBehaviour
         None,
         Move,
         FocusAttack,
+        Jump,
+        Deploy,
     }
 
     public static PlayerController Instance { get; private set; }
@@ -52,6 +54,9 @@ public class PlayerController : MonoBehaviour
     public CommandMode CurrentMode => commandMode;
     public bool IsFocusAttackMode => commandMode == CommandMode.FocusAttack;
     public bool IsMoveMode => commandMode == CommandMode.Move;
+    public bool IsJumpMode => commandMode == CommandMode.Jump;
+    public bool IsDeployMode => commandMode == CommandMode.Deploy;
+    public UnitData DeployUnit { get; private set; }
     public bool IsPlacingBuilding => placingBuilder != null;
     public BuildingData PlacingBuilding => placingBuilding;
 
@@ -68,6 +73,12 @@ public class PlayerController : MonoBehaviour
         if (GetComponent<PlacementGhost>() == null)
         {
             gameObject.AddComponent<PlacementGhost>();
+        }
+
+        // Круг дальности прыжка.
+        if (GetComponent<JumpTargeting>() == null)
+        {
+            gameObject.AddComponent<JumpTargeting>();
         }
     }
 
@@ -187,20 +198,37 @@ public class PlayerController : MonoBehaviour
                 return;
             }
 
+            SkillData jump = PrimarySquad != null ? PrimarySquad.JumpSkill : null;
+            if (jump != null && jump.hotkey != Key.None && kb[jump.hotkey].wasPressedThisFrame)
+            {
+                BeginJumpMode();
+                return;
+            }
+
+            SkillData pulse = PrimarySquad != null ? PrimarySquad.PulseSkill : null;
+            if (pulse != null && pulse.hotkey != Key.None && kb[pulse.hotkey].wasPressedThisFrame)
+            {
+                PulseSelected();
+                return;
+            }
+
             if (kb.rKey.wasPressedThisFrame && PrimarySquad != null && PrimarySquad.CanEverReinforce)
             {
                 PrimarySquad.RequestReinforce();
                 return;
             }
 
-            if (kb.bKey.wasPressedThisFrame && PrimarySquad != null && PrimarySquad.Builder != null)
+            // Постройки строителя: B, G, H, J — по порядку в списке buildableBuildings.
+            if (PrimarySquad != null && PrimarySquad.Builder != null)
             {
+                int slot = kb.bKey.wasPressedThisFrame ? 0 : kb.gKey.wasPressedThisFrame ? 1 :
+                           kb.hKey.wasPressedThisFrame ? 2 : kb.jKey.wasPressedThisFrame ? 3 : -1;
                 var buildables = PrimarySquad.Data.buildableBuildings;
-                if (buildables != null && buildables.Count > 0 && buildables[0] != null)
+                if (slot >= 0 && buildables != null && slot < buildables.Count && buildables[slot] != null)
                 {
-                    BeginBuildPlacement(PrimarySquad.Builder, buildables[0]);
+                    BeginBuildPlacement(PrimarySquad.Builder, buildables[slot]);
+                    return;
                 }
-                return;
             }
         }
         else if (selectedBuilding != null && selectedBuilding.Data != null)
@@ -255,6 +283,70 @@ public class PlayerController : MonoBehaviour
         commandMode = CommandMode.Move;
     }
 
+    // Скилл «прыжок»: показать круг и ждать ПКМ по точке приземления.
+    public void BeginJumpMode()
+    {
+        if (!AnySquadCanJump()) return;
+
+        placingBuilder = null;
+        placingBuilding = null;
+        isSelecting = false;
+        isDragging = false;
+        commandMode = CommandMode.Jump;
+    }
+
+    private bool AnySquadCanJump()
+    {
+        foreach (Squad s in selectedSquads) if (s != null && s.CanJump(out _)) return true;
+        return false;
+    }
+
+    // ПКМ — прыгнуть, ЛКМ — отмена.
+    private void HandleJumpInput()
+    {
+        if (!AnySquadCanJump() || selectAction.action.WasPressedThisFrame())
+        {
+            commandMode = CommandMode.None;
+            return;
+        }
+
+        if (commandAction.action.WasPressedThisFrame() && TryGetHit(pointerPosition, out RaycastHit hit)) JumpSelected(hit.point);
+    }
+
+    private void JumpSelected(Vector3 point)
+    {
+        List<Squad> jumpers = selectedSquads.FindAll(s => s != null && s.CanJump(out _));
+        if (jumpers.Count == 0) return;
+
+        Vector3 forward = point - jumpers[0].Center;
+        forward.y = 0f;
+        Vector3 right = forward.sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, forward.normalized) : Vector3.right;
+        bool any = false;
+
+        // Несколько отрядов садятся рядом, а не друг в друга.
+        for (int i = 0; i < jumpers.Count; i++)
+        {
+            Squad s = jumpers[i];
+            float width = Mathf.Ceil(Mathf.Sqrt(Mathf.Max(1, s.Count))) * s.Data.formationSpacing + 2f;
+            any |= s.OrderJump(point + right * ((i - (jumpers.Count - 1) * 0.5f) * width));
+        }
+
+        if (!any) return; // сюда нельзя — круг остаётся, можно выбрать другую точку
+        commandMode = CommandMode.None;
+        OrderMarker.ShowMove(point);
+        RTSAudioManager.PlayOrderMove();
+    }
+
+    // Solar Pulse: применяется сразу, точку выбирать не нужно. Если Лордов несколько — первый, у кого скилл готов.
+    public void PulseSelected()
+    {
+        CancelCommandMode();
+        foreach (Squad s in selectedSquads)
+        {
+            if (s != null && s.OrderPulse()) return;
+        }
+    }
+
     public void IssueStopCommand()
     {
         CancelCommandMode();
@@ -279,8 +371,49 @@ public class PlayerController : MonoBehaviour
         AddSquad(squad);
     }
 
+    // Призыв готового отряда (иконка над панелью): ЛКМ по видимой точке — поставить, ПКМ/Esc — отмена.
+    public void BeginDeployMode(UnitData unit)
+    {
+        if (unit == null) return;
+
+        bool sameAgain = IsDeployMode && DeployUnit == unit;
+        CancelCommandMode();
+        if (sameAgain) return; // повторный клик по иконке — отмена
+
+        isSelecting = false;
+        isDragging = false;
+        DeployUnit = unit;
+        commandMode = CommandMode.Deploy;
+    }
+
+    private void HandleDeployInput()
+    {
+        if (IsPointerOverUI()) return;
+
+        if (commandAction.action.WasPressedThisFrame())
+        {
+            commandMode = CommandMode.None;
+            return;
+        }
+
+        if (!selectAction.action.WasPressedThisFrame() || !TryGetHit(pointerPosition, out RaycastHit hit)) return;
+
+        // В тумане или на скале — остаёмся в режиме, можно выбрать другую точку.
+        Squad squad = BattleManager.Instance != null ? BattleManager.Instance.DeploySquad(PlayerId, DeployUnit, hit.point) : null;
+        if (squad == null) return;
+
+        commandMode = CommandMode.None;
+        OrderMarker.ShowMove(hit.point);
+    }
+
     private void HandleCommandModeInput()
     {
+        if (commandMode == CommandMode.Deploy)
+        {
+            HandleDeployInput();
+            return;
+        }
+
         if (selectedSquads.Count == 0)
         {
             commandMode = CommandMode.None;
@@ -288,6 +421,12 @@ public class PlayerController : MonoBehaviour
         }
 
         if (IsPointerOverUI()) return;
+
+        if (commandMode == CommandMode.Jump)
+        {
+            HandleJumpInput();
+            return;
+        }
 
         if (commandAction.action.WasPressedThisFrame())
         {
@@ -309,7 +448,7 @@ public class PlayerController : MonoBehaviour
                 foreach (Squad s in selectedSquads)
                 {
                     s.FocusAttack(enemy);
-                    anyShooter |= s.Data.weapon.CanShoot;
+                    anyShooter |= s.CanFight;
                 }
 
                 if (anyShooter) OrderMarker.ShowAttack(enemy);
@@ -582,7 +721,8 @@ public class PlayerController : MonoBehaviour
             placingBuilding = null;
         }
 
-        if (selectedSquads.Count == 0 && commandMode != CommandMode.None)
+        // Призыву выделенный отряд не нужен, остальным режимам — нужен.
+        if (selectedSquads.Count == 0 && commandMode != CommandMode.None && commandMode != CommandMode.Deploy)
         {
             commandMode = CommandMode.None;
         }
@@ -635,7 +775,7 @@ public class PlayerController : MonoBehaviour
                 foreach (Squad s in selectedSquads)
                 {
                     s.Attack(target);
-                    anyShooter |= s.Data.weapon.CanShoot;
+                    anyShooter |= s.CanFight;
                 }
 
                 if (anyShooter) OrderMarker.ShowAttack(target);
@@ -646,12 +786,39 @@ public class PlayerController : MonoBehaviour
 
         if (!TryGetHit(position, out RaycastHit hit)) return;
 
+        // ПКМ по стратегической точке — захват отрядами, которые это умеют; остальные просто подходят.
+        StrategicPoint strategicPoint = StrategicPoint.FindAt(hit.point);
+        if (strategicPoint != null)
+        {
+            CaptureWithSelected(strategicPoint);
+            return;
+        }
+
         CommandPoint commandPoint = hit.collider.GetComponentInParent<CommandPoint>();
         Vector3 point = commandPoint != null ? commandPoint.WorldPosition : hit.point;
 
         MoveSelected(point);
         OrderMarker.ShowMove(point);
         RTSAudioManager.PlayOrderMove();
+    }
+
+    private void CaptureWithSelected(StrategicPoint point)
+    {
+        bool canCapture = point.CanBeCapturedBy(PlayerId, out string reason);
+        bool anyCapturer = false;
+
+        foreach (Squad s in selectedSquads)
+        {
+            s.Capture(point);
+            anyCapturer |= s.Data.canCapturePoints;
+        }
+
+        OrderMarker.ShowMove(point.transform.position);
+        RTSAudioManager.PlayOrderMove();
+
+        if (!canCapture) Debug.Log($"Точку нельзя захватить: {reason}.");
+        else if (!anyCapturer) Debug.Log("Выделенные отряды не умеют захватывать стратегические точки.");
+        else Debug.Log("Приказ захватить стратегическую точку.");
     }
 
     private void MoveSelected(Vector3 point)

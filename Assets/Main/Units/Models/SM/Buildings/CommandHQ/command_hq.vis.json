@@ -1,0 +1,3756 @@
+{
+ "clips": [
+  {
+   "name": "build_1_plane_drop",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_2_landed",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_3_take_off",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0,
+      360
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0,
+      360
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0,
+      360
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0,
+      360
+     ],
+     "on": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_4_unfold",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_5_unfold_2",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_placement",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "idle_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "progress_1_door_open",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "progress_2_pad_rise",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "progress_3_pod_drop",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "progress_4_pad_recess",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "progress_5_door_close",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_antenna",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_front02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_lg_back",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_lg_front",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_minipod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pod_landing",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sm_thunderhawk",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_stronghold",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade1",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_upgrade3",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_left",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_wing_right",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -99,4 +99,32 @@ public class Melee
     
 }
 
+// Цена в двух ресурсах. Некроны платят только энергией, Космодесант — реквизицией и энергией.
+public readonly struct ResourceCost
+{
+    public readonly int requisition;
+    public readonly int energy;
 
+    public ResourceCost(int requisition, int energy)
+    {
+        this.requisition = requisition;
+        this.energy = energy;
+    }
+
+    public bool IsFree => requisition <= 0 && energy <= 0;
+
+    // Для подсказок: «200 рекв. · 50 эн.»
+    public override string ToString()
+    {
+        if (requisition > 0 && energy > 0) return $"{requisition} рекв. · {energy} эн.";
+        return requisition > 0 ? $"{requisition} рекв." : $"{energy} эн.";
+    }
+
+    // Для кнопок: реквизиция голубая, энергия обычным цветом текста.
+    public string ToShortString()
+    {
+        if (IsFree) return "";
+        if (requisition > 0 && energy > 0) return $"<color=#8FC8FF>{requisition}</color> {energy}";
+        return requisition > 0 ? $"<color=#8FC8FF>{requisition}</color>" : $"{energy}";
+    }
+}

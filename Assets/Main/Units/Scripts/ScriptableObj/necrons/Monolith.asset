@@ -28,8 +28,12 @@ MonoBehaviour:
     cooldown: 1.5
     penetration: []
   cost: 450
+  requisitionCost: 0
   costIncreasePerOwned: 0
+  requisitionIncreasePerOwned: 0
   buildTime: 50
+  stretchToBuildTime: 0
+  startProgress: 0
   constructionClipNames:
   - build_stage_1
   - build_stage_2
@@ -39,14 +43,16 @@ MonoBehaviour:
   extraBuilderSpeed: 0.5
   footprint: {x: 0, y: 0}
   energyIncome: 10
+  requisitionIncome: 0
+  timeReductionPercent: 0
   energyCoreCapacity: 10
   maxQueue: 6
   producibleUnits:
   - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000011, type: 2}
   - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000012, type: 2}
   - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000013, type: 2}
-  - {fileID: 11400000, guid: caf5362f1f46bfc4abddb36bcd8d2401, type: 2}
-  - {fileID: 11400000, guid: 344a20f9d2eec0f4e9330e3a4af14b33, type: 2}
+  - {fileID: 11400000, guid: 66903d2da806abf49ab1ebf86f5c5865, type: 2}
+  - {fileID: 11400000, guid: e0ea2e4d98de56b47b387637f954a02a, type: 2}
   researchableUpgrades:
   - {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000041, type: 2}
   skills: []

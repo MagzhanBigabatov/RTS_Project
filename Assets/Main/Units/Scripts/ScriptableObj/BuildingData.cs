@@ -23,13 +23,21 @@ public class BuildingData : ScriptableObject
     public Weapon weapon = new();
 
     [Header("Стройка")]
-    [Tooltip("Цена первого здания этого типа у игрока.")]
+    [Tooltip("Цена первого здания этого типа у игрока (энергия).")]
     [Min(0)] public int cost = 100;
+    [Tooltip("Цена в реквизиции.")]
+    [Min(0)] public int requisitionCost = 0;
     [Tooltip("На сколько дороже каждое следующее такое здание игрока (стоящие + строящиеся). " +
              "Пример: генератор 0, 25, 50, 75…")]
     [Min(0)] public int costIncreasePerOwned = 0;
-    [Tooltip("Время стройки, если не найдены клипы стройки (ниже).")]
+    [Tooltip("То же для реквизиции: на сколько дороже каждое следующее здание.")]
+    [Min(0)] public int requisitionIncreasePerOwned = 0;
+    [Tooltip("Время стройки, если не найдены клипы стройки (ниже) или включено «Stretch To Build Time».")]
     [Min(0.1f)] public float buildTime = 20f;
+    [Tooltip("Растянуть (или ускорить) клипы стройки так, чтобы здание строилось ровно buildTime секунд.")]
+    public bool stretchToBuildTime = false;
+    [Tooltip("С какого прогресса начинается стройка: 0.3 — здание сразу стоит на 30% и имеет 30% ХП (Listening Post).")]
+    [Range(0f, 0.9f)] public float startProgress = 0f;
     [Tooltip("Клипы анимации стройки по порядку (имена в FBX, например build_stage_1). " +
              "Время стройки = их общая длина. Здание растёт по этим клипам в такт прогрессу.")]
     public List<string> constructionClipNames = new();
@@ -43,6 +51,11 @@ public class BuildingData : ScriptableObject
     [Header("Экономика")]
     [Tooltip("Энергия в минуту: +10 = +1 каждые 6 секунд.")]
     public int energyIncome = 0;
+    [Tooltip("Реквизиция в минуту.")]
+    public int requisitionIncome = 0;
+    [Tooltip("Пока здание стоит, найм, пополнение, стройка и исследования игрока занимают на столько % меньше времени. " +
+             "Несколько зданий перемножаются: два по 15% → время 72% от обычного.")]
+    [Range(0f, 90f)] public float timeReductionPercent = 0f;
     [Tooltip("Сколько энергоядер (BuildingType.EnergyCore) разрешает это здание. Монолит: 10.")]
     [Min(0)] public int energyCoreCapacity = 0;
 
@@ -112,8 +125,16 @@ public class BuildingData : ScriptableObject
 
     // ---------- стройка по анимации ----------
 
+    // Здание ставится только на захваченную стратегическую точку.
+    public bool RequiresStrategicPoint => buildingType == BuildingType.ObservationPost;
+
     // Длительность стройки: сумма длин клипов стройки, иначе buildTime.
-    public float ConstructionDuration
+    public float ConstructionDuration => stretchToBuildTime ? buildTime : ClipsDuration;
+
+    // Во сколько раз быстрее обычного проигрывать клипы стройки.
+    public float ConstructionClipSpeed => stretchToBuildTime ? ClipsDuration / Mathf.Max(0.1f, buildTime) : 1f;
+
+    private float ClipsDuration
     {
         get
         {
@@ -188,14 +209,22 @@ public class BuildingData : ScriptableObject
             }
         }
 
+        // Выключенные в префабе части (челнок, посадочные опоры) в размер здания не входят.
         foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>(true))
         {
+            if (mf.TryGetComponent(out MeshRenderer mr) && !mr.enabled) continue;
             if (mf.sharedMesh != null) Add(mf.sharedMesh.bounds, mf.transform);
         }
 
         foreach (SkinnedMeshRenderer smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            if (smr.sharedMesh != null) Add(smr.sharedMesh.bounds, smr.transform);
+            if (smr.enabled && smr.sharedMesh != null) Add(smr.sharedMesh.bounds, smr.transform);
+        }
+
+        // Части под землёй (бур казарм) не считаются: коробка начинается от точки установки.
+        if (any && total.min.y < 0f && total.max.y > 0f)
+        {
+            total.SetMinMax(new Vector3(total.min.x, 0f, total.min.z), total.max);
         }
 
         return any ? total : new Bounds(new Vector3(0f, 1.5f, 0f), new Vector3(4f, 3f, 4f));
@@ -204,10 +233,11 @@ public class BuildingData : ScriptableObject
     // ---------- цена и лимит ----------
 
     // Цена для игрока: базовая + надбавка за каждое уже стоящее или строящееся такое же здание.
-    public int GetCost(int playerId)
+    public ResourceCost GetPrice(int playerId)
     {
-        if (costIncreasePerOwned <= 0) return cost;
-        return cost + costIncreasePerOwned * Building.CountOwned(playerId, this);
+        if (costIncreasePerOwned <= 0 && requisitionIncreasePerOwned <= 0) return new ResourceCost(requisitionCost, cost);
+        int owned = Building.CountOwned(playerId, this);
+        return new ResourceCost(requisitionCost + requisitionIncreasePerOwned * owned, cost + costIncreasePerOwned * owned);
     }
 
     // Можно ли игроку строить ещё одно такое здание (лимит энергоядер от Монолитов).
@@ -222,7 +252,7 @@ public class BuildingData : ScriptableObject
 
         if (used < capacity) return true;
 
-        reason = $"лимит генераторов {used}/{capacity} — постройте ещё Монолит";
+        reason = $"лимит генераторов {used}/{capacity} — постройте ещё одно главное здание";
         return false;
     }
 }

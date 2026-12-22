@@ -1,0 +1,79 @@
+{
+ "clips": [
+  {
+   "name": "build_phasing",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_nec_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_placement",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_nec_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "range_firing",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_nec_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "special_ability_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_nec_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "vis_level_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_nec_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  }
+ ]
+}

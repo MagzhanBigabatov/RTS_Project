@@ -20,6 +20,9 @@ public class RTSUnit : MonoBehaviour
     private static readonly int IsFiringHash = Animator.StringToHash("IsFiring");
 
     private static readonly int IsMeleeHash = Animator.StringToHash("IsMelee");
+    private static readonly int IsBuildingHash = Animator.StringToHash("IsBuilding");
+    private static readonly int IsFlyingHash = Animator.StringToHash("IsFlying");
+    private static readonly int IsCapturingHash = Animator.StringToHash("IsCapturing");
 
     private NavMeshAgent agent;
 
@@ -31,6 +34,9 @@ public class RTSUnit : MonoBehaviour
 
     // Ближний бой — своя цель и свой таймер, не пересекаются со стрельбой.
     private bool hasMeleeParam;
+    private bool hasBuildingParam;
+    private bool hasCapturingParam;
+    private bool hasFlyingParam;
     private Health meleeTarget;
     private float meleeCooldown;
     private float lastHitTime = -999f;
@@ -63,7 +69,12 @@ public class RTSUnit : MonoBehaviour
                 if (p.type != AnimatorControllerParameterType.Bool) continue;
                 if (p.nameHash == IsFiringHash) hasFiringParam = true;
                 if (p.nameHash == IsMeleeHash) hasMeleeParam = true;
+                if (p.nameHash == IsBuildingHash) hasBuildingParam = true;
+                if (p.nameHash == IsCapturingHash) hasCapturingParam = true;
+                if (p.nameHash == IsFlyingHash) hasFlyingParam = true;
             }
+
+            hasMeleeEvent = HasClipEvent(animator.runtimeAnimatorController, nameof(OnMelee));
 
             if (animator.gameObject != gameObject)
             {
@@ -138,7 +149,7 @@ public class RTSUnit : MonoBehaviour
 
     public bool MoveTo(Vector3 position)
     {
-        if (!agent.enabled || !agent.isOnNavMesh ||
+        if (IsWaking || !agent.enabled || !agent.isOnNavMesh ||
             !NavMesh.SamplePosition(position, out NavMeshHit hit, 4f, agent.areaMask))
         {
             return false;
@@ -162,16 +173,252 @@ public class RTSUnit : MonoBehaviour
 
     private void Update()
     {
+        if (IsWaking)
+        {
+            UpdateWakeUp();
+            return;
+        }
+
+        if (IsFlying)
+        {
+            UpdateFlight();
+            return;
+        }
+
+        if (IsCasting)
+        {
+            UpdateCast();
+            return;
+        }
+
         UpdateStuck();
         bool inMelee = UpdateMelee();
         UpdateShooting(inMelee);
         UpdateAnimation();
     }
 
+    // ---------- пробуждение после призыва ----------
+
+    private static readonly int SpawnStateHash = Animator.StringToHash("Spawn");
+    private static readonly int IdleStateHash = Animator.StringToHash("Idle");
+
+    private float wakeTime;
+    private float wakeDuration;
+    private bool hasSpawnState;
+
+    public bool IsWaking { get; private set; }
+    public float WakeRemaining => IsWaking ? wakeDuration - wakeTime : 0f;
+
+    // Боец встаёт из-под земли. Пока идёт анимация — неуязвим и не слушается приказов.
+    public void WakeUp(float duration)
+    {
+        if (duration <= 0f) return;
+
+        IsWaking = true;
+        wakeTime = 0f;
+        wakeDuration = duration;
+        Health.IsInvulnerable = true;
+        hasSpawnState = animator != null && animator.HasState(0, SpawnStateHash);
+        if (hasSpawnState) animator.Play(SpawnStateHash, 0, 0f);
+    }
+
+    private void UpdateWakeUp()
+    {
+        wakeTime += Time.deltaTime;
+        if (wakeTime < wakeDuration)
+        {
+            // Клип растянут ровно на время пробуждения.
+            if (hasSpawnState) animator.Play(SpawnStateHash, 0, wakeTime / wakeDuration);
+            return;
+        }
+
+        IsWaking = false;
+        Health.IsInvulnerable = false;
+        if (hasSpawnState) animator.CrossFadeInFixedTime(IdleStateHash, 0.25f);
+    }
+
+    // ---------- применение скилла (Solar Pulse) ----------
+
+    private static readonly int SolarPulseStateHash = Animator.StringToHash("SolarPulse");
+
+    private SkillData castSkill;
+    private System.Action castRelease;
+    private float castTimer;
+    private bool hasCastState;
+
+    public bool IsCasting => castSkill != null;
+
+    // Где сейчас кость модели с таким именем. Нет такой — точка выстрела или точка над головой.
+    public Vector3 GetBonePosition(string boneName)
+    {
+        if (!string.IsNullOrEmpty(boneName))
+        {
+            foreach (Transform t in GetComponentsInChildren<Transform>())
+            {
+                if (t.name == boneName) return t.position;
+            }
+        }
+        return muzzlePoint != null ? muzzlePoint.position : transform.position + Vector3.up * 3f;
+    }
+
+    // Боец стоит и играет анимацию, в нужный её момент вызывается release.
+    public void BeginCast(SkillData skill, System.Action release)
+    {
+        Stop();
+        fireTarget = null;
+        meleeTarget = null;
+        SetFiring(false);
+        SetMelee(false);
+        if (animator != null) animator.SetFloat(SpeedHash, 0f);
+
+        castSkill = skill;
+        castRelease = release;
+        castTimer = 0f;
+        hasCastState = animator != null && animator.HasState(0, SolarPulseStateHash);
+        if (hasCastState) animator.CrossFadeInFixedTime(SolarPulseStateHash, 0.15f, 0, 0f);
+    }
+
+    private void UpdateCast()
+    {
+        castTimer += Time.deltaTime;
+        if (castRelease != null && castTimer >= castSkill.castTime)
+        {
+            System.Action release = castRelease;
+            castRelease = null;
+            release();
+        }
+
+        if (castSkill != null && castTimer >= castSkill.castLength) castSkill = null;
+    }
+
+    // Новый приказ прерывает анимацию. Если волна ещё не вышла — скилл не потрачен.
+    public void CancelCast()
+    {
+        if (!IsCasting) return;
+
+        castSkill = null;
+        castRelease = null;
+        if (hasCastState) animator.CrossFadeInFixedTime(IdleStateHash, 0.2f);
+    }
+
+    // ---------- прыжок ----------
+
+    private const float TakeoffTime = 0.65f; // присед перед взлётом (клип fly_launch)
+    private const float LandingTime = 0.6f;  // присед после касания (клип fly_land)
+    private const float ClimbTime = 0.8f;    // подъём и спуск
+
+    private Vector3 flyFrom;
+    private Vector3 flyTo;
+    private float flyTime;
+    private float flyDuration;
+    private float flyHeight;
+
+    public bool IsFlying { get; private set; }
+
+    // Перелёт в точку. destination — уже проверенная точка на NavMesh.
+    // На время полёта агент выключен: боец летит над стенами, не стреляет и не дерётся.
+    public void JumpTo(Vector3 destination, SkillData jump)
+    {
+        if (IsFlying) return;
+
+        Stop();
+        agent.enabled = false;
+        fireTarget = null;
+        meleeTarget = null;
+        SetFiring(false);
+        SetMelee(false);
+        if (animator != null) animator.SetFloat(SpeedHash, 0f);
+        if (hasBuildingParam) animator.SetBool(IsBuildingHash, false);
+        if (hasCapturingParam) animator.SetBool(IsCapturingHash, false);
+        if (hasFlyingParam) animator.SetBool(IsFlyingHash, true);
+
+        IsFlying = true;
+        flyTime = 0f;
+        flyFrom = transform.position;
+        flyTo = destination + Vector3.up * agent.baseOffset;
+        Vector3 flat = flyTo - flyFrom;
+        flat.y = 0f;
+        flyDuration = Mathf.Max(ClimbTime * 2f, flat.magnitude / jump.flightSpeed);
+        flyHeight = FindFlightHeight(jump.jumpHeight);
+        Health.DamageTakenMultiplier = 1f - jump.flightDamageReduction / 100f;
+    }
+
+    // 0 на земле, 1 на полной высоте.
+    private float HeightShare(float t) =>
+        Mathf.SmoothStep(0f, 1f, Mathf.Min(t, flyDuration - t) / ClimbTime);
+
+    // Точка над линией «откуда → куда». Разгон и торможение плавные: сначала набираем высоту, потом летим вперёд.
+    private Vector3 FlatPosition(float t) =>
+        Vector3.Lerp(flyFrom, flyTo, Mathf.SmoothStep(0f, 1f, t / flyDuration));
+
+    // Если по пути высокое здание или скала — вся дуга поднимается так, чтобы пройти над ними.
+    private float FindFlightHeight(float height)
+    {
+        const int samples = 64;
+        for (int i = 1; i < samples; i++)
+        {
+            float t = flyDuration * i / samples;
+            float share = HeightShare(t);
+            if (share < 0.3f) continue;
+
+            Vector3 p = FlatPosition(t);
+            if (Physics.Raycast(p + Vector3.up * 100f, Vector3.down, out RaycastHit hit, 200f) &&
+                hit.collider.GetComponentInParent<RTSUnit>() == null)
+            {
+                height = Mathf.Max(height, (hit.point.y + 2f - p.y) / share);
+            }
+        }
+        return height;
+    }
+
+    private void UpdateFlight()
+    {
+        flyTime += Time.deltaTime;
+
+        Vector3 dir = flyTo - flyFrom;
+        dir.y = 0f;
+        if (dir.sqrMagnitude > 0.01f)
+        {
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation, Quaternion.LookRotation(dir), 540f * Time.deltaTime);
+        }
+
+        float t = Mathf.Clamp(flyTime - TakeoffTime, 0f, flyDuration);
+        transform.position = FlatPosition(t) + Vector3.up * (flyHeight * HeightShare(t));
+        if (t < flyDuration) return;
+
+        // Коснулись земли.
+        Health.DamageTakenMultiplier = 1f;
+        if (hasFlyingParam) animator.SetBool(IsFlyingHash, false);
+        if (flyTime < TakeoffTime + flyDuration + LandingTime) return;
+
+        IsFlying = false;
+        agent.enabled = true;
+        agent.Warp(flyTo - Vector3.up * agent.baseOffset);
+        Stop();
+    }
+
     private bool FiresByAnimation => Squad != null && Squad.Data.fireByAnimation && hasFiringParam;
 
-    // Удары по событию OnMelee в анимации, если в Animator есть IsMelee. Иначе — по melee.cooldown.
-    private bool MeleeByAnimation => hasMeleeParam;
+    // Удары по событию OnMelee в анимации, если оно есть в клипах этого бойца. Иначе — по melee.cooldown.
+    private bool MeleeByAnimation => hasMeleeParam && hasMeleeEvent;
+
+    private bool hasMeleeEvent;
+
+    private static bool HasClipEvent(RuntimeAnimatorController controller, string eventName)
+    {
+        if (controller == null) return false;
+
+        foreach (AnimationClip clip in controller.animationClips)
+        {
+            foreach (AnimationEvent e in clip.events)
+            {
+                if (e.functionName == eventName) return true;
+            }
+        }
+
+        return false;
+    }
 
     private void SetFiring(bool value)
     {
@@ -190,8 +437,8 @@ public class RTSUnit : MonoBehaviour
             return;
         }
 
-        // В ближнем бою и во время рывка к цели не стреляем.
-        if (inMelee || Squad.IsCharging)
+        // В ближнем бою, во время рывка к цели, пока отряд связан боем и в круге Solar Pulse — не стреляем.
+        if (inMelee || Squad.IsCharging || Squad.IsTiedUp || SolarPulseZone.Blocks(PlayerId, transform.position))
         {
             fireTarget = null;
             SetFiring(false);
@@ -294,6 +541,8 @@ public class RTSUnit : MonoBehaviour
         {
             return false;
         }
+
+        if (Squad.Data.tiesUpInMelee && meleeTarget.Squad != null) meleeTarget.Squad.TieUp(Squad);
 
         // Лицом к цели.
         Vector3 look = meleeTarget.transform.position - transform.position;
@@ -452,5 +701,9 @@ public class RTSUnit : MonoBehaviour
         }
 
         animator.SetFloat(SpeedHash, speed);
+
+        // Анимации работы (если они есть в Animator): строит здание, захватывает точку.
+        if (hasBuildingParam) animator.SetBool(IsBuildingHash, Squad != null && Squad.Builder != null && Squad.Builder.IsWorking);
+        if (hasCapturingParam) animator.SetBool(IsCapturingHash, Squad != null && Squad.IsCapturing);
     }
 }

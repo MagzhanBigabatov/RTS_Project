@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d0c0de5c0a4e1b9f00000000000001, type: 3}
+  m_Name: SpaceMarines
+  m_EditorClassIdentifier: Assembly-CSharp::UnitData
+  unitName: Space Marines
+  unitType: 1
+  armorType: 1
+  icon: {fileID: 21300000, guid: 58dcf9537984c5c4887de0d464192778, type: 3}
+  description: "\u041E\u0441\u043D\u043E\u0432\u043D\u0430\u044F \u043F\u0435\u0445\u043E\u0442\u0430
+    \u041A\u043E\u0441\u043C\u043E\u0434\u0435\u0441\u0430\u043D\u0442\u0430."
+  memberPrefab: {fileID: 179264702380101986, guid: 0b75c340e4d4714468cc82593b3c5368, type: 3}
+  maxHealth: 400
+  moveSpeed: 3
+  weapon:
+    damage: 28
+    range: 18
+    cooldown: 1.5
+    penetration:
+    - armor: 0
+      percent: 100
+    - armor: 1
+      percent: 80
+    - armor: 2
+      percent: 60
+    - armor: 3
+      percent: 30
+    - armor: 4
+      percent: 20
+    - armor: 5
+      percent: 50
+    - armor: 6
+      percent: 40
+  melee:
+    damage: 18
+    range: 2.5
+    cooldown: 1.5
+    penetration:
+    - armor: 0
+      percent: 80
+    - armor: 1
+      percent: 50
+    - armor: 2
+      percent: 40
+    - armor: 5
+      percent: 30
+    - armor: 3
+      percent: 50
+    - armor: 4
+      percent: 30
+    - armor: 6
+      percent: 20
+  fireByAnimation: 1
+  defaultCombatMode: 0
+  startSquadSize: 4
+  maxSquadSize: 8
+  formationSpacing: 2
+  requiredTier: 1
+  requiredBuildings:
+  - {fileID: 11400000, guid: f257d536d55551f4aa7935c6ed89efbe, type: 2}
+  cost: 0
+  requisitionCost: 200
+  buildTime: 18
+  reinforceCost: 0
+  reinforceRequisition: 50
+  reinforceTime: 8
+  canCapturePoints: 1
+  buildableBuildings: []
+  skills: []

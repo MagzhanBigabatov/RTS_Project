@@ -288,7 +288,8 @@ public class FogOfWarManager : MonoBehaviour
         }
     }
 
-    private float GetUnitSight(UnitData d)
+    // Радиус обзора отряда в метрах.
+    public float GetUnitSight(UnitData d)
     {
         return d.unitType switch
         {

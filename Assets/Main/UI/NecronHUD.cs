@@ -79,6 +79,7 @@ public class NecronHUD : MonoBehaviour
 
     private readonly CommandSlot[] orderSlots = new CommandSlot[4];
     private readonly CommandSlot[] actionSlots = new CommandSlot[6];
+    private readonly CommandSlot[] readySlots = new CommandSlot[4]; // готовые к призыву отряды, над панелью
     private GameObject tooltipRoot;
     private TMP_Text tooltipText;
     private string hoveredTooltip;
@@ -95,6 +96,8 @@ public class NecronHUD : MonoBehaviour
     private static readonly Color ColEmerald = new Color(0.24f, 0.80f, 0.42f, 1f);
     private static readonly Color ColHpGreen = new Color(0.20f, 0.74f, 0.36f, 1f);
     private static readonly Color ColCrimson = new Color(0.88f, 0.26f, 0.20f, 1f);
+    private static readonly Color ColRequisition = new Color(0.56f, 0.78f, 1f, 1f);
+    private TMP_Text requisitionText;
     private static readonly Color ColDivider = new Color(0.36f, 0.35f, 0.28f, 0.65f);
 
     private class CommandSlot
@@ -205,7 +208,7 @@ public class NecronHUD : MonoBehaviour
         bar.anchorMax = new Vector2(0f, 1f);
         bar.pivot = new Vector2(0f, 1f);
         bar.anchoredPosition = new Vector2(14f, -12f);
-        bar.sizeDelta = new Vector2(436f, 52f);
+        bar.sizeDelta = new Vector2(690f, 52f);
 
         Image eIcon = CreateImage("EnergyIcon", bar, spEnergy, Color.white);
         eIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
@@ -234,6 +237,14 @@ public class NecronHUD : MonoBehaviour
         div.pivot = new Vector2(0.5f, 0.5f);
         div.anchoredPosition = new Vector2(248f, -1f);
         div.sizeDelta = new Vector2(2f, 24f);
+
+        // Второй ресурс: реквизиция у Космодесанта, ускорение от постов у Некронов.
+        requisitionText = CreateText("Requisition", bar, "", 16, FontStyles.Bold, ColRequisition, TextAlignmentOptions.Left);
+        requisitionText.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+        requisitionText.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+        requisitionText.rectTransform.pivot = new Vector2(0f, 0.5f);
+        requisitionText.rectTransform.anchoredPosition = new Vector2(262f, -1f);
+        requisitionText.rectTransform.sizeDelta = new Vector2(246f, 28f);
 
         playerTagText = CreateText("PlayerTag", bar, "Player1  [F1/F2]", 15, FontStyles.Bold, ColParchment, TextAlignmentOptions.Right);
         playerTagText.rectTransform.anchorMin = new Vector2(1f, 0.5f);
@@ -382,7 +393,7 @@ public class NecronHUD : MonoBehaviour
         banner.anchorMin = new Vector2(0.5f, 1f);
         banner.anchorMax = new Vector2(0.5f, 1f);
         banner.pivot = new Vector2(0.5f, 1f);
-        banner.anchoredPosition = new Vector2(0f, -14f);
+        banner.anchoredPosition = new Vector2(0f, -72f); // ниже плашки ресурсов
         banner.sizeDelta = new Vector2(670f, 44f);
 
         modeBannerGo = banner.gameObject;
@@ -451,6 +462,20 @@ public class NecronHUD : MonoBehaviour
         infoPanel.pivot = new Vector2(0.5f, 0f);
         infoPanel.anchoredPosition = new Vector2(-108f, 10f);
         infoPanel.sizeDelta = new Vector2(920f, 212f);
+
+        // Готовые к призыву отряды (Flayed Ones) — ряд иконок над левым краем панели.
+        RectTransform readyBar = new GameObject("ReadySquads", typeof(RectTransform)).GetComponent<RectTransform>();
+        readyBar.SetParent(root, false);
+        readyBar.anchorMin = new Vector2(0.5f, 0f);
+        readyBar.anchorMax = new Vector2(0.5f, 0f);
+        readyBar.pivot = new Vector2(0f, 0f);
+        readyBar.anchoredPosition = new Vector2(-568f, 230f);
+        readyBar.sizeDelta = new Vector2(360f, 82f);
+        for (int i = 0; i < readySlots.Length; i++)
+        {
+            readySlots[i] = BuildSocketSlot($"Ready_{i}", readyBar, i * 90f, 0f, 82f);
+            readySlots[i].contentRoot.transform.parent.gameObject.SetActive(false);
+        }
 
         RectTransform portSocket = CreateSlicedPanel("PortraitSocket", infoPanel, spSocket, Color.white);
         portSocket.anchorMin = new Vector2(0f, 1f);
@@ -742,6 +767,7 @@ public class NecronHUD : MonoBehaviour
         UpdateResources();
         UpdateModeBanner();
         UpdateSelectionAndCommands();
+        UpdateReadySquads();
         UpdateTooltip();
         UpdateMinimapMarkers();
         UpdateMinimapCameraFrustum();
@@ -758,6 +784,16 @@ public class NecronHUD : MonoBehaviour
 
         energyValueText.text = energy.ToString();
         energyIncomeText.text = $"{(income >= 0 ? "+" : "")}{income} / мин";
+        if (bm.UsesRequisition(id))
+        {
+            requisitionText.text = $"Рекв.: {bm.GetRequisition(id)}  <size=80%><color=#D6B35C>+{bm.GetRequisitionIncome(id)} / мин</color></size>";
+        }
+        else
+        {
+            float bonus = (1f - bm.GetTimeMultiplier(id)) * 100f;
+            requisitionText.text = bonus > 0.5f ? $"Посты: время работ −{bonus:0}%" : "Нет Listening Post";
+        }
+
         playerTagText.text = $"{bm.GetPlayerName(id)}  [F1/F2]";
     }
 
@@ -782,6 +818,18 @@ public class NecronHUD : MonoBehaviour
             modeBannerBg.color = new Color(0.45f, 0.95f, 0.58f, 1f);
             modeBannerText.text = "[M] ДВИЖЕНИЕ — Кликните ЛКМ по точке на карте (ПКМ / Esc — отмена)";
         }
+        else if (pc.IsDeployMode)
+        {
+            modeBannerGo.SetActive(true);
+            modeBannerBg.color = new Color(0.45f, 0.95f, 0.58f, 1f);
+            modeBannerText.text = $"ПРИЗЫВ: {pc.DeployUnit.unitName} — ЛКМ по видимой точке (ПКМ / Esc — отмена)";
+        }
+        else if (pc.IsJumpMode)
+        {
+            modeBannerGo.SetActive(true);
+            modeBannerBg.color = new Color(0.55f, 0.75f, 1f, 1f);
+            modeBannerText.text = "ПРЫЖОК — Кликните ПКМ, куда приземлиться (ЛКМ / Esc — отмена)";
+        }
         else if (pc.IsPlacingBuilding && pc.PlacingBuilding != null)
         {
             modeBannerGo.SetActive(true);
@@ -791,6 +839,43 @@ public class NecronHUD : MonoBehaviour
         else
         {
             modeBannerGo.SetActive(false);
+        }
+    }
+
+    private readonly List<UnitData> readyKinds = new();
+
+    // Одинаковые отряды — одна иконка с числом. Клик — выбрать точку на карте.
+    private void UpdateReadySquads()
+    {
+        PlayerController pc = PlayerController.Instance;
+        BattleManager bm = BattleManager.Instance;
+        readyKinds.Clear();
+        IReadOnlyList<UnitData> ready = bm != null ? bm.GetReadySquads(bm.LocalPlayerId) : null;
+        if (ready != null)
+        {
+            foreach (UnitData u in ready) if (!readyKinds.Contains(u)) readyKinds.Add(u);
+        }
+
+        for (int i = 0; i < readySlots.Length; i++)
+        {
+            CommandSlot slot = readySlots[i];
+            GameObject socket = slot.contentRoot.transform.parent.gameObject;
+            bool show = i < readyKinds.Count;
+            if (socket.activeSelf != show)
+            {
+                socket.SetActive(show);
+                if (!show && hoveredTooltip == slot.tooltip) hoveredTooltip = null;
+            }
+            if (!show) continue;
+
+            UnitData unit = readyKinds[i];
+            int count = 0;
+            foreach (UnitData u in ready) if (u == unit) count++;
+
+            SetSlot(slot, ResolveUnitIcon(unit), "", $"x{count}", true,
+                    pc != null && pc.IsDeployMode && pc.DeployUnit == unit,
+                    $"{unit.unitName} готовы — нажмите и выберите любую видимую точку карты",
+                    () => pc?.BeginDeployMode(unit));
         }
     }
 
@@ -836,7 +921,7 @@ public class NecronHUD : MonoBehaviour
     {
         portraitImage.enabled = false;
         emptyEmblemGo.SetActive(true);
-        portraitBadgeText.text = "NECRONS";
+        portraitBadgeText.text = LocalFactionName();
         titleText.color = ColParchment;
         titleText.text = "Выберите юнит или здание";
         subtitleText.color = ColGold;
@@ -865,7 +950,7 @@ public class NecronHUD : MonoBehaviour
         titleText.color = isEnemy ? new Color(1f, 0.72f, 0.68f, 1f) : ColParchment;
         titleText.text = isEnemy ? $"{d.buildingName}  [ВРАГ]" : d.buildingName;
         subtitleText.color = isEnemy ? ColCrimson : ColGold;
-        subtitleText.text = isEnemy ? $"{GetBuildingRoleLabel(d)} · {ownerName}" : GetBuildingRoleLabel(d);
+        subtitleText.text = isEnemy ? $"{GetBuildingRoleLabel(d, b.PlayerId)} · {ownerName}" : GetBuildingRoleLabel(d, b.PlayerId);
 
         hpBarRoot.SetActive(true);
         hpFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(cur / max), 1f);
@@ -874,6 +959,8 @@ public class NecronHUD : MonoBehaviour
 
         string stats = $"Броня: {d.armorType}   ·   Тир: {(BattleManager.Instance != null ? BattleManager.Instance.GetTier(b.PlayerId) : 1)}";
         if (d.energyIncome > 0) stats += $"   ·   Доход энергии: +{d.energyIncome} / мин";
+        if (d.requisitionIncome > 0) stats += $"   ·   Реквизиция: +{d.requisitionIncome} / мин";
+        if (d.timeReductionPercent > 0f) stats += $"\nНайм, стройка и исследования: время −{d.timeReductionPercent:0}%";
         if (d.weapon.CanShoot) stats += $"\nОборона: урон {d.weapon.damage:0}   ·   дальность {d.weapon.range:0}";
         statsText.text = stats;
 
@@ -905,7 +992,10 @@ public class NecronHUD : MonoBehaviour
         else
         {
             progressRoot.SetActive(false); HideQueueWidget();
-            rightBayStatusText.text = d.buildingType == BuildingType.Production ? "Производство\nготово" : $"Энергия\n+{d.energyIncome}/мин";
+            rightBayStatusText.text = d.buildingType == BuildingType.Production ? "Производство\nготово"
+                : d.energyIncome > 0 ? $"Энергия\n+{d.energyIncome}/мин"
+                : d.requisitionIncome > 0 ? $"Реквизиция\n+{d.requisitionIncome}/мин"
+                : "Построено";
         }
 
         List<UnitData> units = GetProducibleUnits(d);
@@ -918,8 +1008,8 @@ public class NecronHUD : MonoBehaviour
 
             bool canOrder = b.CanOrder(u, out string reason);
             string hk = i < keys.Length ? keys[i] : "";
-            string costStr = u.cost > 0 ? $"{u.cost}" : "";
-            string tip = $"Заказать: {u.unitName} [{hk}] — Цена: {u.cost} эн. · Время: {u.buildTime:0} с" +
+            string costStr = u.Price.ToShortString();
+            string tip = $"Заказать: {u.unitName} [{hk}] — Цена: {u.Price} · Время: {u.buildTime / BattleManager.WorkSpeed(b.PlayerId):0} с" +
                          (canOrder ? "" : $" ({reason})");
 
             SetSlot(actionSlots[i], ResolveUnitIcon(u), hk, costStr, canOrder, false, tip, () => b.Order(u));
@@ -937,11 +1027,11 @@ public class NecronHUD : MonoBehaviour
             bool done = bmR != null && bmR.HasUpgrade(b.PlayerId, up);
             bool can = b.CanResearch(up, out string why);
             string hk = rKeys[i];
-            string tipR = $"{up.upgradeName} [{hk}] — Цена: {up.cost} эн. · Время: {up.ResearchDuration:0} с" +
+            string tipR = $"{up.upgradeName} [{hk}] — Цена: {up.Price} · Время: {up.ResearchDuration / BattleManager.WorkSpeed(b.PlayerId):0} с" +
                           (string.IsNullOrEmpty(up.description) ? "" : " — " + up.description) +
                           (can ? "" : $" ({why})");
 
-            SetSlot(orderSlots[i], up.icon != null ? up.icon : spCmdBuild, hk, done ? "OK" : $"{up.cost}",
+            SetSlot(orderSlots[i], up.icon != null ? up.icon : spCmdBuild, hk, done ? "OK" : up.Price.ToShortString(),
                     can, done, tipR, () => b.Research(up));
         }
 
@@ -954,7 +1044,7 @@ public class NecronHUD : MonoBehaviour
                 "",
                 true,
                 false,
-                "Отмена [X] — Отменить последний заказ в очереди и вернуть энергию",
+                "Отмена [X] — Отменить последний заказ в очереди и вернуть ресурсы",
                 () => b.CancelLastOrder());
         }
     }
@@ -981,7 +1071,7 @@ public class NecronHUD : MonoBehaviour
         titleText.color = isEnemy ? new Color(1f, 0.72f, 0.68f, 1f) : ColParchment;
         titleText.text = isEnemy ? $"{d.unitName}  [ВРАГ]" : d.unitName;
         subtitleText.color = isEnemy ? ColCrimson : ColGold;
-        subtitleText.text = isEnemy ? $"{GetUnitRoleLabel(d)} · {ownerName}" : GetUnitRoleLabel(d);
+        subtitleText.text = isEnemy ? $"{GetUnitRoleLabel(d, squad.PlayerId)} · {ownerName}" : GetUnitRoleLabel(d, squad.PlayerId);
 
         hpBarRoot.SetActive(true);
         hpFill.rectTransform.anchorMax = new Vector2(ratio, 1f);
@@ -990,6 +1080,7 @@ public class NecronHUD : MonoBehaviour
 
         string stats = $"Броня: {d.armorType}   ·   Скорость: {d.moveSpeed:0.0}";
         if (d.weapon.CanShoot) stats += $"\nОружие: урон {d.weapon.damage * squad.Bonuses.RangedMul:0}   ·   дальность {squad.WeaponRange:0}";
+        else if (squad.HasMelee) stats += $"\nБлижний бой: урон {d.melee.damage * squad.Bonuses.MeleeMul:0}";
         statsText.text = stats;
 
         if (isEnemy)
@@ -1003,7 +1094,33 @@ public class NecronHUD : MonoBehaviour
 
         rightBayStatusText.color = ColMuted;
 
-        if (squad.Builder != null && squad.Builder.IsBuilding && squad.Builder.CurrentBuilding != null)
+        if (squad.IsWaking)
+        {
+            HideQueueWidget();
+            focusTagRoot.SetActive(false);
+            progressRoot.SetActive(true);
+            progressFill.rectTransform.anchorMax = new Vector2(1f - Mathf.Clamp01(squad.WakeRemaining / Mathf.Max(0.1f, d.wakeUpTime)), 1f);
+            progressText.text = $"Пробуждение: {squad.WakeRemaining:0} с — неуязвимы";
+        }
+        else if (squad.IsInPulse && d.weapon.CanShoot)
+        {
+            HideQueueWidget();
+            progressRoot.SetActive(false);
+            focusTagRoot.SetActive(true);
+            focusTagText.text = squad.HasMelee
+                ? "SOLAR PULSE — в круге стрелять нельзя, только ближний бой"
+                : "SOLAR PULSE — в круге стрелять нельзя, уводите отряд";
+        }
+        else if (squad.IsTiedUp && d.weapon.CanShoot)
+        {
+            HideQueueWidget();
+            progressRoot.SetActive(false);
+            focusTagRoot.SetActive(true);
+            focusTagText.text = squad.HasMelee
+                ? "СВЯЗАНЫ БОЕМ — стрелять нельзя, отряд отбивается врукопашную"
+                : "СВЯЗАНЫ БОЕМ — стрелять нельзя, уводите отряд";
+        }
+        else if (squad.Builder != null && squad.Builder.IsBuilding && squad.Builder.CurrentBuilding != null)
         {
             HideQueueWidget();
             float p = Mathf.Clamp01(squad.Builder.Progress / Mathf.Max(0.1f, squad.Builder.Duration));
@@ -1020,6 +1137,18 @@ public class NecronHUD : MonoBehaviour
             Sprite icon = ResolveUnitIcon(d);
             ShowQueueWidget(icon, squad.ReinforceProgress, squad.ReinforceRemaining, null, squad.ReinforceQueue - 1, icon,
                             $"Пополнение в очереди: {squad.ReinforceQueue}   ·   бойцов {squad.Count} / {squad.MaxSquadSize}");
+        }
+        else if (squad.CaptureTarget != null)
+        {
+            StrategicPoint sp = squad.CaptureTarget;
+            bool lowering = sp.FlagPlayerId >= 0 && sp.FlagPlayerId != squad.PlayerId;
+            HideQueueWidget();
+            focusTagRoot.SetActive(false);
+            progressRoot.SetActive(true);
+            progressFill.rectTransform.anchorMax = new Vector2(sp.FlagProgress, 1f);
+            progressText.text = !squad.IsCapturing ? "Идёт захватывать точку"
+                : lowering ? $"Опускает чужой флаг: {sp.FlagProgress * 100f:0}%"
+                : $"Захват точки: {sp.FlagProgress * 100f:0}%";
         }
         else if (squad.HasFocusTarget)
         {
@@ -1056,6 +1185,8 @@ public class NecronHUD : MonoBehaviour
                 : $"Бойцов\n{squad.Count} / {squad.MaxSquadSize}";
         }
 
+        if (squad.IsWaking) return; // приказов ещё не слушаются
+
         PlayerController pc = PlayerController.Instance;
 
         SetSlot(
@@ -1078,12 +1209,12 @@ public class NecronHUD : MonoBehaviour
             "Стоп [S] — Немедленно остановить отряд и сбросить фокус цели",
             () => pc?.IssueStopCommand());
 
-        bool canFocus = d.weapon.CanShoot;
+        bool canFocus = squad.CanFight;
         if (!canFocus && allSelected != null)
         {
             foreach (Squad s in allSelected)
             {
-                if (s != null && s.Data != null && s.Data.weapon.CanShoot) { canFocus = true; break; }
+                if (s != null && s.Data != null && s.CanFight) { canFocus = true; break; }
             }
         }
 
@@ -1096,7 +1227,7 @@ public class NecronHUD : MonoBehaviour
                 "",
                 true,
                 pc != null && pc.IsFocusAttackMode,
-                "Выбор цели [A] — Сфокусировать стрельбу на одном враге (не отвлекаться на других)",
+                "Выбор цели [A] — Сосредоточить атаку на одном враге (не отвлекаться на других)",
                 () => pc?.BeginFocusAttackMode());
         }
 
@@ -1115,11 +1246,43 @@ public class NecronHUD : MonoBehaviour
                 () => { foreach (Squad s in pc.SelectedSquads) if (s != null) s.ToggleCombatMode(); });
         }
 
+        SkillData jump = squad.JumpSkill;
+        if (jump != null)
+        {
+            bool ready = squad.CanJump(out string jReason);
+            SetSlot(
+                actionSlots[squad.CanToggleMode ? 1 : 0],
+                jump.icon,
+                jump.hotkey.ToString(),
+                squad.JumpCooldownLeft > 0f ? $"{Mathf.CeilToInt(squad.JumpCooldownLeft)}" : jump.Price.ToShortString(),
+                ready,
+                (pc != null && pc.IsJumpMode) || squad.IsWalkingToJump,
+                $"{jump.skillName} [{jump.hotkey}] — {jump.description} Радиус {squad.JumpRange:0} м, перезарядка {jump.cooldown:0} с" +
+                (ready ? "" : $" ({jReason})"),
+                () => pc?.BeginJumpMode());
+        }
+
+        SkillData pulse = squad.PulseSkill;
+        if (pulse != null)
+        {
+            bool ready = squad.CanPulse(out string pReason);
+            SetSlot(
+                actionSlots[(squad.CanToggleMode ? 1 : 0) + (jump != null ? 1 : 0)],
+                pulse.icon,
+                pulse.hotkey.ToString(),
+                squad.PulseCooldownLeft > 0f ? $"{Mathf.CeilToInt(squad.PulseCooldownLeft)}" : pulse.Price.ToShortString(),
+                ready,
+                squad.IsCasting,
+                $"{pulse.skillName} [{pulse.hotkey}] — {pulse.description} Радиус {squad.PulseRadius:0} м, держится {pulse.effectDuration:0} с, " +
+                $"перезарядка {pulse.cooldown:0} с" + (ready ? "" : $" ({pReason})"),
+                () => pc?.PulseSelected());
+        }
+
         if (squad.CanEverReinforce)
         {
             bool canReinf = squad.CanReinforce(out string rReason);
-            string costTxt = d.reinforceCost > 0 ? $"{d.reinforceCost}" : "";
-            string tip = $"Пополнить отряд [R] — Добавить бойца ({squad.Count}/{squad.MaxSquadSize}), цена: {d.reinforceCost} эн." +
+            string costTxt = d.ReinforcePrice.ToShortString();
+            string tip = $"Пополнить отряд [R] — Добавить бойца ({squad.Count}/{squad.MaxSquadSize}), цена: {d.ReinforcePrice}" +
                          (canReinf ? "" : $" ({rReason})");
             SetSlot(orderSlots[3], spCmdReinforce, "R", costTxt, canReinf, false, tip, () => squad.RequestReinforce());
         }
@@ -1136,12 +1299,16 @@ public class NecronHUD : MonoBehaviour
                 if (bd == null) continue;
 
                 int pid = bm != null ? bm.LocalPlayerId : squad.PlayerId;
-                int cost = bd.GetCost(pid);
+                ResourceCost price = bd.GetPrice(pid);
                 bool okLimit = SquadBuilder.CanAffordAndLimit(bd, pid, out string why);
                 bool canBuild = !squad.Builder.IsBuilding && okLimit;
                 bool placingThis = pc != null && pc.IsPlacingBuilding && pc.PlacingBuilding == bd;
                 string hk = i < bKeys.Length ? bKeys[i] : "";
-                string tip = $"Построить: {bd.buildingName} [{hk}] — Цена: {cost} эн. · {bd.ConstructionDuration:0} с · +{bd.energyIncome} эн./мин" +
+                string tip = $"Построить: {bd.buildingName} [{hk}] — Цена: {price} · {bd.ConstructionDuration / BattleManager.WorkSpeed(pid):0} с" +
+                             (bd.energyIncome > 0 ? $" · +{bd.energyIncome} эн./мин" : "") +
+                             (bd.requisitionIncome > 0 ? $" · +{bd.requisitionIncome} рекв./мин" : "") +
+                             (bd.timeReductionPercent > 0f ? $" · время работ −{bd.timeReductionPercent:0}%" : "") +
+                             (bd.RequiresStrategicPoint ? " · только на захваченной точке" : "") +
                              (squad.Builder.IsBuilding ? " (строители заняты)" : "") +
                              (!okLimit ? $" ({why})" : "");
 
@@ -1149,7 +1316,7 @@ public class NecronHUD : MonoBehaviour
                     actionSlots[i],
                     ResolveBuildingIcon(bd) ?? spCmdBuild,
                     hk,
-                    $"{cost}",
+                    price.ToShortString(),
                     canBuild,
                     placingThis,
                     tip,
@@ -1248,7 +1415,15 @@ public class NecronHUD : MonoBehaviour
 
         int used = 0;
 
-        if (FataMorganaTerrain.Instance != null && FataMorganaTerrain.Instance.Data != null)
+        // Точки цветом владельца: ничья — золотая, своя — зелёная, вражеская — красная.
+        foreach (StrategicPoint sp in StrategicPoint.All)
+        {
+            if (sp == null) continue;
+            Color c = sp.OwnerId < 0 ? ColGold : sp.OwnerId == localId ? ColEmerald : ColCrimson;
+            PlaceMinimapDot(ref used, sp.transform.position, min, max, c, 7f);
+        }
+
+        if (StrategicPoint.All.Count == 0 && FataMorganaTerrain.Instance != null && FataMorganaTerrain.Instance.Data != null)
         {
             var pts = FataMorganaTerrain.Instance.Data.strategicPoints;
             if (pts != null)
@@ -1357,8 +1532,9 @@ public class NecronHUD : MonoBehaviour
             return d.producibleUnits;
         }
 
+        // Запасной список — только для главного здания. Пустой список у других (Summoning Core) значит «никого не нанимает».
         var fallback = new List<UnitData>();
-        if (d.buildingType == BuildingType.Production)
+        if (d.buildingType == BuildingType.Production && d.keepsPlayerAlive)
         {
             if (scarabsData != null) fallback.Add(scarabsData);
             if (warriorsData != null) fallback.Add(warriorsData);
@@ -1530,28 +1706,44 @@ public class NecronHUD : MonoBehaviour
         return spMonolith;
     }
 
-    private static string GetUnitRoleLabel(UnitData d)
+    private static string LocalFactionName()
     {
+        BattleManager bm = BattleManager.Instance;
+        FactionData f = bm != null ? bm.GetFaction(bm.LocalPlayerId) : null;
+        return f != null ? f.DisplayName.ToUpperInvariant() : "";
+    }
+
+    // «Некронов», «Космодесанта» — из FactionData.
+    private static string FactionGenitive(int playerId)
+    {
+        FactionData f = BattleManager.Instance != null ? BattleManager.Instance.GetFaction(playerId) : null;
+        return f != null ? f.NameGenitive : "";
+    }
+
+    private static string GetUnitRoleLabel(UnitData d, int playerId)
+    {
+        string of = FactionGenitive(playerId);
+        if (d.armorType == ArmorType.Commander || d.armorType == ArmorType.Lord) return $"Командир {of}";
         return d.unitType switch
         {
-            UnitType.Builder => "Строители Некронов",
-            UnitType.Infantry => "Пехота Некронов",
-            UnitType.HeavyInfantry => "Командир / Элита Некронов",
-            UnitType.Vehicle => "Техника Некронов",
-            UnitType.HeavyVehicle => "Тяжёлая техника Некронов",
-            _ => "Юнит Некронов",
+            UnitType.Builder => $"Строители {of}",
+            UnitType.Infantry => $"Пехота {of}",
+            UnitType.HeavyInfantry => $"Элита {of}",
+            UnitType.Vehicle => $"Техника {of}",
+            UnitType.HeavyVehicle => $"Тяжёлая техника {of}",
+            _ => $"Юнит {of}",
         };
     }
 
-    private static string GetBuildingRoleLabel(BuildingData d)
+    private static string GetBuildingRoleLabel(BuildingData d, int playerId)
     {
         return d.buildingType switch
         {
-            BuildingType.Production => "Главное здание · Производство",
+            BuildingType.Production => d.producibleUnits != null && d.producibleUnits.Count > 0 ? "Производство отрядов" : "Производство",
             BuildingType.EnergyCore => "Энергетическая постройка",
             BuildingType.Defense => "Оборонительная турель",
-            BuildingType.ObservationPost => "Пост наблюдения",
-            _ => "Здание Некронов",
+            BuildingType.ObservationPost => "Пост на стратегической точке",
+            _ => $"Здание {FactionGenitive(playerId)}",
         };
     }
 

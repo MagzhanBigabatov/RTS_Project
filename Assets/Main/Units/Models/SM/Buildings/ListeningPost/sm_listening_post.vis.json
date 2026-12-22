@@ -1,0 +1,805 @@
+{
+ "clips": [
+  {
+   "name": "build",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_placement",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "death_sat_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0,
+      2
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0,
+      2
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0,
+      2
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "idle_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "idle_2",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_listening_post",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_arm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_balljoint_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_1_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_2_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_3_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_fan_4_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_forarm_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_l",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_listening_post_nub_r",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  }
+ ]
+}

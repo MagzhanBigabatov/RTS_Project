@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &6845847370471769463
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -705945835614874871, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 562852288417724883, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Name
+      value: StrategicPoint
+      objectReference: {fileID: 0}
+    - target: {fileID: 2063163558956211215, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2085561713847124740, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2983687162101627476, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 6b934319600cf694aaacbe6de3612d5f, type: 2}
+    - target: {fileID: 6501191954394263463, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4177657999449932917}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2343077228489362918}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6077356039643366925}
+  m_SourcePrefab: {fileID: 100100000, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+--- !u!1 &6034889713965217830 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ef7b0bcb241c34f4faf1130ec0629f50, type: 3}
+  m_PrefabInstance: {fileID: 6845847370471769463}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4177657999449932917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6034889713965217830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a1b8d22800fbf64088cb151b3762341, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CommandPoint
+  commandPosition: {fileID: 0}
+--- !u!114 &2343077228489362918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6034889713965217830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fdd285352fa1c740b90d3cf5fb517cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StrategicPoint
+  captureTime: 10
+  captureRadius: 6
+  pointRadius: 4.2
+  animator: {fileID: 0}
+  neutralState: Uncaptured
+--- !u!114 &6077356039643366925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6034889713965217830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff

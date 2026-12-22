@@ -28,7 +28,7 @@ public class BuildBuildingButton : MonoBehaviour
 
         if (label != null && building != null)
         {
-            label.text = $"{building.buildingName}\n{building.GetCost(bm != null ? bm.LocalPlayerId : 0)} эн. · {building.ConstructionDuration:0} с";
+            label.text = $"{building.buildingName}\n{building.GetPrice(bm != null ? bm.LocalPlayerId : 0)} · {building.ConstructionDuration:0} с";
         }
     }
 

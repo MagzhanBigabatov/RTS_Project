@@ -17,6 +17,9 @@ public class Health : MonoBehaviour
 
     public event Action<Health> Died;
 
+    // Доля получаемого урона: 1 — обычный, 0.5 — вдвое меньше (прыжок Assault Marines).
+    public float DamageTakenMultiplier { get; set; } = 1f;
+
     public void Init(int playerId, ArmorType armor, float maxHealth, Squad squad, Building building)
     {
         PlayerId = playerId;
@@ -46,8 +49,13 @@ public class Health : MonoBehaviour
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
 
+    // Пробуждающийся отряд: урон не проходит, враги сами его не выбирают целью.
+    public bool IsInvulnerable { get; set; }
+
     public void TakeDamage(float amount)
     {
+        if (IsInvulnerable) return;
+        amount *= DamageTakenMultiplier;
         if (IsDead || amount <= 0f)
         {
             return;
@@ -96,7 +104,7 @@ public class Health : MonoBehaviour
 
         foreach (Health h in All)
         {
-            if (h.PlayerId == playerId || h.IsDead)
+            if (h.PlayerId == playerId || h.IsDead || h.IsInvulnerable)
             {
                 continue;
             }

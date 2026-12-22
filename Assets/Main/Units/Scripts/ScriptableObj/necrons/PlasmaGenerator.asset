@@ -15,6 +15,7 @@ MonoBehaviour:
   buildingName: Plasma Generator
   buildingType: 1
   prefab: {fileID: 4616436580482262626, guid: 681de0aa4450a234a84b04f943bafe87, type: 3}
+  keepsPlayerAlive: 0
   icon: {fileID: 21300000, guid: a1ec0001000040008000000000000005, type: 3}
   description: "\u0414\u0430\u0451\u0442 +10 \u044D\u043D\u0435\u0440\u0433\u0438\u0438
     \u0432 \u043C\u0438\u043D\u0443\u0442\u0443."
@@ -26,8 +27,12 @@ MonoBehaviour:
     cooldown: 1.5
     penetration: []
   cost: 0
+  requisitionCost: 0
   costIncreasePerOwned: 25
+  requisitionIncreasePerOwned: 0
   buildTime: 20
+  stretchToBuildTime: 0
+  startProgress: 0
   constructionClipNames:
   - build_1
   - build_2
@@ -39,6 +44,8 @@ MonoBehaviour:
   extraBuilderSpeed: 0.5
   footprint: {x: 0, y: 0}
   energyIncome: 50
+  requisitionIncome: 0
+  timeReductionPercent: 0
   energyCoreCapacity: 0
   maxQueue: 5
   producibleUnits: []

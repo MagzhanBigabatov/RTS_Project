@@ -12,7 +12,10 @@ public class UpgradeData : ScriptableObject
     [TextArea(1, 3)] public string description;
 
     [Header("Цена и время")]
+    [Tooltip("Цена в энергии.")]
     [Min(0)] public int cost = 100;
+    [Tooltip("Цена в реквизиции.")]
+    [Min(0)] public int requisitionCost = 0;
     [Tooltip("Время исследования, если не заданы клипы анимации (ниже).")]
     [Min(0.1f)] public float researchTime = 30f;
     [Tooltip("Клипы анимации здания во время исследования, по порядку (имена в FBX здания). " +
@@ -50,6 +53,8 @@ public class UpgradeData : ScriptableObject
     public float speedPercent = 0f;
     [Tooltip("+ к максимальному размеру отряда.")]
     public int maxSquadSizeBonus = 0;
+
+    public ResourceCost Price => new ResourceCost(requisitionCost, cost);
 
     // Длительность исследования: сумма клипов или researchTime.
     public float ResearchDuration

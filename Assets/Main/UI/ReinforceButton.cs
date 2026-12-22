@@ -25,7 +25,7 @@ public class ReinforceButton : MonoBehaviour
         if (label != null)
         {
             label.text = s != null && s.CanEverReinforce
-                ? $"Пополнить\n{s.Data.reinforceCost} эн. · {s.Data.reinforceTime:0} с"
+                ? $"Пополнить\n{s.Data.ReinforcePrice} · {s.Data.reinforceTime:0} с"
                 : "Пополнить";
         }
     }

@@ -15,3 +15,11 @@ MonoBehaviour:
   factionName: Necrons
   mainBuilding: {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000021, type: 2}
   startingUnit: {fileID: 11400000, guid: b2d0c0de5c0a4e1b9f00000000000011, type: 2}
+  displayName: "\u041D\u0435\u043A\u0440\u043E\u043D\u044B"
+  nameGenitive: "\u041D\u0435\u043A\u0440\u043E\u043D\u043E\u0432"
+  tagline: "\u0422\u043E\u043B\u044C\u043A\u043E \u044D\u043D\u0435\u0440\u0433\u0438\u044F
+    \xB7 \u043F\u043E\u0441\u0442\u044B \u0443\u0441\u043A\u043E\u0440\u044F\u044E\u0442
+    \u043D\u0430\u0439\u043C \u0438 \u0441\u0442\u0440\u043E\u0439\u043A\u0443"
+  usesRequisition: 0
+  requisitionPerPoint: 0
+  pointCapturedState: Necron_Raise

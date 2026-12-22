@@ -22,6 +22,8 @@ public class SquadBuilder : MonoBehaviour
 
     public Building Site => site;
     public bool IsBuilding => buildOrder && site != null && !site.IsConstructed;
+    // Стоит вплотную к недострою и строит (для анимации).
+    public bool IsWorking => IsBuilding && wasWorking;
     public BuildingData CurrentBuilding => IsBuilding ? site.Data : null;
     public float Progress => IsBuilding ? site.ConstructionProgress * site.Data.ConstructionDuration : 0f;
     public float Duration => IsBuilding ? site.Data.ConstructionDuration : 0f;
@@ -42,19 +44,28 @@ public class SquadBuilder : MonoBehaviour
             return false;
         }
 
-        if (!CanPlace(data, point, out string reason) || !CanAffordAndLimit(data, squad.PlayerId, out reason))
+        // Listening Post встаёт точно на стратегическую точку.
+        StrategicPoint strategicPoint = null;
+        if (data.RequiresStrategicPoint)
+        {
+            strategicPoint = StrategicPoint.FindAt(point);
+            if (strategicPoint != null) point = strategicPoint.transform.position;
+        }
+
+        if (!CanPlace(data, point, squad.PlayerId, out string reason) || !CanAffordAndLimit(data, squad.PlayerId, out reason))
         {
             Debug.Log($"Нельзя строить {data.buildingName}: {reason}.");
             return false;
         }
 
-        int cost = data.GetCost(squad.PlayerId);
-        BattleManager.Instance.TrySpend(squad.PlayerId, cost);
+        ResourceCost price = data.GetPrice(squad.PlayerId);
+        BattleManager.Instance.TrySpend(squad.PlayerId, price);
 
         Building newSite = Building.Spawn(data, squad.PlayerId, point, Quaternion.identity, false);
         if (newSite == null) return false;
+        if (strategicPoint != null) strategicPoint.SetPost(newSite);
 
-        Debug.Log($"Стройка {data.buildingName} за {cost} эн. ({data.ConstructionDuration:0} с). {squad.name} идёт к площадке.");
+        Debug.Log($"Стройка {data.buildingName} за {price} ({data.ConstructionDuration:0} с). {squad.name} идёт к площадке.");
         OrderBuild(newSite);
         return true;
     }
@@ -136,16 +147,14 @@ public class SquadBuilder : MonoBehaviour
     {
         if (!data.IsWithinLimit(playerId, out reason)) return false;
 
-        int cost = data.GetCost(playerId);
         BattleManager bm = BattleManager.Instance;
-        if (bm == null || !bm.CanAfford(playerId, cost))
+        if (bm == null)
         {
-            reason = $"не хватает энергии (нужно {cost})";
+            reason = "нет BattleManager";
             return false;
         }
 
-        reason = "";
-        return true;
+        return bm.CanAfford(playerId, data.GetPrice(playerId), out reason);
     }
 
     // Размер сетки клеток под зданием.
@@ -204,8 +213,27 @@ public class SquadBuilder : MonoBehaviour
     }
 
     // Место подходит, если свободны все клетки под зданием.
-    public static bool CanPlace(BuildingData data, Vector3 point, out string reason)
+    // Listening Post — только на своей стратегической точке, остальные здания — в стороне от точек.
+    public static bool CanPlace(BuildingData data, Vector3 point, int playerId, out string reason)
     {
+        if (data.RequiresStrategicPoint)
+        {
+            StrategicPoint sp = StrategicPoint.FindAt(point);
+            if (sp == null)
+            {
+                reason = "нужна захваченная стратегическая точка";
+                return false;
+            }
+            return sp.CanBuildPost(playerId, out reason);
+        }
+
+        Vector2 size = data.Footprint;
+        if (StrategicPoint.Overlaps(point + BoxOffsetXZ(data), size))
+        {
+            reason = "слишком близко к стратегической точке";
+            return false;
+        }
+
         GetGrid(data, out int cx, out int cz);
         for (int x = 0; x < cx; x++)
         {

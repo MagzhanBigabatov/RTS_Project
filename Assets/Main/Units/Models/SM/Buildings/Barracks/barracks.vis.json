@@ -1,0 +1,3158 @@
+{
+ "clips": [
+  {
+   "name": "build_placement",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "death",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "door_close",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "door_open_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "door_open_pad_raise",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "drop_in",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "idle_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pod_drop_1",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pod_takedown",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "unfold",
+   "fps": 24,
+   "meshes": [
+    {
+     "mesh": "mesh_arm01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm02",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm03",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_arm04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_barracks",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_base",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_burner01",
+     "frames": [
+      0,
+      696
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drill",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door01",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door02",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door03",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_drop_pod_door04",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank02",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank03",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_fueltank04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand02",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand03",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_hand04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_landing_cylinder",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_pad_l_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_r_door",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pad_ring",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_pipes",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder01",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder02",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder03",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_shoulder04",
+     "frames": [
+      0,
+      1396
+     ],
+     "on": [
+      1,
+      0
+     ]
+    },
+    {
+     "mesh": "mesh_sliddy",
+     "frames": [
+      0
+     ],
+     "on": [
+      1
+     ]
+    },
+    {
+     "mesh": "mesh_tower",
+     "frames": [
+      0
+     ],
+     "on": [
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}
