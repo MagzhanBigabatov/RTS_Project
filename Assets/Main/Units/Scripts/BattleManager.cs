@@ -54,12 +54,22 @@ public class BattleManager : MonoBehaviour
         Instance = this;
         Time.timeScale = 1f;
 
-        // Расы, выбранные в меню. Если сцену запустили напрямую — остаются расы из Inspector.
+        if (GameSetup.IsMultiplayer || (RTSNetManager.Instance != null && RTSNetManager.Instance.IsMultiplayer))
+        {
+            localPlayerId = RTSNetManager.Instance != null ? RTSNetManager.Instance.LocalPlayerId : GameSetup.LocalPlayerId;
+            RTSBattleNetSync.EnsureInBattle();
+        }
+
         for (int i = 0; i < players.Length; i++)
         {
             FactionData chosen = GameSetup.GetFaction(i);
             if (chosen != null) players[i].faction = chosen;
+
+            string customName = GameSetup.GetPlayerName(i);
+            if (!string.IsNullOrWhiteSpace(customName)) players[i].playerName = customName;
         }
+
+        RTSContentRegistry.EnsureInitialized();
 
         foreach (PlayerSlot p in players)
         {
@@ -75,6 +85,8 @@ public class BattleManager : MonoBehaviour
 
     private void Start()
     {
+        if (RTSBattleNetSync.IsClient) return;
+
         for (int i = 0; i < players.Length; i++)
         {
             SpawnPlayerBase(i);
@@ -117,6 +129,8 @@ public class BattleManager : MonoBehaviour
 
     private void Update()
     {
+        if (RTSBattleNetSync.IsClient) return;
+
         for (int i = 0; i < players.Length; i++)
         {
             players[i].energy += players[i].income / 60f * Time.deltaTime;
@@ -126,11 +140,6 @@ public class BattleManager : MonoBehaviour
         CheckVictory();
     }
 
-    // ---------- победа и поражение ----------
-
-    // Игрок проиграл, когда у него не осталось ни одного ключевого здания (Монолит у Некронов,
-    // штаб и казармы у Космодесанта — галочка Keeps Player Alive в BuildingData).
-    // Побеждает последний оставшийся игрок.
     private void CheckVictory()
     {
         if (IsGameOver) return;
@@ -156,11 +165,77 @@ public class BattleManager : MonoBehaviour
         IsGameOver = true;
         WinnerId = last;
         Debug.Log(last >= 0 ? $"Победа: {players[last].playerName}!" : "Ничья: ключевых зданий не осталось ни у кого.");
+        RTSBattleNetSync.Instance?.BroadcastGameOver(last);
         Time.timeScale = 0f;
         GameOver?.Invoke(last);
 
         if (FindFirstObjectByType<GameOverPanel>(FindObjectsInactive.Include) == null)
             Debug.LogWarning("В сцене нет окна конца игры. Остановите игру, выберите Tools → RTS → Create Game Over Panel и сохраните сцену (Ctrl+S).", this);
+    }
+
+    public void ApplyRemoteGameOver(int winnerId)
+    {
+        if (IsGameOver) return;
+        IsGameOver = true;
+        WinnerId = winnerId;
+        Time.timeScale = 0f;
+        GameOver?.Invoke(winnerId);
+    }
+
+    public float GetRawEnergy(int id) => IsValid(id) ? players[id].energy : 0f;
+    public float GetRawRequisition(int id) => IsValid(id) ? players[id].requisition : 0f;
+
+    public void CopyPlayerUpgrades(int id, System.Collections.Generic.List<string> dst)
+    {
+        if (!IsValid(id) || dst == null) return;
+        foreach (UpgradeData up in players[id].upgrades)
+        {
+            if (up != null) dst.Add(RTSContentRegistry.GetKey(up));
+        }
+    }
+
+    public void SetRemoteMainBuilding(int id, Building b)
+    {
+        if (IsValid(id)) players[id].mainBuilding = b;
+    }
+
+    public void ApplyRemotePlayerState(
+        int id,
+        float energy,
+        int income,
+        float requisition,
+        int tier,
+        bool defeated,
+        System.Collections.Generic.List<string> upgradeKeys,
+        System.Collections.Generic.List<string> readySquadKeys)
+    {
+        if (!IsValid(id)) return;
+        PlayerSlot p = players[id];
+        p.energy = energy;
+        p.income = income;
+        p.requisition = requisition;
+        p.tier = tier;
+        p.defeated = defeated;
+
+        p.upgrades.Clear();
+        if (upgradeKeys != null)
+        {
+            foreach (string k in upgradeKeys)
+            {
+                UpgradeData up = RTSContentRegistry.FindUpgrade(k);
+                if (up != null) p.upgrades.Add(up);
+            }
+        }
+
+        p.readySquads.Clear();
+        if (readySquadKeys != null)
+        {
+            foreach (string k in readySquadKeys)
+            {
+                UnitData u = RTSContentRegistry.FindUnit(k);
+                if (u != null) p.readySquads.Add(u);
+            }
+        }
     }
 
     public void SetLocalPlayer(int id)
@@ -253,6 +328,41 @@ public class BattleManager : MonoBehaviour
         return reason == "";
     }
 
+    public bool TryRequestDeploy(int id, UnitData unit, Vector3 point)
+    {
+        if (!IsValid(id) || !players[id].readySquads.Contains(unit)) return false;
+
+        if (!CanDeployAt(id, point, out _, out string reason))
+        {
+            Debug.Log($"{unit.unitName}: призвать нельзя — {reason}.");
+            return false;
+        }
+
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendDeploySquad(unit, point);
+            return true;
+        }
+
+        return DeploySquad(id, unit, point) != null;
+    }
+
+    public Squad DeploySquadAuthoritative(int id, UnitData unit, Vector3 point)
+    {
+        if (!IsValid(id) || !players[id].readySquads.Contains(unit)) return null;
+        if (!Squad.CanLandAt(point, out Vector3 ground)) return null;
+        if (players[id].baseSpawnPoint != null && !Squad.HasPath(players[id].baseSpawnPoint.position, ground, 25f)) return null;
+
+        Vector3 forward = players[id].baseSpawnPoint != null ? ground - players[id].baseSpawnPoint.position : Vector3.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+
+        players[id].readySquads.Remove(unit);
+        RTSAudioManager.PlaySpawnTeleport(ground);
+        RTSBattleNetSync.Instance?.BroadcastSfx(0, ground);
+        return Squad.Deploy(unit, id, ground, Quaternion.LookRotation(forward));
+    }
+
     public Squad DeploySquad(int id, UnitData unit, Vector3 point)
     {
         if (!IsValid(id) || !players[id].readySquads.Contains(unit)) return null;
@@ -263,12 +373,19 @@ public class BattleManager : MonoBehaviour
             return null;
         }
 
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendDeploySquad(unit, point);
+            return null;
+        }
+
         Vector3 forward = players[id].baseSpawnPoint != null ? ground - players[id].baseSpawnPoint.position : Vector3.forward;
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
 
         players[id].readySquads.Remove(unit);
         RTSAudioManager.PlaySpawnTeleport(ground);
+        RTSBattleNetSync.Instance?.BroadcastSfx(0, ground);
         return Squad.Deploy(unit, id, ground, Quaternion.LookRotation(forward));
     }
 

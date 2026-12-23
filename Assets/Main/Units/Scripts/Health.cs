@@ -39,21 +39,26 @@ public class Health : MonoBehaviour
         Current = Mathf.Clamp(newMax * ratio, 0.01f, newMax);
     }
 
-    // Для зданий в стройке: ХП растёт вместе с прогрессом.
     public void SetCurrent(float value)
     {
         if (IsDead) return;
         Current = Mathf.Clamp(value, 0.01f, Max);
     }
 
+    public void SetRemoteHealth(float current, float max)
+    {
+        if (max > 0f) Max = max;
+        Current = Mathf.Clamp(current, 0f, Max);
+    }
+
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
 
-    // Пробуждающийся отряд: урон не проходит, враги сами его не выбирают целью.
     public bool IsInvulnerable { get; set; }
 
     public void TakeDamage(float amount)
     {
+        if (RTSBattleNetSync.IsClient) return;
         if (IsInvulnerable) return;
         amount *= DamageTakenMultiplier;
         if (IsDead || amount <= 0f)
@@ -65,8 +70,16 @@ public class Health : MonoBehaviour
 
         if (IsDead)
         {
-            if (Building != null) RTSAudioManager.PlayBuildingExplode(transform.position);
-            else RTSAudioManager.PlayUnitDie(transform.position);
+            if (Building != null)
+            {
+                RTSAudioManager.PlayBuildingExplode(transform.position);
+                RTSBattleNetSync.Instance?.BroadcastSfx(3, transform.position);
+            }
+            else
+            {
+                RTSAudioManager.PlayUnitDie(transform.position);
+                RTSBattleNetSync.Instance?.BroadcastSfx(2, transform.position);
+            }
 
             Died?.Invoke(this);
             Destroy(gameObject);

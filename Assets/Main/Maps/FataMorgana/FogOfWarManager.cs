@@ -209,7 +209,7 @@ public class FogOfWarManager : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
+        if (!RTSBattleNetSync.IsActive && Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame)
         {
             SetFogEnabled(!fogEnabled);
         }

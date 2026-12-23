@@ -36,6 +36,7 @@ public class MainMenuController : MonoBehaviour
     private GameObject rootMain;
     private GameObject rootSingleplayer;
     private GameObject rootOnline;
+    private GameObject rootOnlineLobby;
     private GameObject panelMapSelect;
 
     private GameObject panelSkirmish;
@@ -66,8 +67,13 @@ public class MainMenuController : MonoBehaviour
     private int player1RaceIndex;
     private int player2RaceIndex;
 
+    private TMP_InputField onlineNickInput;
+    private TMP_InputField onlineIpInput;
+    private TMP_Text onlineRaceLabel;
+    private RectTransform onlineTableBody;
+    private TMP_Text onlineEmptyListText;
     private readonly List<ServerRowVisual> serverRows = new();
-    private int selectedServerIndex = -1;
+    private string selectedRoomId = "";
     private Button onlineJoinButton;
     private Image onlineJoinBg;
     private TMP_Text onlineJoinLabel;
@@ -79,8 +85,25 @@ public class MainMenuController : MonoBehaviour
     private TMP_Text onlineDescText;
     private TMP_Text onlineMetaLeftText;
     private TMP_Text onlineMetaRightText;
-    private TMP_Text onlineChatLogText;
-    private readonly List<string> onlineChatLines = new();
+    private TMP_Text onlineBrowserLogText;
+    private readonly List<string> onlineBrowserLines = new();
+
+    private TMP_Text lobbyRoleBadgeText;
+    private TMP_Text lobbyHostNameText;
+    private TMP_Text lobbyHostSubText;
+    private TMP_Text lobbyHostRaceText;
+    private Button lobbyHostRaceBtn;
+    private TMP_Text lobbyClientNameText;
+    private TMP_Text lobbyClientSubText;
+    private TMP_Text lobbyClientRaceText;
+    private Button lobbyClientRaceBtn;
+    private TMP_Text lobbyChatLogText;
+    private TMP_InputField lobbyChatInput;
+    private TMP_Text lobbyIpHintText;
+    private Button lobbyStartBtn;
+    private Image lobbyStartBg;
+    private TMP_Text lobbyStartLabel;
+    private readonly List<string> lobbyChatLines = new();
 
     private readonly List<EmberParticle> embers = new();
 
@@ -94,12 +117,8 @@ public class MainMenuController : MonoBehaviour
     private static readonly Color ColInsetDark = new Color(0.045f, 0.055f, 0.050f, 0.92f);
     private static readonly Color ColInsetMid = new Color(0.085f, 0.095f, 0.088f, 0.95f);
 
-    // Расы берутся из Resources/GameContent (список FactionData).
     private RaceEntry[] availableRaces;
-    private TMP_Text onlineRaceLabel;
-
     private MapEntry[] availableMaps;
-    private ServerEntry[] stubServers;
 
     private class RaceEntry
     {
@@ -120,18 +139,6 @@ public class MainMenuController : MonoBehaviour
         public Sprite minimap;
     }
 
-    private class ServerEntry
-    {
-        public string gameName;
-        public string hostName;
-        public int mapIndex;
-        public string ping;
-        public int currentPlayers;
-        public int maxPlayers;
-        public string mode;
-        public string status;
-    }
-
     private class MapRowVisual
     {
         public int index;
@@ -143,12 +150,13 @@ public class MainMenuController : MonoBehaviour
 
     private class ServerRowVisual
     {
-        public int index;
+        public string roomId;
+        public GameObject root;
         public Image bg;
         public Image accentBar;
         public TMP_Text nameText;
         public TMP_Text mapText;
-        public TMP_Text pingText;
+        public TMP_Text ipText;
         public TMP_Text playersText;
     }
 
@@ -169,17 +177,54 @@ public class MainMenuController : MonoBehaviour
         Time.timeScale = 1f;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+        Application.runInBackground = true;
 
         if (fontAsset == null)
         {
             fontAsset = TMP_Settings.defaultFontAsset;
         }
 
+        RTSNetManager net = RTSNetManager.EnsureInstance();
+        net.LeaveSession();
+
         LoadSprites();
         InitCatalogData();
         BuildMenuUI();
+        BindNetworkEvents(true);
         ShowRootScreen(rootMain);
         StartCoroutine(FadeFromBlack());
+    }
+
+    private void OnDestroy()
+    {
+        BindNetworkEvents(false);
+        if (RTSNetManager.Instance != null)
+        {
+            RTSNetManager.Instance.StopDiscovery();
+        }
+    }
+
+    private void BindNetworkEvents(bool subscribe)
+    {
+        RTSNetManager net = RTSNetManager.Instance;
+        if (net == null) return;
+
+        if (subscribe)
+        {
+            net.RoomsUpdated += OnRoomsUpdated;
+            net.LobbyUpdated += OnLobbyUpdated;
+            net.ChatReceived += OnLobbyChatReceived;
+            net.StatusNotice += OnNetworkStatusNotice;
+            net.Disconnected += OnNetworkDisconnected;
+        }
+        else
+        {
+            net.RoomsUpdated -= OnRoomsUpdated;
+            net.LobbyUpdated -= OnLobbyUpdated;
+            net.ChatReceived -= OnLobbyChatReceived;
+            net.StatusNotice -= OnNetworkStatusNotice;
+            net.Disconnected -= OnNetworkDisconnected;
+        }
     }
 
     private void LoadSprites()
@@ -214,11 +259,11 @@ public class MainMenuController : MonoBehaviour
 
         if (races.Count == 0)
         {
-            Debug.LogWarning("Resources/GameContent: список рас пуст — в бою будут расы из BattleManager.");
             races.Add(new RaceEntry { name = "Некроны", tagline = "" });
         }
 
         availableRaces = races.ToArray();
+        player1RaceIndex = 0;
         player2RaceIndex = availableRaces.Length > 1 ? 1 : 0;
     }
 
@@ -238,54 +283,6 @@ public class MainMenuController : MonoBehaviour
                 description = "Пустынный каньон с двумя ударными кратерами и центральным каменным мостом. Две возвышенные стартовые базы расположены по диагонали.",
                 details = "Режим: Схватка 1 на 1  ·  Стратегические точки: 8  ·  Реликты: 2  ·  Основа: DoW DE",
                 minimap = spMinimap,
-            },
-        };
-
-        stubServers = new[]
-        {
-            new ServerEntry
-            {
-                gameName = "1v1 Fata Morgana",
-                hostName = "Commander_V",
-                mapIndex = 0,
-                ping = "32 ms",
-                currentPlayers = 1,
-                maxPlayers = 2,
-                mode = "Схватка 1 на 1",
-                status = "Ожидание игрока",
-            },
-            new ServerEntry
-            {
-                gameName = "Necron Duel [RU]",
-                hostName = "TombLord",
-                mapIndex = 0,
-                ping = "48 ms",
-                currentPlayers = 1,
-                maxPlayers = 2,
-                mode = "Схватка 1 на 1",
-                status = "Ожидание игрока",
-            },
-            new ServerEntry
-            {
-                gameName = "Quick Skirmish",
-                hostName = "Monolith_09",
-                mapIndex = 0,
-                ping = "61 ms",
-                currentPlayers = 2,
-                maxPlayers = 2,
-                mode = "Схватка 1 на 1",
-                status = "Лобби заполнено",
-            },
-            new ServerEntry
-            {
-                gameName = "Training Room 1v1",
-                hostName = "Scarab_Dev",
-                mapIndex = 0,
-                ping = "26 ms",
-                currentPlayers = 1,
-                maxPlayers = 2,
-                mode = "Тренировка",
-                status = "Ожидание игрока",
             },
         };
     }
@@ -315,7 +312,7 @@ public class MainMenuController : MonoBehaviour
 
         BuildEmbers(canvasGo.transform);
 
-        dimBackdrop = CreateImage("DimBackdrop", canvasGo.transform, null, new Color(0.02f, 0.025f, 0.022f, 0.62f));
+        dimBackdrop = CreateImage("DimBackdrop", canvasGo.transform, null, new Color(0.02f, 0.025f, 0.022f, 0.65f));
         StretchFill(dimBackdrop.rectTransform, 0f, 0f);
         dimBackdrop.raycastTarget = false;
         dimBackdrop.gameObject.SetActive(false);
@@ -323,12 +320,13 @@ public class MainMenuController : MonoBehaviour
         rootMain = BuildMainScreen(canvasGo.transform);
         rootSingleplayer = BuildSingleplayerScreen(canvasGo.transform);
         rootOnline = BuildOnlineScreen(canvasGo.transform);
+        rootOnlineLobby = BuildOnlineLobbyScreen(canvasGo.transform);
         panelMapSelect = BuildMapSelectModal(canvasGo.transform);
 
         TMP_Text footer = CreateText(
             "Footer",
             canvasGo.transform,
-            "RTS-GAME  ·  FATA MORGANA 1v1  ·  UNITY 6 URP",
+            "RTS-GAME  ·  FATA MORGANA 1v1  ·  LAN MULTIPLAYER  ·  UNITY 6 URP",
             14,
             FontStyles.Normal,
             new Color(0.68f, 0.67f, 0.58f, 0.78f),
@@ -337,7 +335,7 @@ public class MainMenuController : MonoBehaviour
         footer.rectTransform.anchorMax = new Vector2(0f, 0f);
         footer.rectTransform.pivot = new Vector2(0f, 0f);
         footer.rectTransform.anchoredPosition = new Vector2(88f, 22f);
-        footer.rectTransform.sizeDelta = new Vector2(720f, 24f);
+        footer.rectTransform.sizeDelta = new Vector2(780f, 24f);
 
         fadeOverlay = CreateImage("FadeOverlay", canvasGo.transform, null, Color.black);
         StretchFill(fadeOverlay.rectTransform, 0f, 0f);
@@ -427,7 +425,7 @@ public class MainMenuController : MonoBehaviour
         title.rectTransform.anchoredPosition = new Vector2(124f, -4f);
         title.rectTransform.sizeDelta = new Vector2(-124f, 70f);
 
-        TMP_Text sub = CreateText("GameSubtitle", col, "NECRONS  ·  TACTICAL SKIRMISH", 19, FontStyles.Bold, ColGold, TextAlignmentOptions.Left);
+        TMP_Text sub = CreateText("GameSubtitle", col, "NECRONS  ·  SPACE MARINES  ·  1v1", 18, FontStyles.Bold, ColGold, TextAlignmentOptions.Left);
         sub.rectTransform.anchorMin = new Vector2(0f, 1f);
         sub.rectTransform.anchorMax = new Vector2(1f, 1f);
         sub.rectTransform.pivot = new Vector2(0f, 1f);
@@ -441,19 +439,19 @@ public class MainMenuController : MonoBehaviour
         divider.anchoredPosition = new Vector2(0f, -124f);
         divider.sizeDelta = new Vector2(460f, 2f);
 
-        RectTransform accent = CreateSolidBox("DividerAccent", col, new Color(ColEmerald.r, ColEmerald.g, ColEmerald.b, 0.78f));
-        accent.anchorMin = new Vector2(0f, 1f);
-        accent.anchorMax = new Vector2(0f, 1f);
-        accent.pivot = new Vector2(0f, 1f);
-        accent.anchoredPosition = new Vector2(0f, -124f);
-        accent.sizeDelta = new Vector2(124f, 2f);
+        RectTransform accentStrip = CreateSolidBox("DividerAccent", col, new Color(ColEmerald.r, ColEmerald.g, ColEmerald.b, 0.78f));
+        accentStrip.anchorMin = new Vector2(0f, 1f);
+        accentStrip.anchorMax = new Vector2(0f, 1f);
+        accentStrip.pivot = new Vector2(0f, 1f);
+        accentStrip.anchoredPosition = new Vector2(0f, -124f);
+        accentStrip.sizeDelta = new Vector2(124f, 2f);
 
         float startY = -168f;
         float stepY = 92f;
 
         CreateMenuButton(col, "ОДИН ИГРОК", "Выбор расы, карты и запуск боя 1 на 1", startY, true, OpenSingleplayer);
-        CreateMenuButton(col, "РЕЖИМ ОНЛАЙН", "Список серверов игроков (сеть в разработке)", startY - stepY * 1f, false, OpenOnline);
-        CreateMenuButton(col, "УПРАВЛЕНИЕ", "Горячие клавиши и фокус цели [A]", startY - stepY * 2f, false, () => ShowSubPanel(panelControls));
+        CreateMenuButton(col, "РЕЖИМ ОНЛАЙН", "Локальная сеть (LAN / IP), ники и лобби", startY - stepY * 1f, false, OpenOnline);
+        CreateMenuButton(col, "УПРАВЛЕНИЕ", "Горячие клавиши, скиллы и фокус цели [A]", startY - stepY * 2f, false, () => ShowSubPanel(panelControls));
         CreateMenuButton(col, "НАСТРОЙКИ", "Звук, экран и качество графики", startY - stepY * 3f, false, () => ShowSubPanel(panelSettings));
         CreateMenuButton(col, "ВЫХОД", "Закрыть игру", startY - stepY * 4f, false, OnQuitClicked);
     }
@@ -543,13 +541,14 @@ public class MainMenuController : MonoBehaviour
         mapName.rectTransform.anchoredPosition = new Vector2(0f, -318f);
         mapName.rectTransform.sizeDelta = new Vector2(-40f, 32f);
 
+        string raceList = availableRaces.Length > 1 ? "Некроны, Космодесант" : availableRaces[0].name;
         TMP_Text desc = CreateText(
             "MapDetails",
             p,
             "Формат: 1 на 1  ·  Размер: 256 × 256 м\n" +
-            "8 стратегических точек  ·  2 реликта\n" +
-            "Доступная фракция: Некроны\n" +
-            "Нажмите «Один игрок», чтобы открыть лобби боя",
+            "8 стратегических точек  ·  Listening Posts\n" +
+            $"Фракции: {raceList}\n" +
+            "Доступна одиночная игра и бой по локальной сети",
             15,
             FontStyles.Normal,
             ColMuted,
@@ -567,7 +566,7 @@ public class MainMenuController : MonoBehaviour
 
     private GameObject BuildControlsPanel(Transform root)
     {
-        RectTransform p = CreateRightCard("ControlsCard", root, 490f, 560f);
+        RectTransform p = CreateRightCard("ControlsCard", root, 496f, 576f);
 
         TMP_Text hdr = CreateText("Header", p, "УПРАВЛЕНИЕ", 21, FontStyles.Bold, ColGold, TextAlignmentOptions.Left);
         hdr.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -585,25 +584,23 @@ public class MainMenuController : MonoBehaviour
 
         string body =
             "<b>ЛКМ / Рамка</b> — выделить отряд или здание\n" +
-            "<b>ПКМ по земле</b> — приказ движения\n" +
+            "<b>ПКМ по земле / точке</b> — движение / захват точки\n" +
             "<b>ПКМ по врагу</b> — атака цели\n\n" +
-            "<color=#3ED66E><b>[A] Выбор цели (Фокус)</b></color> — ЛКМ по врагу:\n" +
-            "   юниты стреляют строго по одной цели и не отвлекаются\n" +
-            "<b>[M]</b> — движение   ·   <b>[S]</b> — стоп\n" +
-            "<b>[R]</b> — пополнить отряд\n" +
-            "<b>[B]</b> — построить генератор (Скарабеи)\n" +
-            "<b>[Q / W / E]</b> — заказ юнитов в Монолите\n" +
-            "<b>[X]</b> — отменить заказ в очереди\n\n" +
+            "<color=#3ED66E><b>[A] Фокус цели</b></color> — ЛКМ по врагу (стрельба строго по цели)\n" +
+            "<b>[M]</b> — движение   ·   <b>[S]</b> — стоп   ·   <b>[F]</b> — ближний/дальний бой\n" +
+            "<b>[R]</b> — пополнить отряд   ·   <b>[Q]</b> — скилл отряда (Jump / Solar Pulse)\n" +
+            "<b>[B / G / H / J]</b> — постройки строителей (в т.ч. Listening Post)\n" +
+            "<b>[Q / W / E / R / T]</b> — заказ юнитов в зданиях\n" +
+            "<b>[Z / C / V / N]</b> — исследования и Тир 2   ·   <b>[X]</b> — отмена\n\n" +
             "<b>Стрелки / СКМ (тянуть)</b> — перемещение камеры\n" +
             "<b>Колесо / Alt + СКМ</b> — зум и поворот камеры\n" +
-            "<b>F1 / F2</b> — переключение Player1 / Player2\n" +
-            "<b>F3</b> — вкл / выкл тумана войны";
+            "<b>F1 / F2 / F3</b> — смена игрока и туман (только в одиночной)";
 
-        TMP_Text txt = CreateText("ControlsBody", p, body, 15.5f, FontStyles.Normal, ColParchment, TextAlignmentOptions.TopLeft);
+        TMP_Text txt = CreateText("ControlsBody", p, body, 15f, FontStyles.Normal, ColParchment, TextAlignmentOptions.TopLeft);
         txt.rectTransform.anchorMin = new Vector2(0f, 0f);
         txt.rectTransform.anchorMax = new Vector2(1f, 1f);
-        txt.rectTransform.offsetMin = new Vector2(26f, 22f);
-        txt.rectTransform.offsetMax = new Vector2(-26f, -70f);
+        txt.rectTransform.offsetMin = new Vector2(26f, 20f);
+        txt.rectTransform.offsetMax = new Vector2(-26f, -68f);
 
         return p.gameObject;
     }
@@ -701,7 +698,10 @@ public class MainMenuController : MonoBehaviour
             "Вы  ·  Командир",
             "1",
             ColEmerald,
+            out _,
+            out _,
             out spPlayer1RaceText,
+            out _,
             () => CycleRace(0));
 
         BuildActivePlayerSlot(
@@ -711,7 +711,10 @@ public class MainMenuController : MonoBehaviour
             "Противник  ·  Локальный",
             "2",
             ColCrimson,
+            out _,
+            out _,
             out spPlayer2RaceText,
+            out _,
             () => CycleRace(1));
 
         for (int i = 0; i < 4; i++)
@@ -806,7 +809,10 @@ public class MainMenuController : MonoBehaviour
         string roleText,
         string teamNum,
         Color teamColor,
+        out TMP_Text nameTextOut,
+        out TMP_Text roleTextOut,
         out TMP_Text raceLabelOut,
+        out Button raceBtnOut,
         Action onRaceClick)
     {
         RectTransform row = CreatePanel($"Slot_{playerName}", parent, spGothicBtn, new Color(0.95f, 0.95f, 0.94f, 0.98f));
@@ -823,19 +829,19 @@ public class MainMenuController : MonoBehaviour
         stripe.offsetMin = new Vector2(7f, 10f);
         stripe.offsetMax = new Vector2(13f, -10f);
 
-        TMP_Text nameTxt = CreateText("PlayerName", row, playerName, 21, FontStyles.Bold, ColParchment, TextAlignmentOptions.Left);
-        nameTxt.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-        nameTxt.rectTransform.anchorMax = new Vector2(0f, 1f);
-        nameTxt.rectTransform.pivot = new Vector2(0f, 0.5f);
-        nameTxt.rectTransform.offsetMin = new Vector2(28f, -2f);
-        nameTxt.rectTransform.offsetMax = new Vector2(320f, -8f);
+        nameTextOut = CreateText("PlayerName", row, playerName, 21, FontStyles.Bold, ColParchment, TextAlignmentOptions.Left);
+        nameTextOut.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+        nameTextOut.rectTransform.anchorMax = new Vector2(0f, 1f);
+        nameTextOut.rectTransform.pivot = new Vector2(0f, 0.5f);
+        nameTextOut.rectTransform.offsetMin = new Vector2(28f, -2f);
+        nameTextOut.rectTransform.offsetMax = new Vector2(320f, -8f);
 
-        TMP_Text subTxt = CreateText("RoleText", row, roleText, 14, FontStyles.Normal, ColMuted, TextAlignmentOptions.Left);
-        subTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
-        subTxt.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-        subTxt.rectTransform.pivot = new Vector2(0f, 0.5f);
-        subTxt.rectTransform.offsetMin = new Vector2(28f, 8f);
-        subTxt.rectTransform.offsetMax = new Vector2(320f, 2f);
+        roleTextOut = CreateText("RoleText", row, roleText, 14, FontStyles.Normal, ColMuted, TextAlignmentOptions.Left);
+        roleTextOut.rectTransform.anchorMin = new Vector2(0f, 0f);
+        roleTextOut.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+        roleTextOut.rectTransform.pivot = new Vector2(0f, 0.5f);
+        roleTextOut.rectTransform.offsetMin = new Vector2(28f, 8f);
+        roleTextOut.rectTransform.offsetMax = new Vector2(320f, 2f);
 
         GameObject raceBtnGo = new GameObject($"BtnRace_{playerName}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         RectTransform rrt = raceBtnGo.GetComponent<RectTransform>();
@@ -851,8 +857,8 @@ public class MainMenuController : MonoBehaviour
         rBg.type = Image.Type.Sliced;
         rBg.color = new Color(1f, 1f, 1f, 0.98f);
 
-        Button rBtn = raceBtnGo.GetComponent<Button>();
-        rBtn.onClick.AddListener(() =>
+        raceBtnOut = raceBtnGo.GetComponent<Button>();
+        raceBtnOut.onClick.AddListener(() =>
         {
             RTSAudioManager.PlayUiClick();
             onRaceClick?.Invoke();
@@ -975,12 +981,12 @@ public class MainMenuController : MonoBehaviour
             rowBg.sprite = spGothicBtn;
             rowBg.type = Image.Type.Sliced;
 
-            RectTransform accent = CreateSolidBox("Accent", rrt, ColEmerald);
-            accent.anchorMin = new Vector2(0f, 0f);
-            accent.anchorMax = new Vector2(0f, 1f);
-            accent.pivot = new Vector2(0f, 0.5f);
-            accent.offsetMin = new Vector2(6f, 8f);
-            accent.offsetMax = new Vector2(11f, -8f);
+            RectTransform rowAccent = CreateSolidBox("Accent", rrt, ColEmerald);
+            rowAccent.anchorMin = new Vector2(0f, 0f);
+            rowAccent.anchorMax = new Vector2(0f, 1f);
+            rowAccent.pivot = new Vector2(0f, 0.5f);
+            rowAccent.offsetMin = new Vector2(6f, 8f);
+            rowAccent.offsetMax = new Vector2(11f, -8f);
 
             TMP_Text tTitle = CreateText("MapRowTitle", rrt, m.displayName, 19, FontStyles.Bold, ColParchment, TextAlignmentOptions.Left);
             tTitle.rectTransform.anchorMin = new Vector2(0f, 0.5f);
@@ -1008,7 +1014,7 @@ public class MainMenuController : MonoBehaviour
             {
                 index = idx,
                 bg = rowBg,
-                accentBar = accent.GetComponent<Image>(),
+                accentBar = rowAccent.GetComponent<Image>(),
                 title = tTitle,
                 sub = tSub,
             });
@@ -1091,7 +1097,7 @@ public class MainMenuController : MonoBehaviour
         shell.anchoredPosition = new Vector2(0f, 8f);
         shell.sizeDelta = new Vector2(1620f, 870f);
 
-        BuildTopLobbyHeader(shell, "РЕЖИМ ОНЛАЙН  ·  СПИСОК СЕРВЕРОВ", out onlineMapBadgeText, ColGold);
+        BuildTopLobbyHeader(shell, "РЕЖИМ ОНЛАЙН  ·  СПИСОК СЕРВЕРОВ (LAN)", out onlineMapBadgeText, ColGold);
 
         RectTransform leftCol = CreatePanel("ServerListColumn", shell, spSocket, new Color(0.95f, 0.95f, 0.95f, 0.96f));
         leftCol.anchorMin = new Vector2(0f, 0f);
@@ -1102,98 +1108,83 @@ public class MainMenuController : MonoBehaviour
 
         BuildSectionTab(leftCol, "СПИСОК ИГР", 210f);
 
+        RectTransform profileBar = CreateSolidBox("ProfileAndIpBar", leftCol, ColInsetMid);
+        profileBar.anchorMin = new Vector2(0f, 1f);
+        profileBar.anchorMax = new Vector2(1f, 1f);
+        profileBar.pivot = new Vector2(0.5f, 1f);
+        profileBar.anchoredPosition = new Vector2(0f, -52f);
+        profileBar.sizeDelta = new Vector2(-30f, 50f);
+
+        TMP_Text nickLbl = CreateText("NickLbl", profileBar, "НИК:", 14.5f, FontStyles.Bold, ColGold, TextAlignmentOptions.MidlineLeft);
+        nickLbl.rectTransform.anchorMin = new Vector2(0f, 0f);
+        nickLbl.rectTransform.anchorMax = new Vector2(0f, 1f);
+        nickLbl.rectTransform.pivot = new Vector2(0f, 0.5f);
+        nickLbl.rectTransform.offsetMin = new Vector2(14f, 0f);
+        nickLbl.rectTransform.offsetMax = new Vector2(62f, 0f);
+
+        onlineNickInput = CreateInputField(profileBar, "NickInput", RTSNetManager.SavedNickname, "Введите ник...", 18, 66f, 236f, 36f);
+        onlineNickInput.onEndEdit.AddListener(v =>
+        {
+            string clean = RTSNetManager.SanitizeNickname(v);
+            RTSNetManager.SavedNickname = clean;
+            onlineNickInput.SetTextWithoutNotify(clean);
+        });
+
+        TMP_Text ipLbl = CreateText("IpLbl", profileBar, "ПРЯМОЙ IP:", 14f, FontStyles.Bold, ColMuted, TextAlignmentOptions.MidlineLeft);
+        ipLbl.rectTransform.anchorMin = new Vector2(0f, 0f);
+        ipLbl.rectTransform.anchorMax = new Vector2(0f, 1f);
+        ipLbl.rectTransform.pivot = new Vector2(0f, 0.5f);
+        ipLbl.rectTransform.offsetMin = new Vector2(326f, 0f);
+        ipLbl.rectTransform.offsetMax = new Vector2(436f, 0f);
+
+        onlineIpInput = CreateInputField(profileBar, "IpInput", RTSNetManager.SavedLastIp, "127.0.0.1", 40, 438f, 234f, 36f);
+
+        CreateGothicActionButton(profileBar, "ПОДКЛ. ПО IP", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(160f, 36f), false, OnDirectIpConnectClicked);
+
         RectTransform headerRow = CreateSolidBox("TableHeader", leftCol, new Color(0.11f, 0.12f, 0.11f, 0.98f));
         headerRow.anchorMin = new Vector2(0f, 1f);
         headerRow.anchorMax = new Vector2(1f, 1f);
         headerRow.pivot = new Vector2(0.5f, 1f);
-        headerRow.anchoredPosition = new Vector2(0f, -52f);
+        headerRow.anchoredPosition = new Vector2(0f, -110f);
         headerRow.sizeDelta = new Vector2(-30f, 36f);
 
-        CreateTableCell(headerRow, "Название игры", 18f, 340f, FontStyles.Bold, ColGold, TextAlignmentOptions.MidlineLeft);
-        CreateTableCell(headerRow, "Карта", 362f, 250f, FontStyles.Bold, ColGold, TextAlignmentOptions.MidlineLeft);
-        CreateTableCell(headerRow, "Пинг", 620f, 100f, FontStyles.Bold, ColGold, TextAlignmentOptions.Center);
-        CreateTableCell(headerRow, "Игроки", 730f, 105f, FontStyles.Bold, ColGold, TextAlignmentOptions.Center);
+        CreateTableCell(headerRow, "Название игры", 18f, 310f, FontStyles.Bold, ColGold, TextAlignmentOptions.MidlineLeft);
+        CreateTableCell(headerRow, "Карта", 334f, 214f, FontStyles.Bold, ColGold, TextAlignmentOptions.MidlineLeft);
+        CreateTableCell(headerRow, "Адрес (LAN)", 554f, 174f, FontStyles.Bold, ColGold, TextAlignmentOptions.Center);
+        CreateTableCell(headerRow, "Игроки", 734f, 100f, FontStyles.Bold, ColGold, TextAlignmentOptions.Center);
 
-        RectTransform tableBody = CreateSolidBox("ServerTableBody", leftCol, ColInsetDark);
-        tableBody.anchorMin = new Vector2(0f, 0f);
-        tableBody.anchorMax = new Vector2(1f, 1f);
-        tableBody.offsetMin = new Vector2(15f, 68f);
-        tableBody.offsetMax = new Vector2(-15f, -92f);
+        onlineTableBody = CreateSolidBox("ServerTableBody", leftCol, ColInsetDark);
+        onlineTableBody.anchorMin = new Vector2(0f, 0f);
+        onlineTableBody.anchorMax = new Vector2(1f, 1f);
+        onlineTableBody.offsetMin = new Vector2(15f, 68f);
+        onlineTableBody.offsetMax = new Vector2(-15f, -150f);
 
-        serverRows.Clear();
-        for (int i = 0; i < stubServers.Length; i++)
-        {
-            ServerEntry s = stubServers[i];
-            int idx = i;
-            MapEntry m = availableMaps[Mathf.Clamp(s.mapIndex, 0, availableMaps.Length - 1)];
+        onlineEmptyListText = CreateText(
+            "EmptyServerList",
+            onlineTableBody,
+            "Поиск серверов в локальной сети...\n\nНажмите «Создать игру» на одном ПК или введите IP сервера сверху (127.0.0.1 для двух окон на одном ПК).",
+            15.5f,
+            FontStyles.Normal,
+            ColMuted,
+            TextAlignmentOptions.Center);
+        StretchFill(onlineEmptyListText.rectTransform, 44f, 36f);
 
-            GameObject rowGo = new GameObject($"ServerRow_{i}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            RectTransform rrt = rowGo.GetComponent<RectTransform>();
-            rrt.SetParent(tableBody, false);
-            rrt.anchorMin = new Vector2(0f, 1f);
-            rrt.anchorMax = new Vector2(1f, 1f);
-            rrt.pivot = new Vector2(0.5f, 1f);
-            rrt.anchoredPosition = new Vector2(0f, -8f - i * 54f);
-            rrt.sizeDelta = new Vector2(-16f, 48f);
+        RectTransform lanHintBar = CreateSolidBox("LanHintBar", leftCol, new Color(0.06f, 0.11f, 0.08f, 0.90f));
+        lanHintBar.anchorMin = new Vector2(0f, 0f);
+        lanHintBar.anchorMax = new Vector2(1f, 0f);
+        lanHintBar.pivot = new Vector2(0.5f, 0f);
+        lanHintBar.offsetMin = new Vector2(15f, 16f);
+        lanHintBar.offsetMax = new Vector2(-15f, 58f);
 
-            Image rowBg = rowGo.GetComponent<Image>();
-            rowBg.sprite = spGothicBtn;
-            rowBg.type = Image.Type.Sliced;
-            rowBg.color = new Color(0.84f, 0.85f, 0.84f, 0.92f);
-
-            RectTransform accent = CreateSolidBox("SelAccent", rrt, ColEmerald);
-            accent.anchorMin = new Vector2(0f, 0f);
-            accent.anchorMax = new Vector2(0f, 1f);
-            accent.pivot = new Vector2(0f, 0.5f);
-            accent.offsetMin = new Vector2(5f, 6f);
-            accent.offsetMax = new Vector2(9f, -6f);
-            accent.gameObject.SetActive(false);
-
-            TMP_Text tName = CreateTableCell(rrt, s.gameName, 18f, 336f, FontStyles.Bold, ColParchment, TextAlignmentOptions.MidlineLeft);
-            TMP_Text tMap = CreateTableCell(rrt, m.displayName, 358f, 250f, FontStyles.Normal, ColMuted, TextAlignmentOptions.MidlineLeft);
-            TMP_Text tPing = CreateTableCell(rrt, s.ping, 616f, 100f, FontStyles.Normal, ColMuted, TextAlignmentOptions.Center);
-            TMP_Text tPlayers = CreateTableCell(rrt, $"{s.currentPlayers}/{s.maxPlayers}", 726f, 105f, FontStyles.Bold, ColParchment, TextAlignmentOptions.Center);
-
-            tName.raycastTarget = false;
-            tMap.raycastTarget = false;
-            tPing.raycastTarget = false;
-            tPlayers.raycastTarget = false;
-
-            Button rowBtn = rowGo.GetComponent<Button>();
-            rowBtn.onClick.AddListener(() =>
-            {
-                RTSAudioManager.PlayUiClick();
-                SelectServer(selectedServerIndex == idx ? -1 : idx);
-            });
-
-            serverRows.Add(new ServerRowVisual
-            {
-                index = idx,
-                bg = rowBg,
-                accentBar = accent.GetComponent<Image>(),
-                nameText = tName,
-                mapText = tMap,
-                pingText = tPing,
-                playersText = tPlayers,
-            });
-        }
-
-        RectTransform offlineNotice = CreateSolidBox("OfflineNoticeBar", leftCol, new Color(0.14f, 0.06f, 0.05f, 0.88f));
-        offlineNotice.anchorMin = new Vector2(0f, 0f);
-        offlineNotice.anchorMax = new Vector2(1f, 0f);
-        offlineNotice.pivot = new Vector2(0.5f, 0f);
-        offlineNotice.offsetMin = new Vector2(15f, 16f);
-        offlineNotice.offsetMax = new Vector2(-15f, 58f);
-
-        TMP_Text noticeTxt = CreateText(
-            "OfflineNoticeTxt",
-            offlineNotice,
-            "СЕТЕВОЙ РЕЖИМ ПОКА ОТКЛЮЧЁН  ·  ОТОБРАЖЁН ДЕМОНСТРАЦИОННЫЙ СПИСОК СЕРВЕРОВ",
+        TMP_Text lanHintTxt = CreateText(
+            "LanHintTxt",
+            lanHintBar,
+            $"ВАШ ЛОКАЛЬНЫЙ IP: {RTSNetManager.GetLocalIPv4()}  ·  СОВПАДАЮЩИЕ НИКИ АВТОМАТИЧЕСКИ ПОЛУЧАЮТ (1) И (2)",
             13.5f,
             FontStyles.Bold,
-            new Color(0.95f, 0.68f, 0.56f, 1f),
+            ColEmerald,
             TextAlignmentOptions.Center);
-        StretchFill(noticeTxt.rectTransform, 12f, 4f);
+        StretchFill(lanHintTxt.rectTransform, 12f, 4f);
 
         RectTransform rightCol = CreatePanel("ServerDetailColumn", shell, spSocket, new Color(0.95f, 0.95f, 0.95f, 0.96f));
         rightCol.anchorMin = new Vector2(0f, 0f);
@@ -1236,54 +1227,41 @@ public class MainMenuController : MonoBehaviour
 
         onlineMetaLeftText = CreateText("OnlineMetaLeft", rulesBox, "", 14.5f, FontStyles.Normal, ColParchment, TextAlignmentOptions.TopLeft);
         onlineMetaLeftText.rectTransform.anchorMin = new Vector2(0f, 0f);
-        onlineMetaLeftText.rectTransform.anchorMax = new Vector2(0.54f, 1f);
+        onlineMetaLeftText.rectTransform.anchorMax = new Vector2(0.48f, 1f);
         onlineMetaLeftText.rectTransform.offsetMin = new Vector2(16f, 12f);
         onlineMetaLeftText.rectTransform.offsetMax = new Vector2(-8f, -12f);
 
         onlineMetaRightText = CreateText("OnlineMetaRight", rulesBox, "", 14.5f, FontStyles.Normal, ColGold, TextAlignmentOptions.TopLeft);
-        onlineMetaRightText.rectTransform.anchorMin = new Vector2(0.54f, 0f);
+        onlineMetaRightText.rectTransform.anchorMin = new Vector2(0.48f, 0f);
         onlineMetaRightText.rectTransform.anchorMax = new Vector2(1f, 1f);
         onlineMetaRightText.rectTransform.offsetMin = new Vector2(8f, 12f);
         onlineMetaRightText.rectTransform.offsetMax = new Vector2(-16f, -12f);
 
-        RectTransform chatBox = CreateSolidBox("LobbyChatBox", rightCol, ColInsetDark);
-        chatBox.anchorMin = new Vector2(0f, 0f);
-        chatBox.anchorMax = new Vector2(1f, 1f);
-        chatBox.offsetMin = new Vector2(20f, 68f);
-        chatBox.offsetMax = new Vector2(-20f, -398f);
+        RectTransform logBox = CreateSolidBox("BrowserLogBox", rightCol, ColInsetDark);
+        logBox.anchorMin = new Vector2(0f, 0f);
+        logBox.anchorMax = new Vector2(1f, 1f);
+        logBox.offsetMin = new Vector2(20f, 18f);
+        logBox.offsetMax = new Vector2(-20f, -398f);
 
-        TMP_Text chatHdr = CreateText("ChatHeader", chatBox, "ЧАТ ЛОББИ", 13.5f, FontStyles.Bold, ColGold, TextAlignmentOptions.Left);
-        chatHdr.rectTransform.anchorMin = new Vector2(0f, 1f);
-        chatHdr.rectTransform.anchorMax = new Vector2(1f, 1f);
-        chatHdr.rectTransform.pivot = new Vector2(0f, 1f);
-        chatHdr.rectTransform.anchoredPosition = new Vector2(14f, -8f);
-        chatHdr.rectTransform.sizeDelta = new Vector2(-28f, 22f);
+        TMP_Text logHdr = CreateText("BrowserLogHeader", logBox, "ЖУРНАЛ ПОДКЛЮЧЕНИЯ", 13.5f, FontStyles.Bold, ColGold, TextAlignmentOptions.Left);
+        logHdr.rectTransform.anchorMin = new Vector2(0f, 1f);
+        logHdr.rectTransform.anchorMax = new Vector2(1f, 1f);
+        logHdr.rectTransform.pivot = new Vector2(0f, 1f);
+        logHdr.rectTransform.anchoredPosition = new Vector2(14f, -8f);
+        logHdr.rectTransform.sizeDelta = new Vector2(-28f, 22f);
 
-        RectTransform chatDiv = CreateSolidBox("ChatDiv", chatBox, ColDivider);
-        chatDiv.anchorMin = new Vector2(0f, 1f);
-        chatDiv.anchorMax = new Vector2(1f, 1f);
-        chatDiv.pivot = new Vector2(0.5f, 1f);
-        chatDiv.anchoredPosition = new Vector2(0f, -34f);
-        chatDiv.sizeDelta = new Vector2(-24f, 1f);
+        RectTransform logDiv = CreateSolidBox("BrowserLogDiv", logBox, ColDivider);
+        logDiv.anchorMin = new Vector2(0f, 1f);
+        logDiv.anchorMax = new Vector2(1f, 1f);
+        logDiv.pivot = new Vector2(0.5f, 1f);
+        logDiv.anchoredPosition = new Vector2(0f, -34f);
+        logDiv.sizeDelta = new Vector2(-24f, 1f);
 
-        onlineChatLogText = CreateText("ChatLog", chatBox, "", 14, FontStyles.Normal, ColMuted, TextAlignmentOptions.TopLeft);
-        onlineChatLogText.rectTransform.anchorMin = new Vector2(0f, 0f);
-        onlineChatLogText.rectTransform.anchorMax = new Vector2(1f, 1f);
-        onlineChatLogText.rectTransform.offsetMin = new Vector2(14f, 10f);
-        onlineChatLogText.rectTransform.offsetMax = new Vector2(-14f, -42f);
-
-        RectTransform chatInputBar = CreateSolidBox("ChatInputBar", rightCol, new Color(0.06f, 0.065f, 0.062f, 0.94f));
-        chatInputBar.anchorMin = new Vector2(0f, 0f);
-        chatInputBar.anchorMax = new Vector2(1f, 0f);
-        chatInputBar.pivot = new Vector2(0.5f, 0f);
-        chatInputBar.offsetMin = new Vector2(20f, 16f);
-        chatInputBar.offsetMax = new Vector2(-152f, 56f);
-
-        TMP_Text inputPlaceholder = CreateText("ChatPlaceholder", chatInputBar, "Чат отключён (сетевой модуль не подключён)", 13.5f, FontStyles.Italic, ColDisabledText, TextAlignmentOptions.MidlineLeft);
-        StretchFill(inputPlaceholder.rectTransform, 14f, 4f);
-
-        Button sendBtn = CreateGothicActionButton(rightCol, "ОТПРАВИТЬ", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-20f, 16f), new Vector2(124f, 40f), false, null);
-        SetButtonDisabledStyle(sendBtn, false);
+        onlineBrowserLogText = CreateText("BrowserLog", logBox, "", 14, FontStyles.Normal, ColMuted, TextAlignmentOptions.TopLeft);
+        onlineBrowserLogText.rectTransform.anchorMin = new Vector2(0f, 0f);
+        onlineBrowserLogText.rectTransform.anchorMax = new Vector2(1f, 1f);
+        onlineBrowserLogText.rectTransform.offsetMin = new Vector2(14f, 10f);
+        onlineBrowserLogText.rectTransform.offsetMax = new Vector2(-14f, -42f);
 
         RectTransform bottomBar = CreateSolidBox("OnlineBottomBar", shell, ColInsetMid);
         bottomBar.anchorMin = new Vector2(0f, 0f);
@@ -1298,22 +1276,218 @@ public class MainMenuController : MonoBehaviour
         barTopLine.pivot = new Vector2(0.5f, 1f);
         barTopLine.sizeDelta = new Vector2(0f, 2f);
 
-        CreateGothicActionButton(bottomBar, "ОБНОВИТЬ", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(210f, 52f), false, OnOnlineRefreshClicked);
-        CreateGothicActionButton(bottomBar, "←  НАЗАД", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(244f, 0f), new Vector2(210f, 52f), false, () => ShowRootScreen(rootMain));
-        CreateGothicActionButton(bottomBar, "СОЗДАТЬ ИГРУ", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-336f, 0f), new Vector2(260f, 52f), false, OnOnlineCreateClicked);
+        CreateGothicActionButton(bottomBar, "ОБНОВИТЬ", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(184f, 52f), false, OnOnlineRefreshClicked);
+        CreateGothicActionButton(bottomBar, "←  НАЗАД", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(214f, 0f), new Vector2(174f, 52f), false, CloseOnlineToMain);
 
-        // Своя раса для сетевой игры (та же, что у Player 1 в одиночной).
-        Button raceButton = CreateGothicActionButton(bottomBar, "РАСА", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(470f, 0f), new Vector2(380f, 52f), false, () => CycleRace(0));
+        Button raceButton = CreateGothicActionButton(bottomBar, "РАСА", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(400f, 0f), new Vector2(360f, 52f), false, () => CycleRace(0));
         onlineRaceLabel = raceButton.GetComponentInChildren<TMP_Text>();
         onlineRaceLabel.text = $"РАСА: {availableRaces[player1RaceIndex].name.ToUpperInvariant()}";
+
+        CreateGothicActionButton(bottomBar, "СОЗДАТЬ ИГРУ", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-334f, 0f), new Vector2(256f, 52f), false, OnOnlineCreateClicked);
 
         onlineJoinButton = CreateGothicActionButton(bottomBar, "ПОДКЛЮЧИТЬСЯ К ИГРЕ", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(302f, 52f), true, OnOnlineJoinClicked);
         onlineJoinBg = onlineJoinButton.GetComponent<Image>();
         onlineJoinLabel = onlineJoinButton.GetComponentInChildren<TMP_Text>();
 
-        ResetOnlineChat();
-        SelectServer(-1);
+        ResetOnlineBrowserLog();
+        SelectRoom("");
         return root;
+    }
+
+    private GameObject BuildOnlineLobbyScreen(Transform canvasRoot)
+    {
+        GameObject root = new GameObject("RootOnlineLobby", typeof(RectTransform));
+        RectTransform rt = root.GetComponent<RectTransform>();
+        rt.SetParent(canvasRoot, false);
+        StretchFill(rt, 0f, 0f);
+
+        RectTransform shell = CreatePanel("OnlineLobbyShell", rt, spPanel, new Color(1f, 1f, 1f, 0.98f));
+        shell.anchorMin = new Vector2(0.5f, 0.5f);
+        shell.anchorMax = new Vector2(0.5f, 0.5f);
+        shell.pivot = new Vector2(0.5f, 0.5f);
+        shell.anchoredPosition = new Vector2(0f, 8f);
+        shell.sizeDelta = new Vector2(1620f, 870f);
+
+        BuildTopLobbyHeader(shell, "СЕТЕВОЕ ЛОББИ  ·  СХВАТКА 1 НА 1", out lobbyRoleBadgeText, ColGold);
+
+        RectTransform leftCol = CreatePanel("LobbyPlayersAndChat", shell, spSocket, new Color(0.95f, 0.95f, 0.95f, 0.96f));
+        leftCol.anchorMin = new Vector2(0f, 0f);
+        leftCol.anchorMax = new Vector2(0f, 1f);
+        leftCol.pivot = new Vector2(0f, 1f);
+        leftCol.offsetMin = new Vector2(26f, 108f);
+        leftCol.offsetMax = new Vector2(886f, -86f);
+
+        BuildSectionTab(leftCol, "ИГРОКИ В ЛОББИ", 240f);
+
+        BuildActivePlayerSlot(
+            leftCol,
+            -60f,
+            "Host",
+            "Игрок 1  ·  Хост",
+            "1",
+            ColEmerald,
+            out lobbyHostNameText,
+            out lobbyHostSubText,
+            out lobbyHostRaceText,
+            out lobbyHostRaceBtn,
+            OnLobbyHostRaceClicked);
+
+        BuildActivePlayerSlot(
+            leftCol,
+            -160f,
+            "Ожидание игрока...",
+            "Игрок 2  ·  Свободный слот",
+            "2",
+            ColCrimson,
+            out lobbyClientNameText,
+            out lobbyClientSubText,
+            out lobbyClientRaceText,
+            out lobbyClientRaceBtn,
+            OnLobbyClientRaceClicked);
+
+        RectTransform chatBox = CreateSolidBox("OnlineLobbyChat", leftCol, ColInsetDark);
+        chatBox.anchorMin = new Vector2(0f, 0f);
+        chatBox.anchorMax = new Vector2(1f, 1f);
+        chatBox.offsetMin = new Vector2(18f, 68f);
+        chatBox.offsetMax = new Vector2(-18f, -264f);
+
+        TMP_Text chatHdr = CreateText("LobbyChatHdr", chatBox, "ЧАТ ЛОББИ", 14, FontStyles.Bold, ColGold, TextAlignmentOptions.Left);
+        chatHdr.rectTransform.anchorMin = new Vector2(0f, 1f);
+        chatHdr.rectTransform.anchorMax = new Vector2(1f, 1f);
+        chatHdr.rectTransform.pivot = new Vector2(0f, 1f);
+        chatHdr.rectTransform.anchoredPosition = new Vector2(16f, -10f);
+        chatHdr.rectTransform.sizeDelta = new Vector2(-32f, 22f);
+
+        RectTransform chatDiv = CreateSolidBox("LobbyChatDiv", chatBox, ColDivider);
+        chatDiv.anchorMin = new Vector2(0f, 1f);
+        chatDiv.anchorMax = new Vector2(1f, 1f);
+        chatDiv.pivot = new Vector2(0.5f, 1f);
+        chatDiv.anchoredPosition = new Vector2(0f, -38f);
+        chatDiv.sizeDelta = new Vector2(-28f, 1f);
+
+        lobbyChatLogText = CreateText("LobbyChatLog", chatBox, "", 15, FontStyles.Normal, ColParchment, TextAlignmentOptions.TopLeft);
+        lobbyChatLogText.rectTransform.anchorMin = new Vector2(0f, 0f);
+        lobbyChatLogText.rectTransform.anchorMax = new Vector2(1f, 1f);
+        lobbyChatLogText.rectTransform.offsetMin = new Vector2(16f, 12f);
+        lobbyChatLogText.rectTransform.offsetMax = new Vector2(-16f, -48f);
+
+        lobbyChatInput = CreateInputField(leftCol, "LobbyChatInput", "", "Напишите сообщение и нажмите Enter...", 180, 18f, 676f, 40f, anchorBottom: true, bottomY: 18f);
+        lobbyChatInput.onSubmit.AddListener(_ => SendLobbyChatFromInput());
+
+        CreateGothicActionButton(leftCol, "ОТПРАВИТЬ", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-18f, 18f), new Vector2(142f, 40f), false, SendLobbyChatFromInput);
+
+        RectTransform rightCol = CreatePanel("LobbyMapCol", shell, spSocket, new Color(0.95f, 0.95f, 0.95f, 0.96f));
+        rightCol.anchorMin = new Vector2(0f, 0f);
+        rightCol.anchorMax = new Vector2(1f, 1f);
+        rightCol.offsetMin = new Vector2(906f, 108f);
+        rightCol.offsetMax = new Vector2(-26f, -86f);
+
+        BuildSectionTab(rightCol, "КАРТА И ПОДКЛЮЧЕНИЕ", 270f);
+
+        BuildStatChip(rightCol, "МАКС. ИГРОКОВ:", "2", 22f, -56f, 304f);
+        BuildStatChip(rightCol, "РАЗМЕР КАРТЫ:", "256×256 м", 342f, -56f, 324f);
+
+        RectTransform mmFrame = CreatePanel("LobbyMinimapFrame", rightCol, spPanel, Color.white);
+        mmFrame.anchorMin = new Vector2(0.5f, 1f);
+        mmFrame.anchorMax = new Vector2(0.5f, 1f);
+        mmFrame.pivot = new Vector2(0.5f, 1f);
+        mmFrame.anchoredPosition = new Vector2(0f, -112f);
+        mmFrame.sizeDelta = new Vector2(296f, 296f);
+
+        Image mmImg = CreateImage("LobbyMinimapImg", mmFrame, spMinimap, Color.white);
+        StretchFill(mmImg.rectTransform, 10f, 10f);
+        AddMinimapSpawnBadges(mmImg.rectTransform);
+
+        RectTransform infoBox = CreateSolidBox("LobbyIpBox", rightCol, ColInsetDark);
+        infoBox.anchorMin = new Vector2(0f, 0f);
+        infoBox.anchorMax = new Vector2(1f, 1f);
+        infoBox.offsetMin = new Vector2(22f, 22f);
+        infoBox.offsetMax = new Vector2(-22f, -426f);
+
+        lobbyIpHintText = CreateText("LobbyIpHint", infoBox, "", 15.5f, FontStyles.Normal, ColMuted, TextAlignmentOptions.TopLeft);
+        StretchFill(lobbyIpHintText.rectTransform, 18f, 16f);
+
+        RectTransform bottomBar = CreateSolidBox("LobbyBottomBar", shell, ColInsetMid);
+        bottomBar.anchorMin = new Vector2(0f, 0f);
+        bottomBar.anchorMax = new Vector2(1f, 0f);
+        bottomBar.pivot = new Vector2(0.5f, 0f);
+        bottomBar.offsetMin = new Vector2(26f, 22f);
+        bottomBar.offsetMax = new Vector2(-26f, 94f);
+
+        RectTransform barTopLine = CreateSolidBox("LobbyBarLine", bottomBar, ColDivider);
+        barTopLine.anchorMin = new Vector2(0f, 1f);
+        barTopLine.anchorMax = new Vector2(1f, 1f);
+        barTopLine.pivot = new Vector2(0.5f, 1f);
+        barTopLine.sizeDelta = new Vector2(0f, 2f);
+
+        CreateGothicActionButton(bottomBar, "←  ВЫЙТИ ИЗ ЛОББИ", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(260f, 52f), false, LeaveOnlineLobby);
+
+        lobbyStartBtn = CreateGothicActionButton(bottomBar, "НАЧАТЬ ИГРУ", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(340f, 52f), true, OnLobbyStartMatchClicked);
+        lobbyStartBg = lobbyStartBtn.GetComponent<Image>();
+        lobbyStartLabel = lobbyStartBtn.GetComponentInChildren<TMP_Text>();
+
+        return root;
+    }
+
+    private TMP_InputField CreateInputField(
+        Transform parent,
+        string name,
+        string initialValue,
+        string placeholder,
+        int charLimit,
+        float x,
+        float width,
+        float height,
+        bool anchorBottom = false,
+        float bottomY = 0f)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(TMP_InputField));
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        if (anchorBottom)
+        {
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = new Vector2(x, bottomY);
+        }
+        else
+        {
+            rt.anchorMin = new Vector2(0f, 0.5f);
+            rt.anchorMax = new Vector2(0f, 0.5f);
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, 0f);
+        }
+        rt.sizeDelta = new Vector2(width, height);
+
+        Image bg = go.GetComponent<Image>();
+        bg.sprite = spSocket;
+        bg.type = Image.Type.Sliced;
+        bg.color = new Color(0.85f, 0.88f, 0.86f, 0.98f);
+
+        GameObject viewportGo = new GameObject("TextArea", typeof(RectTransform), typeof(RectMask2D));
+        RectTransform vpRt = viewportGo.GetComponent<RectTransform>();
+        vpRt.SetParent(rt, false);
+        StretchFill(vpRt, 12f, 4f);
+
+        TMP_Text ph = CreateText("Placeholder", vpRt, placeholder, 15, FontStyles.Italic, ColDisabledText, TextAlignmentOptions.MidlineLeft);
+        StretchFill(ph.rectTransform, 0f, 0f);
+        ph.raycastTarget = false;
+
+        TMP_Text txt = CreateText("Text", vpRt, "", 15.5f, FontStyles.Bold, ColParchment, TextAlignmentOptions.MidlineLeft);
+        StretchFill(txt.rectTransform, 0f, 0f);
+        txt.raycastTarget = false;
+
+        TMP_InputField input = go.GetComponent<TMP_InputField>();
+        input.textViewport = vpRt;
+        input.textComponent = txt;
+        input.placeholder = ph;
+        if (fontAsset != null) input.fontAsset = fontAsset;
+        input.characterLimit = charLimit;
+        input.caretColor = ColEmerald;
+        input.selectionColor = new Color(ColEmerald.r, ColEmerald.g, ColEmerald.b, 0.35f);
+        input.text = initialValue ?? "";
+        return input;
     }
 
     private void BuildTopLobbyHeader(Transform shell, string title, out TMP_Text rightBadgeText, Color titleColor)
@@ -1349,9 +1523,9 @@ public class MainMenuController : MonoBehaviour
         badge.anchorMax = new Vector2(1f, 0.5f);
         badge.pivot = new Vector2(1f, 0.5f);
         badge.anchoredPosition = new Vector2(-14f, 0f);
-        badge.sizeDelta = new Vector2(310f, 38f);
+        badge.sizeDelta = new Vector2(360f, 38f);
 
-        rightBadgeText = CreateText("RightBadgeTxt", badge, "", 15.5f, FontStyles.Bold, ColParchment, TextAlignmentOptions.Center);
+        rightBadgeText = CreateText("RightBadgeTxt", badge, "", 15f, FontStyles.Bold, ColParchment, TextAlignmentOptions.Center);
         StretchFill(rightBadgeText.rectTransform, 10f, 2f);
     }
 
@@ -1478,34 +1652,36 @@ public class MainMenuController : MonoBehaviour
             });
         }
 
-        TMP_Text t = CreateText("Label", rt, label, 17.5f, FontStyles.Bold, primary ? Color.white : ColParchment, TextAlignmentOptions.Center);
+        TMP_Text t = CreateText("Label", rt, label, 17f, FontStyles.Bold, primary ? Color.white : ColParchment, TextAlignmentOptions.Center);
         StretchFill(t.rectTransform, 10f, 2f);
         t.raycastTarget = false;
 
         return btn;
     }
 
-    private void SetButtonDisabledStyle(Button btn, bool interactable)
-    {
-        if (btn == null) return;
-        btn.interactable = interactable;
-        TMP_Text lbl = btn.GetComponentInChildren<TMP_Text>();
-        if (lbl != null)
-        {
-            lbl.color = interactable ? ColParchment : ColDisabledText;
-        }
-    }
-
     private void OpenSingleplayer()
     {
+        RTSNetManager.Instance?.StopDiscovery();
+        RTSNetManager.Instance?.LeaveSession();
         RefreshSingleplayerUI();
         ShowRootScreen(rootSingleplayer);
     }
 
     private void OpenOnline()
     {
-        SelectServer(-1);
+        RTSNetManager net = RTSNetManager.EnsureInstance();
+        net.LeaveSession();
+        net.StartDiscovery();
+        SelectRoom("");
+        RebuildServerRows();
         ShowRootScreen(rootOnline);
+    }
+
+    private void CloseOnlineToMain()
+    {
+        RTSNetManager.Instance?.StopDiscovery();
+        RTSNetManager.Instance?.LeaveSession();
+        ShowRootScreen(rootMain);
     }
 
     private void OpenMapSelectModal()
@@ -1533,7 +1709,7 @@ public class MainMenuController : MonoBehaviour
         {
             if (spRaceStatusText != null)
             {
-                spRaceStatusText.text = $"Доступна раса: <color=#E0C068>{availableRaces[0].name}</color>  ·  Другие фракции появятся в следующих обновлениях.";
+                spRaceStatusText.text = $"Доступна раса: <color=#E0C068>{availableRaces[0].name}</color>.";
             }
             return;
         }
@@ -1570,7 +1746,7 @@ public class MainMenuController : MonoBehaviour
         {
             spRaceStatusText.text = availableRaces.Length > 1
                 ? $"<color=#3ED66E>{r1.name}</color>: {r1.tagline}"
-                : $"Состав боя: <color=#3ED66E>Player 1 ({r1.name})</color>  против  <color=#DC4838>Player 2 ({r2.name})</color>  ·  Доступных рас: {availableRaces.Length}";
+                : $"Состав боя: <color=#3ED66E>Player 1 ({r1.name})</color>  против  <color=#DC4838>Player 2 ({r2.name})</color>";
         }
     }
 
@@ -1593,39 +1769,145 @@ public class MainMenuController : MonoBehaviour
         }
     }
 
-    private void SelectServer(int index)
+    private void OnRoomsUpdated()
     {
-        selectedServerIndex = (index >= 0 && index < stubServers.Length) ? index : -1;
+        if (rootOnline != null && rootOnline.activeSelf)
+        {
+            RebuildServerRows();
+        }
+    }
+
+    private void RebuildServerRows()
+    {
+        if (onlineTableBody == null) return;
+
+        for (int i = 0; i < serverRows.Count; i++)
+        {
+            if (serverRows[i].root != null) Destroy(serverRows[i].root);
+        }
+        serverRows.Clear();
+
+        IReadOnlyList<RTSNetManager.DiscoveredRoom> rooms = RTSNetManager.Instance != null
+            ? RTSNetManager.Instance.DiscoveredRooms
+            : Array.Empty<RTSNetManager.DiscoveredRoom>();
+
+        if (onlineEmptyListText != null)
+        {
+            onlineEmptyListText.gameObject.SetActive(rooms.Count == 0);
+        }
+
+        bool stillExists = false;
+        for (int i = 0; i < rooms.Count && i < 8; i++)
+        {
+            RTSNetManager.DiscoveredRoom room = rooms[i];
+            string rId = room.roomId;
+            if (rId == selectedRoomId) stillExists = true;
+
+            GameObject rowGo = new GameObject($"ServerRow_{i}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            RectTransform rrt = rowGo.GetComponent<RectTransform>();
+            rrt.SetParent(onlineTableBody, false);
+            rrt.anchorMin = new Vector2(0f, 1f);
+            rrt.anchorMax = new Vector2(1f, 1f);
+            rrt.pivot = new Vector2(0.5f, 1f);
+            rrt.anchoredPosition = new Vector2(0f, -8f - i * 54f);
+            rrt.sizeDelta = new Vector2(-16f, 48f);
+
+            Image rowBg = rowGo.GetComponent<Image>();
+            rowBg.sprite = spGothicBtn;
+            rowBg.type = Image.Type.Sliced;
+            rowBg.color = new Color(0.84f, 0.85f, 0.84f, 0.92f);
+
+            RectTransform rowAccent = CreateSolidBox("SelAccent", rrt, ColEmerald);
+            rowAccent.anchorMin = new Vector2(0f, 0f);
+            rowAccent.anchorMax = new Vector2(0f, 1f);
+            rowAccent.pivot = new Vector2(0f, 0.5f);
+            rowAccent.offsetMin = new Vector2(5f, 6f);
+            rowAccent.offsetMax = new Vector2(9f, -6f);
+            rowAccent.gameObject.SetActive(false);
+
+            TMP_Text tName = CreateTableCell(rrt, room.gameName, 18f, 306f, FontStyles.Bold, ColParchment, TextAlignmentOptions.MidlineLeft);
+            TMP_Text tMap = CreateTableCell(rrt, room.mapName, 330f, 214f, FontStyles.Normal, ColMuted, TextAlignmentOptions.MidlineLeft);
+            TMP_Text tIp = CreateTableCell(rrt, $"{room.hostIp}:{room.tcpPort}", 550f, 174f, FontStyles.Normal, ColMuted, TextAlignmentOptions.Center);
+            TMP_Text tPlayers = CreateTableCell(rrt, $"{room.currentPlayers}/{room.maxPlayers}", 730f, 100f, FontStyles.Bold, ColParchment, TextAlignmentOptions.Center);
+
+            tName.raycastTarget = false;
+            tMap.raycastTarget = false;
+            tIp.raycastTarget = false;
+            tPlayers.raycastTarget = false;
+
+            Button rowBtn = rowGo.GetComponent<Button>();
+            rowBtn.onClick.AddListener(() =>
+            {
+                RTSAudioManager.PlayUiClick();
+                SelectRoom(selectedRoomId == rId ? "" : rId);
+            });
+
+            serverRows.Add(new ServerRowVisual
+            {
+                roomId = rId,
+                root = rowGo,
+                bg = rowBg,
+                accentBar = rowAccent.GetComponent<Image>(),
+                nameText = tName,
+                mapText = tMap,
+                ipText = tIp,
+                playersText = tPlayers,
+            });
+        }
+
+        if (!stillExists && !string.IsNullOrEmpty(selectedRoomId))
+        {
+            selectedRoomId = "";
+        }
+
+        SelectRoom(selectedRoomId);
+    }
+
+    private RTSNetManager.DiscoveredRoom FindRoomById(string roomId)
+    {
+        if (string.IsNullOrEmpty(roomId) || RTSNetManager.Instance == null) return null;
+        foreach (RTSNetManager.DiscoveredRoom r in RTSNetManager.Instance.DiscoveredRooms)
+        {
+            if (r.roomId == roomId) return r;
+        }
+        return null;
+    }
+
+    private void SelectRoom(string roomId)
+    {
+        selectedRoomId = roomId ?? "";
+        RTSNetManager.DiscoveredRoom selected = FindRoomById(selectedRoomId);
+        if (selected == null) selectedRoomId = "";
 
         for (int i = 0; i < serverRows.Count; i++)
         {
             ServerRowVisual row = serverRows[i];
-            bool selected = row.index == selectedServerIndex;
-            row.bg.sprite = selected ? spSocketActive : spGothicBtn;
-            row.bg.color = selected ? new Color(1f, 0.96f, 0.90f, 1f) : new Color(0.84f, 0.85f, 0.84f, 0.92f);
-            row.accentBar.gameObject.SetActive(selected);
-            row.nameText.color = selected ? Color.white : ColParchment;
-            row.mapText.color = selected ? ColParchment : ColMuted;
-            row.pingText.color = selected ? ColGold : ColMuted;
-            row.playersText.color = selected ? ColEmerald : ColParchment;
+            bool isSel = !string.IsNullOrEmpty(selectedRoomId) && row.roomId == selectedRoomId;
+            row.bg.sprite = isSel ? spSocketActive : spGothicBtn;
+            row.bg.color = isSel ? new Color(1f, 0.96f, 0.90f, 1f) : new Color(0.84f, 0.85f, 0.84f, 0.92f);
+            row.accentBar.gameObject.SetActive(isSel);
+            row.nameText.color = isSel ? Color.white : ColParchment;
+            row.mapText.color = isSel ? ColParchment : ColMuted;
+            row.ipText.color = isSel ? ColGold : ColMuted;
+            row.playersText.color = isSel ? ColEmerald : ColParchment;
         }
 
-        bool hasSelection = selectedServerIndex >= 0;
+        bool canJoin = selected != null && selected.currentPlayers < selected.maxPlayers;
         if (onlineJoinButton != null)
         {
-            onlineJoinButton.interactable = hasSelection;
+            onlineJoinButton.interactable = canJoin;
             if (onlineJoinBg != null)
             {
-                onlineJoinBg.sprite = hasSelection ? spBtnHover : spGothicBtn;
-                onlineJoinBg.color = hasSelection ? new Color(1f, 0.98f, 0.92f, 1f) : new Color(0.55f, 0.55f, 0.55f, 0.72f);
+                onlineJoinBg.sprite = canJoin ? spBtnHover : spGothicBtn;
+                onlineJoinBg.color = canJoin ? new Color(1f, 0.98f, 0.92f, 1f) : new Color(0.55f, 0.55f, 0.55f, 0.72f);
             }
             if (onlineJoinLabel != null)
             {
-                onlineJoinLabel.color = hasSelection ? Color.white : ColDisabledText;
+                onlineJoinLabel.color = canJoin ? Color.white : ColDisabledText;
             }
         }
 
-        if (!hasSelection)
+        if (selected == null)
         {
             if (onlineMapBadgeText != null) onlineMapBadgeText.text = "СЕРВЕР НЕ ВЫБРАН";
             if (onlineMaxPlayersText != null) onlineMaxPlayersText.text = "—";
@@ -1638,24 +1920,16 @@ public class MainMenuController : MonoBehaviour
             if (onlineMinimapMarkers != null) onlineMinimapMarkers.SetActive(false);
             if (onlineDescText != null)
             {
-                onlineDescText.text = "Выберите сервер в списке слева, чтобы посмотреть параметры матча и карту.\n\nКнопка «Подключиться к игре» неактивна, пока сервер не выбран.";
+                onlineDescText.text = "Выберите сервер из списка слева или подключитесь по IP.\n\nКнопка «Подключиться к игре» активируется после выбора сервера.";
             }
-            if (onlineMetaLeftText != null)
-            {
-                onlineMetaLeftText.text = "Сервер:\nХост:\nРежим:\nСтатус:";
-            }
-            if (onlineMetaRightText != null)
-            {
-                onlineMetaRightText.text = "Не выбран\n—\n—\nОффлайн-заглушка";
-            }
+            if (onlineMetaLeftText != null) onlineMetaLeftText.text = "Сервер:\nХост:\nАдрес:\nСтатус:";
+            if (onlineMetaRightText != null) onlineMetaRightText.text = "Не выбран\n—\n—\nПоиск LAN";
             return;
         }
 
-        ServerEntry s = stubServers[selectedServerIndex];
-        MapEntry m = availableMaps[Mathf.Clamp(s.mapIndex, 0, availableMaps.Length - 1)];
-
-        if (onlineMapBadgeText != null) onlineMapBadgeText.text = m.displayName.ToUpperInvariant();
-        if (onlineMaxPlayersText != null) onlineMaxPlayersText.text = m.maxPlayers.ToString();
+        MapEntry m = availableMaps[0];
+        if (onlineMapBadgeText != null) onlineMapBadgeText.text = selected.mapName.ToUpperInvariant();
+        if (onlineMaxPlayersText != null) onlineMaxPlayersText.text = selected.maxPlayers.ToString();
         if (onlineMapSizeText != null) onlineMapSizeText.text = m.mapSize;
         if (onlineMinimapImage != null)
         {
@@ -1664,58 +1938,242 @@ public class MainMenuController : MonoBehaviour
         }
         if (onlineMinimapMarkers != null) onlineMinimapMarkers.SetActive(true);
         if (onlineDescText != null) onlineDescText.text = m.description;
-        if (onlineMetaLeftText != null)
-        {
-            onlineMetaLeftText.text = $"Сервер:\nХост:\nРежим:\nИгроки / Пинг:";
-        }
-        if (onlineMetaRightText != null)
-        {
-            onlineMetaRightText.text = $"{s.gameName}\n{s.hostName}\n{s.mode}\n{s.currentPlayers}/{s.maxPlayers}  ·  {s.ping}";
-        }
+        if (onlineMetaLeftText != null) onlineMetaLeftText.text = "Сервер:\nХост:\nАдрес:\nИгроки:";
+        if (onlineMetaRightText != null) onlineMetaRightText.text = $"{selected.gameName}\n{selected.hostName}\n{selected.hostIp}:{selected.tcpPort}\n{selected.currentPlayers}/{selected.maxPlayers}";
     }
 
-    private void ResetOnlineChat()
+    private string ReadNicknameInput()
     {
-        onlineChatLines.Clear();
-        onlineChatLines.Add("<color=#D6B35C>[Система]</color> Сетевой модуль временно отключён.");
-        onlineChatLines.Add("<color=#9EA39A>[Инфо]</color> Выберите сервер в списке слева, чтобы активировать кнопку подключения.");
-        RenderOnlineChat();
-    }
-
-    private void AppendOnlineChat(string line)
-    {
-        onlineChatLines.Add(line);
-        while (onlineChatLines.Count > 6)
-        {
-            onlineChatLines.RemoveAt(0);
-        }
-        RenderOnlineChat();
-    }
-
-    private void RenderOnlineChat()
-    {
-        if (onlineChatLogText != null)
-        {
-            onlineChatLogText.text = string.Join("\n", onlineChatLines);
-        }
+        string raw = onlineNickInput != null ? onlineNickInput.text : RTSNetManager.SavedNickname;
+        string clean = RTSNetManager.SanitizeNickname(raw);
+        RTSNetManager.SavedNickname = clean;
+        if (onlineNickInput != null) onlineNickInput.SetTextWithoutNotify(clean);
+        return clean;
     }
 
     private void OnOnlineRefreshClicked()
     {
-        SelectServer(-1);
-        AppendOnlineChat("<color=#D6B35C>[Обновление]</color> Демонстрационный список серверов обновлён (сеть отключена).");
+        RTSNetManager net = RTSNetManager.EnsureInstance();
+        net.StopDiscovery();
+        net.StartDiscovery();
+        SelectRoom("");
+        RebuildServerRows();
+        AppendBrowserLog("<color=#D6B35C>[Поиск]</color> Обновление списка локальных серверов...");
     }
 
     private void OnOnlineCreateClicked()
     {
-        AppendOnlineChat("<color=#E06454>[Отключено]</color> Создание онлайн-игры недоступно: сетевой функционал пока отключён.");
+        string nick = ReadNicknameInput();
+        MapEntry m = availableMaps[Mathf.Clamp(selectedMapIndex, 0, availableMaps.Length - 1)];
+
+        RTSNetManager net = RTSNetManager.EnsureInstance();
+        net.StopDiscovery();
+        if (net.HostGame(nick, player1RaceIndex, m.displayName, m.sceneName))
+        {
+            lobbyChatLines.Clear();
+            AppendLobbyChat("Система", $"Лобби создано. Ваш ник: {nick}. Ожидание подключения игрока...");
+            ShowRootScreen(rootOnlineLobby);
+            RefreshOnlineLobbyUI();
+        }
     }
 
     private void OnOnlineJoinClicked()
     {
-        if (selectedServerIndex < 0 || selectedServerIndex >= stubServers.Length) return;
-        ServerEntry s = stubServers[selectedServerIndex];
-        AppendOnlineChat($"<color=#E06454>[Отключено]</color> Подключение к «{s.gameName}» недоступно: сетевой функционал пока отключён.");
+        RTSNetManager.DiscoveredRoom room = FindRoomById(selectedRoomId);
+        if (room == null) return;
+
+        string nick = ReadNicknameInput();
+        RTSNetManager net = RTSNetManager.EnsureInstance();
+        net.StopDiscovery();
+        lobbyChatLines.Clear();
+        AppendLobbyChat("Система", $"Подключение к {room.gameName} ({room.hostIp}:{room.tcpPort})...");
+        net.JoinGame(room.hostIp, room.tcpPort, nick, player1RaceIndex);
+    }
+
+    private void OnDirectIpConnectClicked()
+    {
+        string nick = ReadNicknameInput();
+        string rawIp = onlineIpInput != null ? onlineIpInput.text.Trim() : "127.0.0.1";
+        if (string.IsNullOrEmpty(rawIp)) rawIp = "127.0.0.1";
+
+        string ip = rawIp;
+        int port = RTSNetManager.DefaultGamePort;
+        int colon = rawIp.LastIndexOf(':');
+        if (colon > 0 && int.TryParse(rawIp.Substring(colon + 1), out int parsedPort))
+        {
+            ip = rawIp.Substring(0, colon);
+            port = parsedPort;
+        }
+
+        RTSNetManager net = RTSNetManager.EnsureInstance();
+        net.StopDiscovery();
+        lobbyChatLines.Clear();
+        AppendLobbyChat("Система", $"Подключение к {ip}:{port}...");
+        net.JoinGame(ip, port, nick, player1RaceIndex);
+    }
+
+    private void OnLobbyUpdated()
+    {
+        if (RTSNetManager.Instance == null || !RTSNetManager.Instance.IsMultiplayer) return;
+        if (rootOnlineLobby != null && !rootOnlineLobby.activeSelf)
+        {
+            ShowRootScreen(rootOnlineLobby);
+        }
+        RefreshOnlineLobbyUI();
+    }
+
+    private void OnLobbyChatReceived(string sender, string text)
+    {
+        AppendLobbyChat(sender, text);
+    }
+
+    private void OnNetworkStatusNotice(string msg)
+    {
+        AppendBrowserLog($"<color=#D6B35C>[Сеть]</color> {msg}");
+    }
+
+    private void OnNetworkDisconnected(string reason)
+    {
+        AppendBrowserLog($"<color=#E06454>[Отключено]</color> {reason}");
+        if (rootOnlineLobby != null && rootOnlineLobby.activeSelf)
+        {
+            OpenOnline();
+        }
+    }
+
+    private void OnLobbyHostRaceClicked()
+    {
+        if (RTSNetManager.Instance == null || !RTSNetManager.Instance.IsHost) return;
+        if (availableRaces.Length <= 1) return;
+        int next = (RTSNetManager.Instance.Lobby.hostRaceIndex + 1) % availableRaces.Length;
+        player1RaceIndex = next;
+        RTSNetManager.Instance.SetLocalRace(next);
+    }
+
+    private void OnLobbyClientRaceClicked()
+    {
+        if (RTSNetManager.Instance == null || !RTSNetManager.Instance.IsClient) return;
+        if (availableRaces.Length <= 1) return;
+        int next = (RTSNetManager.Instance.Lobby.clientRaceIndex + 1) % availableRaces.Length;
+        player1RaceIndex = next;
+        RTSNetManager.Instance.SetLocalRace(next);
+    }
+
+    private void SendLobbyChatFromInput()
+    {
+        if (lobbyChatInput == null || RTSNetManager.Instance == null) return;
+        string msg = lobbyChatInput.text;
+        if (string.IsNullOrWhiteSpace(msg)) return;
+        lobbyChatInput.text = "";
+        RTSNetManager.Instance.SendLobbyChat(msg);
+        lobbyChatInput.ActivateInputField();
+    }
+
+    private void LeaveOnlineLobby()
+    {
+        RTSNetManager.Instance?.LeaveSession();
+        OpenOnline();
+    }
+
+    private void OnLobbyStartMatchClicked()
+    {
+        if (RTSNetManager.Instance == null || !RTSNetManager.Instance.IsHost) return;
+        RTSNetManager.Instance.StartMultiplayerMatch();
+    }
+
+    private void RefreshOnlineLobbyUI()
+    {
+        RTSNetManager net = RTSNetManager.Instance;
+        if (net == null) return;
+        RTSNetManager.LobbyStatePayload lob = net.Lobby;
+
+        if (lobbyRoleBadgeText != null)
+        {
+            lobbyRoleBadgeText.text = net.IsHost
+                ? $"ХОСТ  ·  {RTSNetManager.GetLocalIPv4()}:{net.ActiveTcpPort}"
+                : $"КЛИЕНТ  ·  ПОДКЛЮЧЕНО";
+        }
+
+        string hostRace = availableRaces[Mathf.Clamp(lob.hostRaceIndex, 0, availableRaces.Length - 1)].name;
+        string clientRace = availableRaces[Mathf.Clamp(lob.clientRaceIndex, 0, availableRaces.Length - 1)].name;
+
+        if (lobbyHostNameText != null) lobbyHostNameText.text = string.IsNullOrEmpty(lob.hostDisplayNick) ? "Host" : lob.hostDisplayNick;
+        if (lobbyHostSubText != null) lobbyHostSubText.text = net.IsHost ? "Игрок 1  ·  Вы (Хост)" : "Игрок 1  ·  Хост";
+        if (lobbyHostRaceText != null) lobbyHostRaceText.text = $"Раса: {hostRace}";
+        if (lobbyHostRaceBtn != null) lobbyHostRaceBtn.interactable = net.IsHost;
+
+        if (lob.clientConnected)
+        {
+            if (lobbyClientNameText != null) lobbyClientNameText.text = lob.clientDisplayNick;
+            if (lobbyClientSubText != null) lobbyClientSubText.text = net.IsClient ? "Игрок 2  ·  Вы (Клиент)" : "Игрок 2  ·  Подключён";
+            if (lobbyClientRaceText != null) lobbyClientRaceText.text = $"Раса: {clientRace}";
+            if (lobbyClientRaceBtn != null) lobbyClientRaceBtn.interactable = net.IsClient;
+        }
+        else
+        {
+            if (lobbyClientNameText != null) lobbyClientNameText.text = "Ожидание игрока...";
+            if (lobbyClientSubText != null) lobbyClientSubText.text = "Игрок 2  ·  Свободный слот";
+            if (lobbyClientRaceText != null) lobbyClientRaceText.text = "Ожидание...";
+            if (lobbyClientRaceBtn != null) lobbyClientRaceBtn.interactable = false;
+        }
+
+        if (lobbyIpHintText != null)
+        {
+            string localIp = RTSNetManager.GetLocalIPv4();
+            lobbyIpHintText.text =
+                $"<color=#E0C068><b>Карта:</b></color> {lob.mapName}\n" +
+                $"<color=#E0C068><b>Адрес сервера (LAN):</b></color> {localIp}:{net.ActiveTcpPort}\n" +
+                $"<color=#E0C068><b>На одном ПК (2 окна):</b></color> 127.0.0.1:{net.ActiveTcpPort}\n\n" +
+                (lob.clientConnected
+                    ? "<color=#3ED66E>Оба игрока в лобби. Выберите расы и начинайте бой!</color>"
+                    : "Сообщите другу IP-адрес или пусть он выберет комнату в списке серверов LAN.");
+        }
+
+        if (lobbyStartBtn != null)
+        {
+            bool canStart = net.IsHost && lob.clientConnected;
+            lobbyStartBtn.interactable = canStart;
+            if (lobbyStartBg != null)
+            {
+                lobbyStartBg.sprite = canStart ? spBtnHover : spGothicBtn;
+                lobbyStartBg.color = canStart ? new Color(1f, 0.98f, 0.92f, 1f) : new Color(0.55f, 0.55f, 0.55f, 0.72f);
+            }
+            if (lobbyStartLabel != null)
+            {
+                lobbyStartLabel.text = net.IsHost
+                    ? (lob.clientConnected ? "НАЧАТЬ ИГРУ" : "ОЖИДАНИЕ ИГРОКА 2...")
+                    : "ОЖИДАНИЕ СТАРТА ХОСТА...";
+                lobbyStartLabel.color = canStart ? Color.white : ColDisabledText;
+            }
+        }
+    }
+
+    private void ResetOnlineBrowserLog()
+    {
+        onlineBrowserLines.Clear();
+        onlineBrowserLines.Add("<color=#D6B35C>[LAN]</color> Введите ник и выберите сервер или создайте игру.");
+        onlineBrowserLines.Add("<color=#9EA39A>[Инфо]</color> Одинаковые ники автоматически получают (1) и (2).");
+        RenderBrowserLog();
+    }
+
+    private void AppendBrowserLog(string line)
+    {
+        onlineBrowserLines.Add(line);
+        while (onlineBrowserLines.Count > 7) onlineBrowserLines.RemoveAt(0);
+        RenderBrowserLog();
+    }
+
+    private void RenderBrowserLog()
+    {
+        if (onlineBrowserLogText != null) onlineBrowserLogText.text = string.Join("\n", onlineBrowserLines);
+    }
+
+    private void AppendLobbyChat(string sender, string text)
+    {
+        string color = sender == "Система" ? "#D6B35C" : "#3ED66E";
+        lobbyChatLines.Add($"<color={color}>[{sender}]</color> {text}");
+        while (lobbyChatLines.Count > 12) lobbyChatLines.RemoveAt(0);
+        if (lobbyChatLogText != null) lobbyChatLogText.text = string.Join("\n", lobbyChatLines);
     }
 
     private void ShowRootScreen(GameObject target)
@@ -1724,6 +2182,7 @@ public class MainMenuController : MonoBehaviour
         if (rootMain != null) rootMain.SetActive(target == rootMain);
         if (rootSingleplayer != null) rootSingleplayer.SetActive(target == rootSingleplayer);
         if (rootOnline != null) rootOnline.SetActive(target == rootOnline);
+        if (rootOnlineLobby != null) rootOnlineLobby.SetActive(target == rootOnlineLobby);
         if (dimBackdrop != null) dimBackdrop.gameObject.SetActive(target != rootMain);
     }
 
@@ -1818,12 +2277,16 @@ public class MainMenuController : MonoBehaviour
     {
         if (isLoading) return;
         isLoading = true;
+        RTSNetManager.Instance?.LeaveSession();
+        GameSetup.SetMultiplayerSession(false, 0);
+        GameSetup.SetPlayerNames("Player1", "Player2");
         GameSetup.SetFactions(availableRaces[player1RaceIndex].faction, availableRaces[player2RaceIndex].faction);
         StartCoroutine(LoadBattleSceneRoutine());
     }
 
     private void OnQuitClicked()
     {
+        RTSNetManager.Instance?.LeaveSession();
         Debug.Log("Выход из игры.");
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
@@ -1852,6 +2315,13 @@ public class MainMenuController : MonoBehaviour
         {
             qualityLabel.text = $"Графика: {QualitySettings.names[next]}";
         }
+    }
+
+    private static bool IsTypingInInput()
+    {
+        if (EventSystem.current == null || EventSystem.current.currentSelectedGameObject == null) return false;
+        TMP_InputField field = EventSystem.current.currentSelectedGameObject.GetComponent<TMP_InputField>();
+        return field != null && field.isFocused;
     }
 
     private void Update()
@@ -1884,14 +2354,24 @@ public class MainMenuController : MonoBehaviour
             e.img.color = c;
         }
 
-        if (!isLoading && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (!isLoading && !IsTypingInInput() && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if (panelMapSelect != null && panelMapSelect.activeSelf)
             {
                 RTSAudioManager.PlayUiClick();
                 CloseMapSelectModal();
             }
-            else if ((rootSingleplayer != null && rootSingleplayer.activeSelf) || (rootOnline != null && rootOnline.activeSelf))
+            else if (rootOnlineLobby != null && rootOnlineLobby.activeSelf)
+            {
+                RTSAudioManager.PlayUiClick();
+                LeaveOnlineLobby();
+            }
+            else if (rootOnline != null && rootOnline.activeSelf)
+            {
+                RTSAudioManager.PlayUiClick();
+                CloseOnlineToMain();
+            }
+            else if (rootSingleplayer != null && rootSingleplayer.activeSelf)
             {
                 RTSAudioManager.PlayUiClick();
                 ShowRootScreen(rootMain);

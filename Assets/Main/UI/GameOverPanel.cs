@@ -52,6 +52,7 @@ public class GameOverPanel : MonoBehaviour
     private void GoToMenu()
     {
         Time.timeScale = 1f;
+        RTSNetManager.Instance?.LeaveSession();
         SceneManager.LoadScene(menuSceneName);
     }
 }

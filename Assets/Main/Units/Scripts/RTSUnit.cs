@@ -41,9 +41,48 @@ public class RTSUnit : MonoBehaviour
     private float meleeCooldown;
     private float lastHitTime = -999f;
 
+    private bool isRemoteControlled;
+    private Vector3 remoteTargetPos;
+    private Quaternion remoteTargetRot;
+    private bool remoteCasting;
+    private float remoteWakeRemaining;
+    private bool lastRemoteFiring;
+    private bool lastRemoteMelee;
+    private bool lastRemoteBuilding;
+    private bool lastRemoteCapturing;
+    private bool lastRemoteWaking;
+    private bool lastRemoteCasting;
+
+    public int NetId { get; private set; }
+    public float NetAnimSpeed { get; private set; }
     public Squad Squad { get; private set; }
     public Health Health { get; private set; }
     public int PlayerId => Squad != null ? Squad.PlayerId : -1;
+
+    public void AssignNetId(int id)
+    {
+        if (id <= 0) return;
+        NetId = id;
+        RTSBattleNetSync.Instance?.RegisterUnit(this);
+    }
+
+    public int GetNetAnimFlags()
+    {
+        int flags = 0;
+        if (fireTarget != null || (hasFiringParam && animator != null && animator.GetBool(IsFiringHash))) flags |= 1;
+        if (meleeTarget != null || (hasMeleeParam && animator != null && animator.GetBool(IsMeleeHash))) flags |= 2;
+        if (Squad != null && Squad.Builder != null && Squad.Builder.IsWorking) flags |= 4;
+        if (Squad != null && Squad.IsCapturing) flags |= 8;
+        if (IsFlying) flags |= 16;
+        if (IsWaking) flags |= 32;
+        if (IsCasting) flags |= 64;
+        return flags;
+    }
+
+    private void OnDestroy()
+    {
+        RTSBattleNetSync.Instance?.UnregisterUnit(this);
+    }
 
     private void Awake()
     {
@@ -125,6 +164,90 @@ public class RTSUnit : MonoBehaviour
         meleeCooldown = Random.Range(0f, data.melee.cooldown);
     }
 
+    public void InitRemote(Squad squad, UnitData data, int netId)
+    {
+        isRemoteControlled = true;
+        Squad = squad;
+        UnitBonuses bonus = squad.Bonuses;
+
+        if (agent != null)
+        {
+            agent.enabled = false;
+        }
+
+        Health = GetComponent<Health>();
+        if (Health == null)
+        {
+            Health = gameObject.AddComponent<Health>();
+        }
+
+        Health.Init(squad.PlayerId, data.armorType, data.maxHealth * bonus.HealthMul, squad, null);
+        remoteTargetPos = transform.position;
+        remoteTargetRot = transform.rotation;
+        AssignNetId(netId);
+    }
+
+    public void ApplyRemoteState(Vector3 pos, float rotY, float hp, float maxHp, float animSpeed, int animFlags, float wakeRem)
+    {
+        remoteTargetPos = pos;
+        remoteTargetRot = Quaternion.Euler(0f, rotY, 0f);
+        if (Vector3.Distance(transform.position, pos) > 12f)
+        {
+            transform.SetPositionAndRotation(pos, remoteTargetRot);
+        }
+
+        if (Health != null) Health.SetRemoteHealth(hp, maxHp);
+
+        bool firing = (animFlags & 1) != 0;
+        bool melee = (animFlags & 2) != 0;
+        bool building = (animFlags & 4) != 0;
+        bool capturing = (animFlags & 8) != 0;
+        bool flying = (animFlags & 16) != 0;
+        bool waking = (animFlags & 32) != 0;
+        bool casting = (animFlags & 64) != 0;
+
+        IsFlying = flying;
+        IsWaking = waking;
+        remoteWakeRemaining = wakeRem;
+        remoteCasting = casting;
+        if (Health != null) Health.IsInvulnerable = waking;
+
+        if (animator != null)
+        {
+            animator.SetFloat(SpeedHash, animSpeed);
+            if (hasFiringParam && firing != lastRemoteFiring) animator.SetBool(IsFiringHash, firing);
+            if (hasMeleeParam && melee != lastRemoteMelee) animator.SetBool(IsMeleeHash, melee);
+            if (hasBuildingParam && building != lastRemoteBuilding) animator.SetBool(IsBuildingHash, building);
+            if (hasCapturingParam && capturing != lastRemoteCapturing) animator.SetBool(IsCapturingHash, capturing);
+            if (hasFlyingParam) animator.SetBool(IsFlyingHash, flying);
+
+            if (waking && !lastRemoteWaking && animator.HasState(0, SpawnStateHash))
+            {
+                animator.Play(SpawnStateHash, 0, 0f);
+            }
+            else if (!waking && lastRemoteWaking && animator.HasState(0, IdleStateHash))
+            {
+                animator.CrossFadeInFixedTime(IdleStateHash, 0.2f);
+            }
+
+            if (casting && !lastRemoteCasting && animator.HasState(0, SolarPulseStateHash))
+            {
+                animator.CrossFadeInFixedTime(SolarPulseStateHash, 0.15f, 0, 0f);
+            }
+            else if (!casting && lastRemoteCasting && animator.HasState(0, IdleStateHash))
+            {
+                animator.CrossFadeInFixedTime(IdleStateHash, 0.2f);
+            }
+        }
+
+        lastRemoteFiring = firing;
+        lastRemoteMelee = melee;
+        lastRemoteBuilding = building;
+        lastRemoteCapturing = capturing;
+        lastRemoteWaking = waking;
+        lastRemoteCasting = casting;
+    }
+
     // Новые бонусы улучшений: скорость и максимум ХП (текущее ХП растёт в той же пропорции).
     public void ApplyBonuses(UnitBonuses old, UnitBonuses now)
     {
@@ -173,6 +296,14 @@ public class RTSUnit : MonoBehaviour
 
     private void Update()
     {
+        if (isRemoteControlled)
+        {
+            float k = Mathf.Clamp01(Time.deltaTime * 16f);
+            transform.position = Vector3.Lerp(transform.position, remoteTargetPos, k);
+            transform.rotation = Quaternion.Slerp(transform.rotation, remoteTargetRot, k);
+            return;
+        }
+
         if (IsWaking)
         {
             UpdateWakeUp();
@@ -207,7 +338,7 @@ public class RTSUnit : MonoBehaviour
     private bool hasSpawnState;
 
     public bool IsWaking { get; private set; }
-    public float WakeRemaining => IsWaking ? wakeDuration - wakeTime : 0f;
+    public float WakeRemaining => isRemoteControlled ? remoteWakeRemaining : (IsWaking ? wakeDuration - wakeTime : 0f);
 
     // Боец встаёт из-под земли. Пока идёт анимация — неуязвим и не слушается приказов.
     public void WakeUp(float duration)
@@ -246,7 +377,7 @@ public class RTSUnit : MonoBehaviour
     private float castTimer;
     private bool hasCastState;
 
-    public bool IsCasting => castSkill != null;
+    public bool IsCasting => isRemoteControlled ? remoteCasting : castSkill != null;
 
     // Где сейчас кость модели с таким именем. Нет такой — точка выстрела или точка над головой.
     public Vector3 GetBonePosition(string boneName)
@@ -621,6 +752,7 @@ public class RTSUnit : MonoBehaviour
         GaussProjectileFX.SpawnShot(origin, hitPoint, shotColor, projectileSpeed);
         bool heavy = Squad != null && Squad.Data != null && Squad.Data.unitType == UnitType.HeavyInfantry;
         RTSAudioManager.PlayGaussShot(origin, heavy);
+        RTSBattleNetSync.Instance?.BroadcastShotFX(origin, hitPoint, shotColor, projectileSpeed, 1.55f, 0.36f, heavy);
     }
 
     private Vector3 GetMuzzlePosition(Vector3 targetPoint)
@@ -700,6 +832,7 @@ public class RTSUnit : MonoBehaviour
             speed = Mathf.Clamp01(v / Mathf.Max(agent.speed, 0.01f));
         }
 
+        NetAnimSpeed = speed;
         animator.SetFloat(SpeedHash, speed);
 
         // Анимации работы (если они есть в Animator): строит здание, захватывает точку.

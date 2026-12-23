@@ -52,7 +52,12 @@ public class NecronHUD : MonoBehaviour
 
     private Image portraitImage;
     private GameObject emptyEmblemGo;
+    private Image emptyEmblemImg;
     private TMP_Text portraitBadgeText;
+    private readonly List<Image> themedPanels = new();
+    private readonly List<Image> factionAccents = new();
+    private FactionData lastThemedFaction;
+    private bool hasAppliedTheme;
     private TMP_Text titleText;
     private TMP_Text subtitleText;
     private GameObject hpBarRoot;
@@ -204,11 +209,13 @@ public class NecronHUD : MonoBehaviour
     private void BuildTopResourcePlaque(Transform root)
     {
         RectTransform bar = CreateSlicedPanel("TopResourceBar", root, spPanel, Color.white);
+        themedPanels.Add(bar.GetComponent<Image>());
+        AddFactionAccentLine(bar, true);
         bar.anchorMin = new Vector2(0f, 1f);
         bar.anchorMax = new Vector2(0f, 1f);
         bar.pivot = new Vector2(0f, 1f);
         bar.anchoredPosition = new Vector2(14f, -12f);
-        bar.sizeDelta = new Vector2(690f, 52f);
+        bar.sizeDelta = new Vector2(770f, 52f);
 
         Image eIcon = CreateImage("EnergyIcon", bar, spEnergy, Color.white);
         eIcon.rectTransform.anchorMin = new Vector2(0f, 0.5f);
@@ -238,25 +245,26 @@ public class NecronHUD : MonoBehaviour
         div.anchoredPosition = new Vector2(248f, -1f);
         div.sizeDelta = new Vector2(2f, 24f);
 
-        // Второй ресурс: реквизиция у Космодесанта, ускорение от постов у Некронов.
         requisitionText = CreateText("Requisition", bar, "", 16, FontStyles.Bold, ColRequisition, TextAlignmentOptions.Left);
         requisitionText.rectTransform.anchorMin = new Vector2(0f, 0.5f);
         requisitionText.rectTransform.anchorMax = new Vector2(0f, 0.5f);
         requisitionText.rectTransform.pivot = new Vector2(0f, 0.5f);
         requisitionText.rectTransform.anchoredPosition = new Vector2(262f, -1f);
-        requisitionText.rectTransform.sizeDelta = new Vector2(246f, 28f);
+        requisitionText.rectTransform.sizeDelta = new Vector2(252f, 28f);
 
         playerTagText = CreateText("PlayerTag", bar, "Player1  [F1/F2]", 15, FontStyles.Bold, ColParchment, TextAlignmentOptions.Right);
         playerTagText.rectTransform.anchorMin = new Vector2(1f, 0.5f);
         playerTagText.rectTransform.anchorMax = new Vector2(1f, 0.5f);
         playerTagText.rectTransform.pivot = new Vector2(1f, 0.5f);
         playerTagText.rectTransform.anchoredPosition = new Vector2(-18f, -1f);
-        playerTagText.rectTransform.sizeDelta = new Vector2(168f, 28f);
+        playerTagText.rectTransform.sizeDelta = new Vector2(240f, 28f);
     }
 
     private void BuildTopMenuPlaque(Transform root)
     {
         RectTransform bar = CreateSlicedPanel("TopMenuBar", root, spPanel, Color.white);
+        themedPanels.Add(bar.GetComponent<Image>());
+        AddFactionAccentLine(bar, true);
         bar.anchorMin = new Vector2(1f, 1f);
         bar.anchorMax = new Vector2(1f, 1f);
         bar.pivot = new Vector2(1f, 1f);
@@ -282,6 +290,8 @@ public class NecronHUD : MonoBehaviour
         CreateTopPlaqueButton(bar, "МЕНЮ", -12f, 106f, () =>
         {
             RTSAudioManager.PlayUiClick();
+            Time.timeScale = 1f;
+            RTSNetManager.Instance?.LeaveSession();
             SceneManager.LoadScene("MainMenu");
         });
 
@@ -411,6 +421,8 @@ public class NecronHUD : MonoBehaviour
         mmFrame.pivot = new Vector2(0f, 0f);
         mmFrame.anchoredPosition = new Vector2(14f, 10f);
         mmFrame.sizeDelta = new Vector2(246f, 256f);
+        themedPanels.Add(mmFrame.GetComponent<Image>());
+        AddFactionAccentLine(mmFrame, true);
 
         TMP_Text mmTitle = CreateText("MinimapTitle", mmFrame, "FATA MORGANA · 1v1", 12, FontStyles.Bold, ColMuted, TextAlignmentOptions.Center);
         mmTitle.rectTransform.anchorMin = new Vector2(0f, 1f);
@@ -457,6 +469,8 @@ public class NecronHUD : MonoBehaviour
         mmHandler.OnMinimapNavigate = NavigateCameraFromMinimap;
 
         RectTransform infoPanel = CreateSlicedPanel("SelectionConsole", root, spPanel, Color.white);
+        themedPanels.Add(infoPanel.GetComponent<Image>());
+        AddFactionAccentLine(infoPanel, true);
         infoPanel.anchorMin = new Vector2(0.5f, 0f);
         infoPanel.anchorMax = new Vector2(0.5f, 0f);
         infoPanel.pivot = new Vector2(0.5f, 0f);
@@ -484,10 +498,10 @@ public class NecronHUD : MonoBehaviour
         portSocket.anchoredPosition = new Vector2(18f, -18f);
         portSocket.sizeDelta = new Vector2(142f, 142f);
 
-        Image emptyEmblem = CreateImage("EmptyEmblem", portSocket, spEmblem, new Color(0.30f, 0.42f, 0.32f, 0.25f));
-        StretchFill(emptyEmblem.rectTransform, 16f, 16f);
-        emptyEmblem.preserveAspect = true;
-        emptyEmblemGo = emptyEmblem.gameObject;
+        emptyEmblemImg = CreateImage("EmptyEmblem", portSocket, spEmblem, new Color(0.30f, 0.42f, 0.32f, 0.25f));
+        StretchFill(emptyEmblemImg.rectTransform, 16f, 16f);
+        emptyEmblemImg.preserveAspect = true;
+        emptyEmblemGo = emptyEmblemImg.gameObject;
 
         portraitImage = CreateImage("PortraitIcon", portSocket, null, Color.white);
         StretchFill(portraitImage.rectTransform, 7f, 7f);
@@ -633,6 +647,8 @@ public class NecronHUD : MonoBehaviour
         }
 
         RectTransform cmdPanel = CreateSlicedPanel("CommandConsole", root, spPanel, Color.white);
+        themedPanels.Add(cmdPanel.GetComponent<Image>());
+        AddFactionAccentLine(cmdPanel, true);
         cmdPanel.anchorMin = new Vector2(1f, 0f);
         cmdPanel.anchorMax = new Vector2(1f, 0f);
         cmdPanel.pivot = new Vector2(1f, 0f);
@@ -779,6 +795,8 @@ public class NecronHUD : MonoBehaviour
         if (bm == null) return;
 
         int id = bm.LocalPlayerId;
+        UpdateFactionTheme(bm.GetFaction(id));
+
         int energy = bm.GetEnergy(id);
         int income = bm.GetIncome(id);
 
@@ -794,7 +812,67 @@ public class NecronHUD : MonoBehaviour
             requisitionText.text = bonus > 0.5f ? $"Посты: время работ −{bonus:0}%" : "Нет Listening Post";
         }
 
-        playerTagText.text = $"{bm.GetPlayerName(id)}  [F1/F2]";
+        if (RTSBattleNetSync.IsActive)
+        {
+            int ping = RTSNetManager.Instance != null ? RTSNetManager.Instance.CurrentPingMs : 0;
+            string pingSuffix = ping > 0 ? $"  ·  {ping} ms" : "";
+            playerTagText.text = $"{bm.GetPlayerName(id)}{pingSuffix}";
+        }
+        else
+        {
+            playerTagText.text = $"{bm.GetPlayerName(id)}  [F1/F2]";
+        }
+    }
+
+    private void AddFactionAccentLine(RectTransform panel, bool top)
+    {
+        RectTransform line = CreateSolidBox("FactionAccent", panel, ColEmerald);
+        line.anchorMin = new Vector2(0f, top ? 1f : 0f);
+        line.anchorMax = new Vector2(1f, top ? 1f : 0f);
+        line.pivot = new Vector2(0.5f, top ? 1f : 0f);
+        line.offsetMin = new Vector2(10f, top ? -4f : 2f);
+        line.offsetMax = new Vector2(-10f, top ? -2f : 4f);
+        Image img = line.GetComponent<Image>();
+        img.raycastTarget = false;
+        factionAccents.Add(img);
+    }
+
+    private void UpdateFactionTheme(FactionData faction)
+    {
+        if (hasAppliedTheme && faction == lastThemedFaction) return;
+        hasAppliedTheme = true;
+        lastThemedFaction = faction;
+
+        bool isSpaceMarines = faction != null && faction.usesRequisition;
+        Color panelTint = isSpaceMarines ? new Color(0.84f, 0.90f, 1.00f, 1f) : Color.white;
+        Color accentCol = isSpaceMarines ? new Color(0.32f, 0.62f, 0.96f, 0.88f) : new Color(ColEmerald.r, ColEmerald.g, ColEmerald.b, 0.72f);
+
+        foreach (Image p in themedPanels)
+        {
+            if (p != null) p.color = panelTint;
+        }
+
+        foreach (Image a in factionAccents)
+        {
+            if (a != null) a.color = accentCol;
+        }
+
+        if (emptyEmblemImg != null)
+        {
+            if (isSpaceMarines)
+            {
+                Sprite smSprite = faction.mainBuilding != null && faction.mainBuilding.icon != null
+                    ? faction.mainBuilding.icon
+                    : (faction.startingUnit != null ? faction.startingUnit.icon : spEmblem);
+                emptyEmblemImg.sprite = smSprite != null ? smSprite : spEmblem;
+                emptyEmblemImg.color = new Color(0.68f, 0.82f, 1f, 0.55f);
+            }
+            else
+            {
+                emptyEmblemImg.sprite = spEmblem;
+                emptyEmblemImg.color = new Color(0.30f, 0.42f, 0.32f, 0.25f);
+            }
+        }
     }
 
     private void UpdateModeBanner()
@@ -927,7 +1005,16 @@ public class NecronHUD : MonoBehaviour
         subtitleText.color = ColGold;
         subtitleText.text = "ЛКМ — выбор (или просмотр врага) · Рамка — отряды · ПКМ — приказ";
         hpBarRoot.SetActive(false);
-        statsText.text = "Кнопка [A] — выбор цели стрельбы (фокус без отвлечения)\nF1 / F2 — переключение управления между Player1 и Player2";
+        if (RTSBattleNetSync.IsActive && BattleManager.Instance != null)
+        {
+            int enemyId = BattleManager.Instance.LocalPlayerId == 0 ? 1 : 0;
+            string enemyName = BattleManager.Instance.GetPlayerName(enemyId);
+            statsText.text = $"Кнопка [A] — выбор цели стрельбы (фокус без отвлечения)\nСетевой бой 1 на 1  ·  Соперник: {enemyName}";
+        }
+        else
+        {
+            statsText.text = "Кнопка [A] — выбор цели стрельбы (фокус без отвлечения)\nF1 / F2 — переключение управления между Player1 и Player2";
+        }
         progressRoot.SetActive(false); HideQueueWidget();
         focusTagRoot.SetActive(false);
         rightBayStatusText.color = ColMuted;

@@ -146,6 +146,8 @@ public class PlayerController : MonoBehaviour
 
     private void HandlePlayerSwitch()
     {
+        if (RTSBattleNetSync.IsActive) return;
+
         Keyboard kb = Keyboard.current;
         if (kb == null || BattleManager.Instance == null) return;
 
@@ -398,9 +400,8 @@ public class PlayerController : MonoBehaviour
 
         if (!selectAction.action.WasPressedThisFrame() || !TryGetHit(pointerPosition, out RaycastHit hit)) return;
 
-        // В тумане или на скале — остаёмся в режиме, можно выбрать другую точку.
-        Squad squad = BattleManager.Instance != null ? BattleManager.Instance.DeploySquad(PlayerId, DeployUnit, hit.point) : null;
-        if (squad == null) return;
+        bool deployed = BattleManager.Instance != null && BattleManager.Instance.TryRequestDeploy(PlayerId, DeployUnit, hit.point);
+        if (!deployed) return;
 
         commandMode = CommandMode.None;
         OrderMarker.ShowMove(hit.point);

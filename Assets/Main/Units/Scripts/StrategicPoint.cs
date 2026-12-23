@@ -123,8 +123,16 @@ public class StrategicPoint : MonoBehaviour
         int who = reporter;
         reporter = -1;
 
-        if (who != -2) UpdateFlag(who);
+        if (!RTSBattleNetSync.IsClient && who != -2) UpdateFlag(who);
         UpdateMarker();
+    }
+
+    public void ApplyRemoteState(int ownerId, int flagPlayerId, float flagProgress, Building post)
+    {
+        FlagPlayerId = flagPlayerId;
+        FlagProgress = flagProgress;
+        Post = post;
+        SetOwner(ownerId);
     }
 
     private void UpdateFlag(int who)

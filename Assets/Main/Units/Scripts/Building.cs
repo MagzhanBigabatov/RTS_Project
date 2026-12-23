@@ -23,16 +23,18 @@ public class Building : MonoBehaviour
     private float weaponCooldown;
     private bool incomeAdded;
 
-    // Стройка: здание стоит на месте и «растёт» по клипам стройки, пока рядом работают строители.
     private float constructionProgress = 1f;
     private int buildersThisFrame;
     private Animator animator;
+    private bool isRemoteControlled;
+    private float remoteProductionProgress;
+    private float remoteRemainingTime;
 
+    public int NetId { get; private set; }
     public bool IsConstructed { get; private set; } = true;
     public float ConstructionProgress => constructionProgress;
     public float ConstructionRemaining => (1f - constructionProgress) * (Data != null ? Data.ConstructionDuration : 0f) / WorkSpeed;
 
-    // Ускорение от Listening Post Некронов (1 — обычная скорость).
     private float WorkSpeed => BattleManager.WorkSpeed(PlayerId);
     public event System.Action<Building> Constructed;
 
@@ -43,12 +45,17 @@ public class Building : MonoBehaviour
     public int QueueCount => queue.Count;
     public IReadOnlyList<QueueItem> Queue => queue;
     public QueueItem CurrentItem => queue.Count > 0 ? queue[0] : null;
-    // Текущий юнит в производстве (null, если сейчас идёт исследование или очередь пуста).
     public UnitData Current => CurrentItem?.unit;
-    public float RemainingTime => CurrentItem != null ? Mathf.Max(0f, CurrentItem.Duration - timer) / WorkSpeed : 0f;
-    public float ProductionProgress => CurrentItem != null && CurrentItem.Duration > 0f ? Mathf.Clamp01(timer / CurrentItem.Duration) : 0f;
+    public float RemainingTime => isRemoteControlled ? remoteRemainingTime : (CurrentItem != null ? Mathf.Max(0f, CurrentItem.Duration - timer) / WorkSpeed : 0f);
+    public float ProductionProgress => isRemoteControlled ? remoteProductionProgress : (CurrentItem != null && CurrentItem.Duration > 0f ? Mathf.Clamp01(timer / CurrentItem.Duration) : 0f);
 
-    // constructed = false — поставить недострой (строят скарабы), true — сразу готовое здание (старт боя).
+    public void AssignNetId(int id)
+    {
+        if (id <= 0) return;
+        NetId = id;
+        RTSBattleNetSync.Instance?.RegisterBuilding(this);
+    }
+
     public static Building Spawn(BuildingData data, int playerId, Vector3 position, Quaternion rotation, bool constructed = true)
     {
         if (data == null || data.prefab == null)
@@ -65,8 +72,77 @@ public class Building : MonoBehaviour
         Building b = go.GetComponent<Building>();
         if (b == null) b = go.AddComponent<Building>();
         b.Init(data, playerId, constructed);
+        if (RTSBattleNetSync.IsHost) b.AssignNetId(RTSBattleNetSync.Instance.AllocateNetId());
         BuildingStatusBar.Attach(b);
         return b;
+    }
+
+    public static Building SpawnRemote(BuildingData data, int playerId, Vector3 position, Quaternion rotation, bool constructed, int netId)
+    {
+        if (data == null || data.prefab == null) return null;
+
+        GameObject go = Instantiate(data.prefab, position, rotation);
+        go.name = $"{data.buildingName} (P{playerId + 1})";
+
+        EnsureCollider(go, data);
+
+        Building b = go.GetComponent<Building>();
+        if (b == null) b = go.AddComponent<Building>();
+        b.isRemoteControlled = true;
+        b.Init(data, playerId, constructed);
+        b.AssignNetId(netId);
+        BuildingStatusBar.Attach(b);
+        return b;
+    }
+
+    public void ApplyRemoteState(
+        float hp,
+        float maxHp,
+        bool constructed,
+        float buildProg,
+        float prodProg,
+        float remTime,
+        List<string> queueKeys,
+        List<bool> queueIsUpgrade)
+    {
+        if (Health != null) Health.SetRemoteHealth(hp, maxHp);
+
+        constructionProgress = buildProg;
+        if (!IsConstructed && constructed)
+        {
+            FinishConstruction(false);
+        }
+        else if (!constructed)
+        {
+            IsConstructed = false;
+            if (useAnimatorConstruction && animator != null)
+            {
+                PlayBuildAt(buildProg);
+                animator.speed = 0f;
+            }
+        }
+
+        remoteProductionProgress = prodProg;
+        remoteRemainingTime = remTime;
+
+        queue.Clear();
+        if (queueKeys != null && queueIsUpgrade != null)
+        {
+            int count = Mathf.Min(queueKeys.Count, queueIsUpgrade.Count);
+            for (int i = 0; i < count; i++)
+            {
+                if (queueIsUpgrade[i])
+                {
+                    UpgradeData up = RTSContentRegistry.FindUpgrade(queueKeys[i]);
+                    if (up != null) queue.Add(new QueueItem { upgrade = up });
+                }
+                else
+                {
+                    UnitData u = RTSContentRegistry.FindUnit(queueKeys[i]);
+                    if (u != null) queue.Add(new QueueItem { unit = u });
+                }
+            }
+        }
     }
 
     // Коллайдер и препятствие для NavMesh — коробка размером с Footprint здания,
@@ -328,7 +404,7 @@ public class Building : MonoBehaviour
             animator.speed = 1f;
         }
 
-        if (!incomeAdded && BattleManager.Instance != null)
+        if (!isRemoteControlled && !incomeAdded && BattleManager.Instance != null)
         {
             BattleManager.Instance.AddIncome(PlayerId, Data.energyIncome);
             incomeAdded = true;
@@ -337,6 +413,7 @@ public class Building : MonoBehaviour
         if (log)
         {
             RTSAudioManager.PlayBuildComplete(transform.position);
+            RTSBattleNetSync.Instance?.BroadcastSfx(1, transform.position);
             Debug.Log($"{Data.buildingName} построен!");
         }
 
@@ -349,6 +426,7 @@ public class Building : MonoBehaviour
 
     private void OnDestroy()
     {
+        RTSBattleNetSync.Instance?.UnregisterBuilding(this);
         if (incomeAdded && BattleManager.Instance != null)
         {
             BattleManager.Instance.AddIncome(PlayerId, -Data.energyIncome);
@@ -450,6 +528,12 @@ public class Building : MonoBehaviour
             return false;
         }
 
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendOrderUnit(NetId, unit);
+            return true;
+        }
+
         BattleManager.Instance.TrySpend(PlayerId, unit.Price);
         Enqueue(new QueueItem { unit = unit });
         return true;
@@ -461,6 +545,12 @@ public class Building : MonoBehaviour
         {
             Debug.Log($"Нельзя исследовать {up?.upgradeName}: {reason}.");
             return false;
+        }
+
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendResearch(NetId, up);
+            return true;
         }
 
         BattleManager.Instance.TrySpend(PlayerId, up.Price);
@@ -481,11 +571,16 @@ public class Building : MonoBehaviour
             return false;
         }
 
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendCancelOrder(NetId);
+            return true;
+        }
+
         int lastIdx = queue.Count - 1;
         QueueItem cancelled = queue[lastIdx];
         queue.RemoveAt(lastIdx);
 
-        // Отменили исследование, которое уже шло — возвращаем Animator в позу до исследования.
         if (lastIdx == 0)
         {
             timer = 0f;
@@ -508,6 +603,8 @@ public class Building : MonoBehaviour
 
     private void Update()
     {
+        if (isRemoteControlled || RTSBattleNetSync.IsClient) return;
+
         if (!IsConstructed)
         {
             UpdateConstruction();
@@ -651,6 +748,7 @@ public class Building : MonoBehaviour
 
         Vector3 pos = new Vector3(bounds.center.x, transform.position.y, bounds.center.z) + dir * radius;
         RTSAudioManager.PlaySpawnTeleport(pos);
+        RTSBattleNetSync.Instance?.BroadcastSfx(0, pos);
         return Squad.Spawn(unit, PlayerId, pos, Quaternion.LookRotation(dir));
     }
 
@@ -676,8 +774,10 @@ public class Building : MonoBehaviour
         weaponCooldown = Data.weapon.cooldown;
         Vector3 origin = transform.position + Vector3.up * 3f;
         Vector3 hitPoint = target.ClosestPoint(origin) + Vector3.up * 0.6f;
-        GaussProjectileFX.SpawnShot(origin, hitPoint, new Color(0.25f, 1f, 0.65f, 1f), 60f, 2.4f, 0.55f);
+        Color beamCol = new Color(0.25f, 1f, 0.65f, 1f);
+        GaussProjectileFX.SpawnShot(origin, hitPoint, beamCol, 60f, 2.4f, 0.55f);
         RTSAudioManager.PlayGaussShot(origin, true);
+        RTSBattleNetSync.Instance?.BroadcastShotFX(origin, hitPoint, beamCol, 60f, 2.4f, 0.55f, true);
         target.TakeDamage(Data.weapon.DamageAgainst(target.Armor));
     }
 }

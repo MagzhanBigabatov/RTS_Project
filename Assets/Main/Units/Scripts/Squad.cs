@@ -16,21 +16,32 @@ public class Squad : MonoBehaviour
 
     private int reinforceQueue;
     private float reinforceTimer;
+    private bool isRemoteControlled;
+    private float remoteReinforceProgress;
+    private float remoteReinforceRemaining;
+    private bool remoteWalkingToJump;
+    private bool selectedVisual;
 
-    // Последний приказ движения — пополнение идёт на своё место в этом строю.
+    public int NetId { get; private set; }
+
     private bool hasMoveOrder;
     private Vector3 lastMovePoint;
     private Vector3 lastMoveForward = Vector3.forward;
 
     public UnitData Data { get; private set; }
 
-    // Бонусы исследованных улучшений игрока для этого типа отряда.
     public UnitBonuses Bonuses { get; private set; }
     public int MaxSquadSize => Data.maxSquadSize + Bonuses.maxSquadSizeBonus;
     public bool CanEverReinforce => MaxSquadSize > 1;
     public float WeaponRange => Data.weapon.range + Bonuses.rangeBonus;
 
-    // Вызывается BattleManager, когда игрок исследовал улучшение: обновляем скорость, ХП и т.д. у всех бойцов.
+    public void AssignNetId(int id)
+    {
+        if (id <= 0) return;
+        NetId = id;
+        RTSBattleNetSync.Instance?.RegisterSquad(this);
+    }
+
     public void RefreshUpgradeStats()
     {
         UnitBonuses old = Bonuses;
@@ -46,10 +57,10 @@ public class Squad : MonoBehaviour
     public bool HasFocusTarget => FocusTarget != null;
 
     public int ReinforceQueue => reinforceQueue;
-    public float ReinforceRemaining => reinforceQueue > 0 ? Mathf.Max(0f, Data.reinforceTime - reinforceTimer) / BattleManager.WorkSpeed(PlayerId) : 0f;
-    public float ReinforceProgress => reinforceQueue > 0 && Data.reinforceTime > 0f
+    public float ReinforceRemaining => isRemoteControlled ? remoteReinforceRemaining : (reinforceQueue > 0 ? Mathf.Max(0f, Data.reinforceTime - reinforceTimer) / BattleManager.WorkSpeed(PlayerId) : 0f);
+    public float ReinforceProgress => isRemoteControlled ? remoteReinforceProgress : (reinforceQueue > 0 && Data.reinforceTime > 0f
         ? Mathf.Clamp01(reinforceTimer / Data.reinforceTime)
-        : 0f;
+        : 0f);
 
     public Vector3 Center
     {
@@ -86,6 +97,11 @@ public class Squad : MonoBehaviour
             squad.Builder = go.AddComponent<SquadBuilder>();
         }
 
+        if (RTSBattleNetSync.IsHost)
+        {
+            squad.AssignNetId(RTSBattleNetSync.Instance.AllocateNetId());
+        }
+
         Vector3 forward = rotation * Vector3.forward;
         for (int i = 0; i < data.startSquadSize; i++)
         {
@@ -93,6 +109,119 @@ public class Squad : MonoBehaviour
         }
 
         return squad;
+    }
+
+    public static Squad SpawnRemote(UnitData data, int playerId, Vector3 position, int netId)
+    {
+        if (data == null || data.memberPrefab == null) return null;
+
+        GameObject go = new GameObject($"{data.unitName} (P{playerId + 1})");
+        go.transform.position = position;
+
+        Squad squad = go.AddComponent<Squad>();
+        squad.isRemoteControlled = true;
+        squad.Data = data;
+        squad.PlayerId = playerId;
+        squad.Bonuses = BattleManager.Instance != null ? BattleManager.Instance.GetBonuses(playerId, data) : new UnitBonuses();
+        squad.Mode = data.melee != null && data.melee.CanHit && (!data.weapon.CanShoot || data.defaultCombatMode == CombatMode.Melee)
+            ? CombatMode.Melee
+            : CombatMode.Ranged;
+
+        if (data.IsBuilder)
+        {
+            squad.Builder = go.AddComponent<SquadBuilder>();
+        }
+
+        squad.AssignNetId(netId);
+        return squad;
+    }
+
+    public void SyncRemoteMembers(
+        int count,
+        System.Func<int, int> getId,
+        System.Func<int, Vector3> getPos,
+        System.Func<int, float> getRotY,
+        System.Action<RTSUnit, int> onUpdate)
+    {
+        var seen = new HashSet<int>();
+        for (int i = 0; i < count; i++)
+        {
+            int memberId = getId(i);
+            seen.Add(memberId);
+
+            RTSUnit unit = null;
+            for (int j = 0; j < members.Count; j++)
+            {
+                if (members[j] != null && members[j].NetId == memberId)
+                {
+                    unit = members[j];
+                    break;
+                }
+            }
+
+            if (unit == null)
+            {
+                Vector3 pos = getPos(i);
+                Quaternion rot = Quaternion.Euler(0f, getRotY(i), 0f);
+                GameObject go = Instantiate(Data.memberPrefab, pos, rot, transform);
+                unit = go.GetComponent<RTSUnit>();
+                if (unit == null)
+                {
+                    Destroy(go);
+                    continue;
+                }
+
+                unit.InitRemote(this, Data, memberId);
+                unit.SetSelected(selectedVisual);
+                members.Add(unit);
+            }
+
+            onUpdate?.Invoke(unit, i);
+        }
+
+        for (int j = members.Count - 1; j >= 0; j--)
+        {
+            RTSUnit m = members[j];
+            if (m == null || !seen.Contains(m.NetId))
+            {
+                if (m != null) Destroy(m.gameObject);
+                members.RemoveAt(j);
+            }
+        }
+    }
+
+    public void ApplyRemoteSquadState(
+        CombatMode mode,
+        int reinfQueue,
+        float reinfProg,
+        float reinfRem,
+        float jumpCd,
+        float pulseCd,
+        bool walkingToJump,
+        bool isBuilding,
+        Building buildSite,
+        bool isWorking,
+        StrategicPoint capPoint,
+        Health focus)
+    {
+        Mode = mode;
+        reinforceQueue = reinfQueue;
+        remoteReinforceProgress = reinfProg;
+        remoteReinforceRemaining = reinfRem;
+        jumpReadyTime = Time.time + jumpCd;
+        pulseReadyTime = Time.time + pulseCd;
+        remoteWalkingToJump = walkingToJump;
+        captureTarget = capPoint;
+        focusTarget = focus;
+        if (BattleManager.Instance != null)
+        {
+            Bonuses = BattleManager.Instance.GetBonuses(PlayerId, Data);
+        }
+
+        if (Builder != null)
+        {
+            Builder.ApplyRemoteBuilderState(isBuilding, buildSite, isWorking);
+        }
     }
 
     // Призыв в точку карты: отряд появляется и пробуждается.
@@ -123,6 +252,7 @@ public class Squad : MonoBehaviour
 
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
+    private void OnDestroy() => RTSBattleNetSync.Instance?.UnregisterSquad(this);
 
     private RTSUnit AddMember(Vector3 position, Quaternion rotation)
     {
@@ -142,6 +272,10 @@ public class Squad : MonoBehaviour
         }
 
         unit.Init(this, Data);
+        if (RTSBattleNetSync.IsHost)
+        {
+            unit.AssignNetId(RTSBattleNetSync.Instance.AllocateNetId());
+        }
         unit.Health.Died += OnMemberDied;
         members.Add(unit);
         return unit;
@@ -160,12 +294,18 @@ public class Squad : MonoBehaviour
 
     public void SetSelected(bool selected)
     {
-        foreach (RTSUnit m in members) m.SetSelected(selected);
+        selectedVisual = selected;
+        foreach (RTSUnit m in members) if (m != null) m.SetSelected(selected);
     }
 
     public void Move(Vector3 point)
     {
         if (IsWaking) return;
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendMove(NetId, point);
+            return;
+        }
         OnNewOrder();
 
         // Любой новый приказ отменяет приказ строить (OrderBuild ставит его заново после Move).
@@ -199,6 +339,11 @@ public class Squad : MonoBehaviour
     public void Stop()
     {
         if (IsWaking) return;
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendStop(NetId);
+            return;
+        }
         OnNewOrder();
 
         if (Builder != null) Builder.CancelBuildOrder();
@@ -219,6 +364,12 @@ public class Squad : MonoBehaviour
     {
         if (IsWaking || target == null || target.IsDead || target.PlayerId == PlayerId)
         {
+            return;
+        }
+
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendAttack(NetId, target, false);
             return;
         }
 
@@ -244,6 +395,12 @@ public class Squad : MonoBehaviour
             return;
         }
 
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendAttack(NetId, target, true);
+            return;
+        }
+
         if (!CanFight)
         {
             Move(target.transform.position);
@@ -259,16 +416,14 @@ public class Squad : MonoBehaviour
         repathTimer = 0f;
     }
 
-    // ---------- прыжок (скилл) ----------
-
-    private Vector3? pendingJump; // приказ прыгнуть отдан, но точка ещё вне круга — идём к ней ногами
+    private Vector3? pendingJump;
     private Vector3 jumpPoint;
     private float jumpReadyTime;
     private bool wasFlying;
 
     public SkillData JumpSkill => Data.skills != null ? Data.skills.Find(s => s != null && s.type == SkillType.Jump) : null;
     public float JumpCooldownLeft => Mathf.Max(0f, jumpReadyTime - Time.time);
-    public bool IsWalkingToJump => pendingJump.HasValue;
+    public bool IsWalkingToJump => isRemoteControlled ? remoteWalkingToJump : pendingJump.HasValue;
 
     // Радиус круга: обзор отряда в тумане войны × множитель из скилла.
     public float JumpRange => JumpSkill == null ? 0f
@@ -310,7 +465,6 @@ public class Squad : MonoBehaviour
         return ok;
     }
 
-    // Приказ прыгнуть. Точка в круге — взлетаем сразу, вне круга — идём ногами, пока она не окажется в круге.
     public bool OrderJump(Vector3 point)
     {
         if (!CanJump(out string reason))
@@ -323,6 +477,12 @@ public class Squad : MonoBehaviour
         {
             Debug.Log($"{name}: сюда нельзя приземлиться.");
             return false;
+        }
+
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendJump(NetId, point);
+            return true;
         }
 
         Move(point);
@@ -391,11 +551,14 @@ public class Squad : MonoBehaviour
     public StrategicPoint CaptureTarget => captureTarget;
     public bool IsCapturing => captureTarget != null && !IsFlying && IsNear(captureTarget);
 
-    // Приказ захватить точку: отряд идёт к ней и захватывает, пока стоит рядом.
-    // Любой другой приказ (движение, атака, стоп) отменяет захват.
     public void Capture(StrategicPoint point)
     {
         if (point == null || IsWaking) return;
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendCapture(NetId, point);
+            return;
+        }
 
         Move(point.transform.position);
         if (Data.canCapturePoints && point.CanBeCapturedBy(PlayerId, out _)) captureTarget = point;
@@ -436,6 +599,11 @@ public class Squad : MonoBehaviour
     public void ToggleCombatMode()
     {
         if (!CanToggleMode) return;
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendToggleCombatMode(NetId);
+            return;
+        }
         Mode = Mode == CombatMode.Ranged ? CombatMode.Melee : CombatMode.Ranged;
         repathTimer = 0f;
         Debug.Log($"{name}: режим боя — {(Mode == CombatMode.Melee ? "ближний" : "дальний")}.");
@@ -481,21 +649,28 @@ public class Squad : MonoBehaviour
     {
         if (members.Count == 0 || !CanPulse(out string reason)) return false;
 
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendPulse(NetId);
+            return true;
+        }
+
         Stop();
         members[0].BeginCast(PulseSkill, ReleasePulse);
         return true;
     }
 
-    // Посох поднят — пошла волна. Перезарядка начинается только сейчас.
     private void ReleasePulse()
     {
         SkillData pulse = PulseSkill;
         if (pulse.energyCost > 0 && BattleManager.Instance != null && !BattleManager.Instance.TrySpend(PlayerId, pulse.Price)) return;
 
         RTSUnit caster = members[0];
-        if (SolarPulseZone.Spawn(pulse, PlayerId, caster.transform.position, caster.GetBonePosition(pulse.effectBone), PulseRadius) == null) return;
+        Vector3 staffPos = caster.GetBonePosition(pulse.effectBone);
+        if (SolarPulseZone.Spawn(pulse, PlayerId, caster.transform.position, staffPos, PulseRadius) == null) return;
         pulseReadyTime = Time.time + pulse.cooldown;
         RTSAudioManager.PlaySolarPulse(caster.transform.position);
+        RTSBattleNetSync.Instance?.BroadcastSolarPulseFX(PlayerId, caster.transform.position, staffPos, PulseRadius, pulse);
     }
 
     // Вызывает SolarPulseZone, когда волна дошла до отряда. Строителей не трогает: они не воюют.
@@ -626,6 +801,8 @@ public class Squad : MonoBehaviour
 
     private void Update()
     {
+        if (isRemoteControlled || RTSBattleNetSync.IsClient) return;
+
         UpdateJump();
         UpdateTieUp();
         UpdateAttackMovement();
@@ -704,6 +881,12 @@ public class Squad : MonoBehaviour
         {
             Debug.Log($"Пополнение {Data.unitName} невозможно: {reason}.");
             return false;
+        }
+
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendReinforce(NetId);
+            return true;
         }
 
         BattleManager.Instance.TrySpend(PlayerId, Data.ReinforcePrice);

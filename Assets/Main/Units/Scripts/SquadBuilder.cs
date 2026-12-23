@@ -58,6 +58,12 @@ public class SquadBuilder : MonoBehaviour
             return false;
         }
 
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendStartBuild(squad.NetId, data, point);
+            return true;
+        }
+
         ResourceCost price = data.GetPrice(squad.PlayerId);
         BattleManager.Instance.TrySpend(squad.PlayerId, price);
 
@@ -70,19 +76,29 @@ public class SquadBuilder : MonoBehaviour
         return true;
     }
 
-    // Приказ строить (или достраивать) недострой.
     public void OrderBuild(Building target)
     {
         if (target == null || target.IsConstructed || target.PlayerId != squad.PlayerId) return;
 
-        // Squad.Move сбрасывает прежний приказ строить — поэтому сначала двигаемся, потом ставим приказ.
+        if (RTSBattleNetSync.IsClient)
+        {
+            RTSBattleNetSync.Instance.SendOrderBuild(squad.NetId, target);
+            return;
+        }
+
         squad.Move(GetApproachPoint(target));
         site = target;
         buildOrder = true;
         wasWorking = false;
     }
 
-    // Любой другой приказ отряду — стройка полностью останавливается.
+    public void ApplyRemoteBuilderState(bool isBuilding, Building targetSite, bool isWorking)
+    {
+        buildOrder = isBuilding;
+        site = targetSite;
+        wasWorking = isWorking;
+    }
+
     public void CancelBuildOrder()
     {
         if (buildOrder && site != null && !site.IsConstructed)
@@ -96,6 +112,7 @@ public class SquadBuilder : MonoBehaviour
 
     private void Update()
     {
+        if (RTSBattleNetSync.IsClient) return;
         if (!buildOrder) return;
 
         if (site == null || site.Health == null || site.Health.IsDead || site.IsConstructed)
